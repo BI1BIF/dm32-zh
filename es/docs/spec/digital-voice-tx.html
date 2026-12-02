@@ -1,0 +1,150 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D-STAR, M17 and System Fusion transmit framing · DM32 ZH</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DM32 ZH">
+<meta property="og:title" content="D-STAR, M17 and System Fusion transmit framing · DM32 ZH">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/spec/digital-voice-tx.html">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=8723ed4ca7">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/digital-voice-tx.html">
+<link rel="icon" href="../../../static/img/icon.svg?v=8723ed4ca7" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=8723ed4ca7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=8723ed4ca7">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=8723ed4ca7">
+<link rel="stylesheet" href="../../../static/css/site.css?v=8723ed4ca7">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html">
+			<span>DM32 <b>ZH</b></span>
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal"><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/codeplug/index.html">Codeplug</a><a href="../../../es/artwork/index.html">Radio artwork</a><a href="../../../es/features/index.html">Funciones</a><a href="../../../es/docs/index.html" aria-current="page">Documentación</a><a href="../../../es/tools/index.html">Herramientas</a><a href="../../../es/support/index.html">Soporte</a></nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../docs/spec/digital-voice-tx.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/digital-voice-tx.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/digital-voice-tx.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/digital-voice-tx.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Especificaciones">
+		<p class="eyebrow"><a href="../../../es/docs/index.html">Documentación</a> / Especificaciones</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html" aria-current="page">D-STAR, M17 and System Fusion transmit framing</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Esta página aún no está traducida; se muestra en inglés.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="d-star-m17-and-system-fusion-transmit-framing">D-STAR, M17 and System Fusion transmit framing</h1>
+<p>The host suite exercises the <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> framing for direct voice. It builds a call header, voice units and an
+end marker for each mode. The inputs are compressed voice bits. The handset still needs a mode engine to take
+audio from PTT through a voice encoder, send the framed symbols via the <a href="air-interface.html">air interface</a>,
+and release the transmitter after the last symbol.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Input</th>
+<th>Framing covered by host tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-STAR DV simplex</td>
+<td>A 9-byte <a href="mbe-2400.html">MBE2400</a> frame per 20 ms</td>
+<td>Callsign header with FCS, rate-1/2 code and 24-row interleave. Voice with idle or supplied slow data, sync every 21 frames and a 48-bit end marker</td>
+</tr>
+<tr>
+<td>M17 2.x clear voice</td>
+<td>Two 8-byte Codec 2 3200 frames per 40 ms</td>
+<td>Preamble, source and destination with CAN, link setup <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, punctured convolutional <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr>, rolling link information, end flag and marker</td>
+</tr>
+<tr>
+<td>System Fusion DN simplex</td>
+<td>Five 49-bit voice blocks per 100 ms</td>
+<td>Header, terminator, FICH, rolling callsigns, data and voice whitening, and V/D type 2 voice protection</td>
+</tr>
+</tbody>
+</table></div>
+<p>The transmit buffers use the bit order in <code>core/air/air_syms.h</code>. M17 and YSF already use its dibit mapping.
+For D-STAR, a set bit maps to the positive outer symbol and a clear bit to the negative outer symbol.
+The initial D-STAR buffer has 739 valid bits. Its final five padding bits must be skipped when joining it to
+the first voice unit.</p>
+<p>The <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> provider must be checked per mode. The existing <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> path sends its own RRC pulse with roll-off 0.2.
+This matches the specified YSF pulse shape, which uses 2700 Hz outer deviation. M17 specifies RRC with
+roll-off 0.5 and outer deviation 2400 Hz.
+D-STAR interoperable GMSK needs Gaussian shaping and nominal outer deviation 1200 Hz. Measure the actual
+waveform and verify that a reference receiver recovers callsign, continuous speech and the end of the call.
+Check the codec bit order for YSF and the worst-case microphone-to-frame time and memory use for all three on
+the target.</p>
+<h2 id="m17-encoder-bench">M17 encoder bench</h2>
+<p>An isolated host test with the MIT-licensed c2fx encoder at <code>7306c916</code> passed two voice runs of 540 and
+539 input blocks. An independent frame reader checked link setup, all six link information chunks,
+sequence and end flags, and recovered the exact 4320 voice bytes for each run. The encoder looks ahead
+by one 20 ms audio block, so the call engine must flush the last audio block and pad an odd block count.
+The CK803S <abbr class="gl" tabindex="0" title="Digital signal processor: a chip, or a processor core, that does the audio and modem math." data-more="../dev/glossary.html#t-dsp">DSP</abbr> archive builds at this revision. The host test does not measure target timing, scheduling
+or <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr>. C-SKY DSP use needs a single codec owner because the <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="../dev/glossary.html#t-rtos">RTOS</abbr> does not save the multiplier state.
+<a href="https://github.com/pskillen/c2fx/blob/7306c916dfa8026eb4f710471ba33f26d44130b8/docs/integration.md">c2fx integration guide</a>.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.jarl.org/English/7_dstar/STD7_0_E.pdf">JARL D-STAR Standard v7.0</a>, section 4.1 and
+appendices 1 and 2. <a href="https://dstar.at/cms/userfiles/downloads/up4dar/up4dar_spec_20120620.pdf">UP4DAR technical specification</a>,
+section 4.2, documents the idle slow-data slot.</li>
+<li><a href="https://spec.m17project.org/">M17 Air Interface Specification</a>, physical and data link layers and
+appendices A to F. The voice TYPE uses the 2.x field layout.</li>
+<li><a href="https://hb9uf.github.io/gr-ysf/Yaesu_Amateur_Radio_Digital_Specs_1V01.pdf">Yaesu Amateur Radio Digital Specs v1.01</a>,
+sections 3.2, 4.2 and 4.5.</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/docs/spec/digital-voice-tx.md">Ver el código fuente de esta página</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="En esta página">
+		<p class="eyebrow">En esta página</p>
+		<ul><li class="l2"><a href="#m17-encoder-bench">M17 encoder bench</a></li><li class="l2"><a href="#sources">Sources</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-help">
+		<a class="help-card" href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">
+			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
+			<span><strong>Únete a la comunidad de RadioFoundry</strong><span class="small muted">Preguntas, ayuda con tu radio y novedades, en Facebook.</span></span>
+		</a>
+		<a class="help-card" href="https://github.com/BI1BIF/dm32-zh/issues/new/choose" target="_blank" rel="noopener">
+			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
+			<span><strong>¿Encontraste un error? ¿Quieres que tu radio sea compatible?</strong><span class="small muted">Abre un issue en GitHub.</span></span>
+		</a>
+	</div>
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">Comunidad</a> · <a href="../../../es/docs/index.html">Documentación</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp"><a href="https://github.com/BI1BIF/dm32-zh/commits/main">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db</a> · <time datetime="2026-12-02T06:37Z">2026-12-02 06:37 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=8723ed4ca7"></script>
+
+</body>
+</html>
