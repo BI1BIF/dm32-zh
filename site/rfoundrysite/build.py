@@ -177,6 +177,7 @@ class Site:
 			"site.json": {"format": "rfoundry-site/1", "git": self.git, "version": self.version, "built": self.built,
 				      "release": self.release, "beta": self.beta,
 				      "branch": self.branch, "repo": self.repo_url, "community": COMMUNITY_URL, "languages": self.i18n.languages, "default_language": self.i18n.default,
+				      "build_service": False, "artwork_base": "downloads/dm32-zh-artwork.bin" if self.artwork_base else "",
 				      "reports": {"sentry_dsn": self.sentry_dsn}, "tool": self.tool},
 			"radios.json": {"radios": radios, "planned": planned},
 			"features.json": {"groups": self.groups, "features": features, "reported": repo.reported_features()},

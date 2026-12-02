@@ -270,6 +270,8 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | `UI_COLOR` | ● | ● | ✕ | ● | ● | ● | ✕ | ✕ |
 | `UI_RESPONSIVE` | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `UI_ARTWORK` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| `RTC_CLOCK` | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| `FM_RX_PROFILE` | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `UI_SETTINGS` | ● | ● | ● | ● | ● | ● | ● | ✕ |
 | `SCAN` | ● | ● | ● | ● | ● | ● | ● | ● |
 | `DUAL_WATCH` | ● | ● | ● | ● | ● | ● | ● | ✕ |
@@ -439,6 +441,8 @@ clock`; ? = not known yet). No driver reads the clock yet ([radio-features.md](s
 | Color screen settings (theme, highlight color, filled status bar) | `UI_COLOR` | 1,088 | 1,040 | Off on the DM-1801 Pro (monochrome screen) |
 | Responsive navigation and menu motion | `UI_RESPONSIVE` | — | — | Up and Down act on the debounced press. Color menu lists repaint the two affected rows during a slide |
 | Custom boot image and dimmed Home wallpaper | `UI_ARTWORK` | — | — | Off by default. Adds two 2-bit image records to compatible indexed application builds. The browser can customize them locally. |
+| Local clock and time zone | `RTC_CLOCK` | — | — | Uses the board clock and a saved UTC reference when available. |
+| FM receive audio profiles | `FM_RX_PROFILE` | — | — | Adds the analog receive audio presets and the optional bass processing. |
 | 16x32 font | `FONT_XL` | 6,352* | — | Only useful at 240 px and wider (MD-380 is 160 px). Anti-aliased on the DM-32 (7.4 KB of glyphs) |
 | Anti-aliased fonts | `FONT_AA` | 6,040* | 6,032* | Smooth text on color panels; the DM-32's image grew 9.5 KB with it and `FONT_XL` |
 | Larger text | `FONT_BIG` | — | — | 9x18 lists and labels on 240 px color panels (needs `FONT_AA`); 3,588 B on the DM-32 |

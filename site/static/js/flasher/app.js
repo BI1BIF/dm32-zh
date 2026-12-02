@@ -218,7 +218,7 @@ async function api(method, path, body) {
 // from the radio. problem (explain.js): what went wrong; for a fault in the page its message goes with the user's note.
 // Not offered in a simulation
 function analysisOffer(cand, boardId, problem = null) {
-	if (!cand || S.sim) return null;
+	if (!cand || S.sim || S.data?.site?.build_service === false) return null;
 	const internal = problem?.problem === "internal";
 	const dump = problem?.problem === "dump";
 	const status = h("p", { class: "small" });
@@ -324,6 +324,7 @@ async function noteReadout(data) {
 // Fire and forget: a flash never waits for these or fails because of them. The vendor firmware known by now goes along
 function flashStarted(what) {
 	diag.note("flash started", what);
+	if (S.data?.site?.build_service === false) return null;
 	const id = useId();
 	if (!id) return null;
 	S.useId = null;
@@ -1074,6 +1075,10 @@ function updateView() {
 		const image = S.firmware ? notice(t("flash.build.image_ready", { what: S.firmware.source }), "ok")
 			: building && S.build.error ? buildErrorNotice(S.build.error)
 			: building ? h("p", { class: "muted", role: "status" }, spinner(), S.build.text) : null;
+		const offline = S.data.site.build_service === false && !S.sim;
+		const localFiles = offline && !S.firmware && !S.editBuild
+			? h("div", { class: "actions" }, dm32PreparedImage(draw),
+				filePicker(t("flash.build.own_image"), ".bin", (f) => loadOwnImage(f, draw))) : null;
 		const backup = h("label", { class: "toggle" },
 			h("input", { type: "checkbox", checked: !!S.updateBackup, onchange: (e) => { S.updateBackup = e.target.checked; S.c7want = null; draw(); } }),
 			h("span", {}, h("b", {}, t("flash.update.backup")), h("span", { class: "why" }, t("flash.update.backup_text"))), h("span"));
@@ -1085,7 +1090,7 @@ function updateView() {
 				h("dt", {}, t("flash.update.version")), h("dd", {}, t("flash.update.from_to", { from: firmwareName(p.version), to: updateVersion() })),
 				h("dt", {}, t("flash.update.build")), h("dd", {}, buildText, " ", cur.kind === "unknown" ? null : edit)),
 			cur.kind === "unknown" ? notice(t("flash.update.unknown_text", { variant: vtitle(cur.guess) }), "info") : null,
-			S.editBuild ? null : startAsk, S.editBuild ? null : dropped, S.editBuild ? null : asks, S.editBuild ? null : added, S.editBuild ? null : needed, backup, backupPanel, image, status));
+			S.editBuild ? null : startAsk, S.editBuild ? null : dropped, S.editBuild ? null : asks, S.editBuild ? null : added, S.editBuild ? null : needed, backup, backupPanel, image, localFiles, status));
 		const busy = building && !S.build.error;
 		const go = async () => {
 			if (S.editBuild) return next();
@@ -1094,7 +1099,7 @@ function updateView() {
 			if (S.firmware) next();
 		};
 		S.forward(button(busy ? [spinner(), t("flash.nav.building")] : t(S.editBuild ? "flash.update.to_build" : "flash.update.go"), go,
-			{ primary: true, disabled: busy || (!S.editBuild && !plan.ready) || (S.updateBackup && !!backupPanel) }),
+			{ primary: true, disabled: busy || (!S.editBuild && (!plan.ready || (offline && !S.firmware))) || (S.updateBackup && !!backupPanel) }),
 			S.editBuild || plan.ready ? null : t(plan.dropped.length && !S.decided[DROP_OK] ? "flash.update.drop_first"
 				: plan.startAsk.length && !(START_KEEP in S.decided) ? "flash.update.start_first" : "flash.update.decide_first"));
 	};
@@ -1309,17 +1314,27 @@ function buildView() {
 					: t("flash.build.custom_start")));
 		const busy = building && !S.build.error;
 		const missing = buildOptions().find((o) => !S.buildOptions?.[o.name]);
+		const offline = S.data.site.build_service === false && !S.sim;
+		const recipe = sel.makeCommand(S.buildOptions) + (S.board.id === "dm32"
+			? ' LTO=1 LTO_EXCLUDE="platform/stm32f4/codec_call.c core/ui/ui.c core/ui/gfx.c"' : "");
 		forward(button(busy ? [spinner(), t("flash.nav.building")] : t(missing ? "flash.nav.choose" : S.firmware || S.sim ? `flash.nav.to_${stepsFor()[S.step + 1]}`
-			: VERSION_REF ? "flash.nav.build_version" : "flash.nav.build", { what: missing?.title.toLowerCase(), ref: VERSION_REF && versionShort() }), go, { primary: true, disabled: busy || !!missing }), summary);
+			: VERSION_REF ? "flash.nav.build_version" : "flash.nav.build", { what: missing?.title.toLowerCase(), ref: VERSION_REF && versionShort() }), go,
+			{ primary: true, disabled: busy || !!missing || (offline && !S.firmware) }), summary);
 		// every image, prebuilt choice or not, comes from the build service (or is the user's own)
 		// the image's state, then building it yourself: one line and a fold under the features, not a card of its own
 		const image = h("div", { class: "build-image" },
 			S.firmware ? notice(t("flash.build.image_ready", { what: S.firmware.source }), "ok")
 				: building && S.build.error ? buildErrorNotice(S.build.error)
 				: building ? h("p", { class: "muted", role: "status" }, spinner(), S.build.text)
-				: h("p", { class: "small muted" }, t(S.sim ? "flash.sim.image" : VERSION_REF ? "flash.build.version_on_request" : "flash.build.on_request", { ref: versionShort() })),
-			h("details", { class: "small" }, h("summary", {}, t("flash.build.self_title")),
-				h("p", {}, t("flash.build.self_text")), h("pre", {}, h("code", {}, sel.makeCommand(S.buildOptions))),
+				: h("p", { class: "small muted" }, t(offline ? "flash.build.local_only" : S.sim ? "flash.sim.image"
+					: VERSION_REF ? "flash.build.version_on_request" : "flash.build.on_request", { ref: versionShort() })),
+			offline && S.board.id === "dm32" ? h("div", { class: "actions" },
+				dm32PreparedImage(draw),
+				h("a", { href: HOME + "artwork/index.html" }, t("flash.build.edit_dm32_artwork"))) : null,
+			h("details", { class: "small", open: offline && !S.firmware }, h("summary", {}, t("flash.build.self_title")),
+				h("p", {}, t("flash.build.self_text")), h("pre", {}, h("code", {}, recipe)),
+				offline ? button(t("flash.build.download_recipe"), () =>
+					download("dm32-zh-build.sh", new TextEncoder().encode(`#!/bin/sh\nset -eu\n${recipe}\n`))) : null,
 				filePicker(t("flash.build.own_image"), ".bin", (f) => loadOwnImage(f, draw)),
 				filePicker(t("flash.build.own_manifest"), ".json", async (f) => { S.ownManifest = JSON.parse(new TextDecoder().decode(f.data)); })));
 		wrap.replaceChildren(
@@ -1419,6 +1434,10 @@ const selectionKey = (sel) => `${VERSION_REF || ""}:${sel.radio.id}:${JSON.strin
 
 // Ask the build API for the current selection, wait for it, and take the image like a release's
 async function requestBuild(redraw) {
+	if (S.data.site.build_service === false) {
+		alert(t("flash.build.local_only"));
+		return;
+	}
 	const sel = S.selection, key = selectionKey(sel);
 	const current = () => S.build?.selection === key && selectionKey(S.selection) === key;
 	S.build = { selection: key, text: t("flash.build.sending") };
@@ -1468,6 +1487,20 @@ function fitText(fit) {
 
 // The build step's notice for a failed build: one too big is a plain notice, any other an error with its report
 const buildErrorNotice = (err) => (err.el ||= err.fit ? notice(err.text, "bad") : errorNotice(err.text, { rec: err.rec }));
+
+function dm32PreparedImage(redraw) {
+	const path = S.board.id === "dm32" && S.data.site.artwork_base;
+	if (!path) return null;
+	return button(t("flash.build.use_dm32_base"), async () => {
+		try {
+			const response = await fetch(ROOT + path);
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			await loadOwnImage({ name: "dm32-zh-artwork.bin", data: new Uint8Array(await response.arrayBuffer()) }, redraw);
+		} catch (error) {
+			alert(errorText(error));
+		}
+	});
+}
 
 async function loadOwnImage(f, redraw) {
 	// The radio's original firmware file, picked where the RadioFoundry image goes (OPENDIGITALRADIO-15: a backup's
