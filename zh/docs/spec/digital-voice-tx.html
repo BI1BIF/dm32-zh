@@ -102,7 +102,11 @@ HR_C7000 provider fit test uses the same profiles: it accepts the nominal DN sha
 approximation for M17 and D-STAR. This measures profile compatibility in code. An RF waveform and reference
 receiver still need to confirm on-air compatibility.</p>
 <h2 id="channel-and-build-setup">Channel and build setup</h2>
-<p>Write the channel in the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor using System Fusion DN, D-STAR DV or M17. The channel tag has
+<p>Write the channel in the handset channel editor or <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor using System Fusion DN, D-STAR DV or M17.
+The handset's Mode row offers a new transmit-only kind when the radio fits its configured profile. Selecting it
+starts with a valid codeplug radio callsign when available, the general-call destination, and CAN 0 for M17.
+The handset keeps that mode and its parameters as a stored channel.
+The channel tag has
 version 1 at byte 0, CAN (0–15 for M17, otherwise 0) at byte 1, then source and destination callsigns in
 10-byte <abbr class="gl" tabindex="0" title="The 7-bit character set of plain text." data-more="../dev/glossary.html#t-ascii">ASCII</abbr> fields, padded with zero when shorter. An empty destination uses the mode's general call.
 The base record is a receive-only <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> stand-in. The tag's <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> flag controls permission in a compatible
@@ -149,7 +153,7 @@ sections 3.2, 4.2 and 4.5.</li>
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.0.5 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T14:51Z">2026-12-02 14:51 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.0.6 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T15:19Z">2026-12-02 15:19 UTC</time></p>
 	</div>
 </footer>
 <script type="module" src="../../../static/js/site.js?v=fff4c4ce93"></script>
