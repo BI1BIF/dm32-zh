@@ -34,13 +34,15 @@ static void chunk(FILE *f, const char *type, const unsigned char *data, uint32_t
 	fwrite(c, 1, 4, f);
 }
 
-// The safe area (what is seen through the lens: the board's insets left out), scaled by an integer
-bool sim_save_png(const char *path, int scale)
+// The safe area by default, or all pixels of a color panel including its insets.
+static bool save_png(const char *path, int scale, const sim_geom_t *panel)
 {
-	int vw = gfx_width(), vh = gfx_height();
+	int vw = panel ? panel->w : gfx_width(), vh = panel ? panel->h : gfx_height();
 	if (scale < 1)
 		scale = 1;
 	bool mono = gfx_bpp() == 1;
+	if (panel && mono)
+		return false;
 	int w = vw * scale, h = vh * scale;
 	size_t row = mono ? (size_t)(w + 7) / 8 + 1 : (size_t)w * 3 + 1;
 	unsigned char *raw = calloc((size_t)h, row);
@@ -50,7 +52,14 @@ bool sim_save_png(const char *path, int scale)
 		unsigned char *r = raw + (size_t)y * row;
 		r[0] = 0;	// filter: none
 		for (int x = 0; x < w; x++) {
-			color_t c = gfx_get_pixel(x / scale, y / scale);
+			color_t c;
+			if (panel) {
+				uint8_t pixel[2];
+				gfx_read_rgb565((uint32_t)(y / scale * vw + x / scale) * 2u, pixel, sizeof pixel);
+				c = (color_t)(pixel[0] | (uint16_t)pixel[1] << 8);
+			} else {
+				c = gfx_get_pixel(x / scale, y / scale);
+			}
 			if (mono) {
 				if (c)
 					r[1 + x / 8] |= (unsigned char)(0x80u >> (x & 7));
@@ -94,6 +103,13 @@ bool sim_save_png(const char *path, int scale)
 	free(raw);
 	free(z);
 	return true;
+}
+
+bool sim_save_png(const char *path, int scale) { return save_png(path, scale, NULL); }
+
+bool sim_save_panel_png(const char *path, int scale, const sim_geom_t *panel)
+{
+	return save_png(path, scale, panel);
 }
 
 // --- contact sheets ---

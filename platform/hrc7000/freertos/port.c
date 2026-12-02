@@ -100,12 +100,15 @@ void vPortExitCritical(void)
 	}
 }
 
+__attribute__((weak)) void hrc_board_tick(void) { }
+
 // Timer 1 handler (registered by hrc_tick_start). The hang check runs here, not in the tick hook: xTaskResumeAll also
 // calls the hook, from a task, for ticks that came while the scheduler was suspended, and the check needs the frame
 // the interrupt entry saved
 void vPortTickHandler(void)
 {
 	hrc_timer_ack(TIMER_TICK);
+	hrc_board_tick();
 #if CONFIG_WATCHDOG && CONFIG_CRASH_LOG
 	watchdog_tick();	// a record before the watchdog's reset (crash-log.md 1.1)
 #endif

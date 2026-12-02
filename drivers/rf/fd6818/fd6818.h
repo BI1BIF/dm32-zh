@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // FD6818 single-chip VHF/UHF transceiver: chip driver, independent of the board
-// (docs/spec/hardware-dm32.md 8). No datasheet exists; register values are the ones the working firmware uses.
+// (docs/spec/hardware-dm32.md 8). The set-up tables are the ones validated on the radios.
 //
 // The chip has a three-wire serial port; the board gives the driver its register bus (rf/rfbus/rfbus.h, rfbus_3w_t),
 // whose frames run inside the board's critical section so that the modem interrupts (DMR per-burst RX/TX switching)
@@ -65,6 +65,10 @@ typedef struct {
 	uint16_t prev;
 } fd6818_agc_t;
 
+#if CONFIG_FM_RX_PROFILE
+typedef enum { FD6818_RX_EQ_ORIGINAL, FD6818_RX_EQ_LOW_CUT_OFF, FD6818_RX_EQ_VOICE } fd6818_rx_eq_t;
+#endif
+
 typedef struct {
 	rfbus_t *bus;
 	const fd6818_variant_t *variant;
@@ -73,6 +77,10 @@ typedef struct {
 	uint16_t state;		// last 0x30 value
 	uint16_t r24;		// 0x24 as it was before FM transmit cleared it, written back at the next RX state
 	bool r24_held;		// 0x24 is cleared and r24 holds the receive word
+#if CONFIG_FM_RX_PROFILE
+	uint8_t rx_eq;
+	uint16_t rx_eq_original[2];
+#endif
 #if CONFIG_AM_RX
 	bool am;		// the AM set-up is on (fd6818_set_am)
 	uint8_t am_noise_off;	// fd6818_am_noise's offset, from the variant's 0x4F
@@ -179,6 +187,10 @@ void fd6818_attach(fd6818_t *dev, rfbus_t *bus);	// the default variant
 void fd6818_attach_variant(fd6818_t *dev, rfbus_t *bus, const fd6818_variant_t *variant);
 void fd6818_write(fd6818_t *dev, uint8_t reg, uint16_t val);
 uint16_t fd6818_read(fd6818_t *dev, uint8_t reg);
+#if CONFIG_FM_RX_PROFILE
+// Hold the board's bus critical section across the call: the receive audio controls use register page 1.
+void fd6818_set_rx_eq(fd6818_t *dev, fd6818_rx_eq_t eq);
+#endif
 
 // --- Sequences ---
 

@@ -14,6 +14,14 @@ CONFIG_FONT_XL ?= y
 CONFIG_FONT_AA ?= y
 # FONT_BIG needs FONT_AA: off with it
 CONFIG_FONT_BIG ?= $(CONFIG_FONT_AA)
+# The local Chinese build includes the glyph table and starts in Chinese on a fresh settings store.
+MCU_DEFS += -DRFOUNDRY_DISPLAY_NAME='"DM32 ZH"'
+CONFIG_LANG_ZH ?= y
+CONFIG_LANG_DEFAULT_ZH ?= $(CONFIG_LANG_ZH)
+CONFIG_CJK_MENU_FONT ?= $(if $(and $(filter y,$(CONFIG_FONT_BIG)),$(filter y,$(CONFIG_CJK_GLYPHS))),y,n)
+CONFIG_UI_RESPONSIVE ?= y
+CONFIG_RTC_CLOCK ?= y
+CONFIG_FM_RX_PROFILE ?= $(CONFIG_FM)
 # The bezel hides the panel's edges, in panel pixels: text 6 px from the left or right edge was still clipped on the
 # radio, so 10 px left and right (the 8 px measured on the right leaves no more 8 px columns), 5 px top and bottom
 CONFIG_DISPLAY_INSET_LEFT ?= 10

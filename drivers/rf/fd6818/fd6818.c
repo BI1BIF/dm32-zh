@@ -130,6 +130,9 @@ void fd6818_attach_variant(fd6818_t *dev, rfbus_t *bus, const fd6818_variant_t *
 	dev->state = 0;
 	dev->r24 = 0;
 	dev->r24_held = false;
+#if CONFIG_FM_RX_PROFILE
+	dev->rx_eq = FD6818_RX_EQ_ORIGINAL;
+#endif
 #if CONFIG_AM_RX
 	dev->am = false;
 	dev->am_noise_off = 0;
@@ -153,6 +156,39 @@ uint16_t fd6818_read(fd6818_t *dev, uint8_t reg)
 {
 	return rfbus_read(dev->bus, reg);
 }
+
+#if CONFIG_FM_RX_PROFILE
+static void rx_eq_write(fd6818_t *dev, fd6818_rx_eq_t eq, bool restore)
+{
+	if (eq == FD6818_RX_EQ_LOW_CUT_OFF) {
+		// FD6818 guide: 0x9B bit 9 bypasses the 300 Hz RX high-pass. Preserve TX and all other filters.
+		if (!restore)
+			dev->rx_eq_original[0] = fd6818_read(dev, 0x1B);
+		fd6818_write(dev, 0x1B, restore ? dev->rx_eq_original[0] : (uint16_t)(dev->rx_eq_original[0] | 0x0200u));
+		return;
+	}
+	// The guide's 3 kHz response preset.
+	if (!restore) {
+		dev->rx_eq_original[0] = fd6818_read(dev, 0x21);
+		dev->rx_eq_original[1] = fd6818_read(dev, 0x22);
+	}
+	fd6818_write(dev, 0x21, restore ? dev->rx_eq_original[0] : 0xBBC0u);
+	fd6818_write(dev, 0x22, restore ? dev->rx_eq_original[1] : 0x2616u);
+}
+
+void fd6818_set_rx_eq(fd6818_t *dev, fd6818_rx_eq_t eq)
+{
+	if (dev->rx_eq == eq)
+		return;
+	fd6818_write(dev, 0x7F, 1);
+	if (dev->rx_eq != FD6818_RX_EQ_ORIGINAL)
+		rx_eq_write(dev, (fd6818_rx_eq_t)dev->rx_eq, true);
+	if (eq != FD6818_RX_EQ_ORIGINAL)
+		rx_eq_write(dev, eq, false);
+	fd6818_write(dev, 0x7F, 0);
+	dev->rx_eq = (uint8_t)eq;
+}
+#endif
 
 static void write_table(fd6818_t *dev, const regval_t *t, size_t n)
 {

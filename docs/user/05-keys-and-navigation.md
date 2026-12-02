@@ -22,6 +22,9 @@ its right end, above the **Back** key.
 Menus initially select the first available item. You can still move to a dimmed item and press **OK** to see why
 it is unavailable. **Back** restores your previous menu selection.
 
+On builds with responsive navigation, **Up** and **Down** act as soon as the press settles. In color menus the
+highlight slides to an adjacent visible item. **OK** can open the new item while the highlight is moving.
+
 ## Key reference
 
 The keys are named by their job ([Conventions](01-introduction.md#conventions-in-this-manual)).

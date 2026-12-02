@@ -3,6 +3,7 @@
 // Copyright (c) 2026 Open25-DM32 Authors
 // Event-driven hardware/RTOS doubles around the actual PCM producer and FIFO timer.
 #include <assert.h>
+#include <math.h>
 #include <setjmp.h>
 #include <stdio.h>
 #include <string.h>
@@ -109,6 +110,22 @@ void hrc7000_set_crit(hrc7000_t *m, uint32_t (*s)(void), void (*r)(uint32_t))
 { (void)m; (void)s; (void)r; }
 void hrc7000_audio_bits(hrc7000_t *m, uint32_t set, uint32_t clear)
 { m->audio_ctl = (m->audio_ctl | set) & ~clear; }
+
+static bool fm_input;
+static unsigned fm_read;
+bool hrc_fm_rx_boost_read(int16_t *buf, uint16_t samples, bool prime)
+{
+	unsigned ready = (now_us / 32000u) * HRC7000_FM_RX_SAMPLES;
+	if (!fm_input || ready - fm_read < (prime ? 2u * HRC7000_FM_RX_SAMPLES : samples))
+		return false;
+	for (unsigned i = 0; i < samples; i++, fm_read++)
+		buf[i] = (fm_read & 8u) ? 1500 : -1500;
+	return true;
+}
+void hrc_fm_rx_boost_skip(void)
+{
+	fm_read = (now_us / 32000u) * HRC7000_FM_RX_SAMPLES;
+}
 #ifndef AUDIO_PCM_SOURCE
 #define AUDIO_PCM_SOURCE "../../platform/hrc7000/audio_pcm.c"
 #endif
@@ -257,6 +274,49 @@ static void test_callback_edges(void)
 		CHECK(!irq_off, "callback edge %u restores interrupt state", edge);
 	}
 }
+
+static double boost_db(unsigned hz)
+{
+	fm_boost_t f = { 0 };
+	double in = 0, out = 0;
+	for (unsigned i = 0; i < 8400; i++) {
+		int16_t x = (int16_t)(4096.0 * sin(i * 6.283185307179586 * hz / 8000.0));
+		int16_t y = fm_boost_sample(&f, x);
+		if (i >= 400) {
+			in += (double)x * x;
+			out += (double)y * y;
+		}
+	}
+	return 10.0 * log10(out / in);
+}
+
+static void test_fm_boost(void)
+{
+	double bass = boost_db(350), treble = boost_db(2500);
+	printf("FM boost: 350 Hz %+.2f dB, 2500 Hz %+.2f dB\n", bass, treble);
+	CHECK(bass > 3.5 && bass < 4.2 && treble < -2.0 && treble > -3.0, "band shaping is more than volume gain");
+	reset();
+	hrc_audio_pcm_speaker(false);
+	hrc_audio_pcm_stop();
+	fm_read = 0;
+	fm_input = true;
+	hrc_audio_pcm_fm_enable(true);
+	advance(63999u);
+	CHECK(writes == 0, "FM primes two capture halves before playback");
+	advance(200000u);
+	CHECK(writes > 25 && gaps == 0 && early_pushes == 0, "continuous FM playback over repeated 32 ms boundaries");
+	unsigned before = writes;
+	CHECK(hrc_audio_pcm_fm_enable(false), "FM stop reports recent samples for drain before changing route");
+	advance(now_us + 9000u);
+	CHECK(!timer_on && writes == before && fill == 0, "old receive audio drains without feeding further samples");
+	reset();
+	hrc_audio_pcm_speaker(false);
+	fm_input = false;
+	hrc_audio_pcm_fm_enable(true);
+	advance(160001u);
+	CHECK(hrc_audio_pcm_fm_stalled(), "missing FM input is reported for fallback");
+	hrc_audio_pcm_fm_enable(false);
+}
 int main(void)
 {
 	(void)hrc_timer_ack; (void)hrc_timer_periodic; (void)hrc_timer_oneshot; (void)hrc_timer_stop;
@@ -264,6 +324,7 @@ int main(void)
 	hrc7000_t m = { .regs = regs };
 	hrc_audio_pcm_attach(&m, NULL);
 	test_timer(); test_decoder(); test_cancel(); test_callback_edges();
+	test_fm_boost();
 	hrc_audio_pcm_stop();
 	CHECK(!timer_on, "stop disarms timer");
 	printf("hrc7000PcmTest: %u checks, %u failures\n", checks, failures);

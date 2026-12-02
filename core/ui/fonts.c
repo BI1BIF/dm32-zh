@@ -21,6 +21,10 @@ FONT(font_5x8, spleen_5x8, SPLEEN_5X8, 1);
 #if CONFIG_FONT_BIG
 #include "fonts/jbmono_9x18.inc"
 #endif
+#if CONFIG_CJK_MENU_FONT
+#include "fonts/jbmono_10x20.inc"
+FONT(font_aa_10x20, jbmono_10x20, JBMONO_10X20, JBMONO_10X20_BPP);
+#endif
 #if CONFIG_FONT_XL
 #include "fonts/jbmono_16x32.inc"
 #endif

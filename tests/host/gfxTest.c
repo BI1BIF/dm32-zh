@@ -252,6 +252,20 @@ static void test_indexed(void)
 	d.flush_indexed = d_flush_indexed;
 	CHECK(gfx_init(&d) && gfx_bpp() == 4);
 
+#if CONFIG_CJK_GLYPHS && CONFIG_FONT_AA
+	const color_t white = RGB565(255, 255, 255);
+	gfx_clear(0);
+	CHECK(gfx_text(&font_8x16, 0, 0, "\xE4\xBF\xA1", white) == CJK_FONT_W);
+	bool edge = false, ink = false;
+	for (int y = 0; y < CJK_FONT_H; y++)
+		for (int x = 0; x < CJK_FONT_W; x++) {
+			color_t pixel = gfx_get_pixel(x, y);
+			edge |= pixel != 0 && pixel != white;
+			ink |= pixel == white;
+		}
+	CHECK(edge && ink);
+#endif
+
 	const color_t red = RGB565(255, 0, 0), green = RGB565(0, 255, 0), blue = RGB565(0, 0, 255);
 	gfx_clear(red);
 	gfx_fill(10, 10, 5, 5, green);
@@ -333,17 +347,17 @@ static void sa_flush(const void *fb, const uint16_t *pal, uint16_t y0, uint16_t 
 		for (int x = 0; x < w; x++)
 			panel_img[yo + y][x0 + x] = pal[(((const uint8_t *)fb)[y * stride + x / 2] >> ((x & 1) ? 0 : 4)) & 15];
 }
-static void sa_fill_insets(uint16_t c)
+static void sa_fill_insets(uint16_t c, uint16_t strip, uint16_t rows)
 {
 	const hal_display_t *d = panel_d;
 	inset_fills++;
 	for (int y = 0; y < SA_H; y++)
 		for (int x = 0; x < SA_W; x++)
 			if (x < d->inset_left || x >= SA_W - d->inset_right || y < d->inset_top || y >= SA_H - d->inset_bottom)
-				panel_img[y][x] = c;
+				panel_img[y][x] = rows && y < d->inset_top + rows ? strip : c;
 }
 
-#define SA_STEPS	4
+#define SA_STEPS	6
 typedef struct {
 	color_t panel[SA_H][SA_W];
 	uint8_t rgb[SA_W * SA_H * 2];
@@ -411,11 +425,19 @@ static void test_safe_area(void)
 		gfx_pixel(151, 114, RGB565(0, 255, 0));	// outside: nothing
 		gfx_flush();
 		sa_take(&sa_shots[safe][2]);
-		// 4: a narrow band changed on the same background
+		// 4: a strip reaches the top and both sides.
+		gfx_fill_top_strip(16, RGB565(0, 200, 64));
+		gfx_flush();
+		sa_take(&sa_shots[safe][3]);
+		// 5: a narrow band changed on the same background and strip.
 		gfx_fill(0, 90, 151, 1, RGB565(255, 0, 255));
 		gfx_fill(0, 95, 151, 2, RGB565(0, 255, 255));
 		gfx_flush();
-		sa_take(&sa_shots[safe][3]);
+		sa_take(&sa_shots[safe][4]);
+		// 6: a screen without a strip restores the side insets.
+		gfx_clear(RGB565(0, 64, 128));
+		gfx_flush();
+		sa_take(&sa_shots[safe][5]);
 	}
 	for (int k = 0; k < SA_STEPS; k++) {
 		const sa_shot_t *a = &sa_shots[0][k], *b = &sa_shots[1][k];
@@ -426,18 +448,20 @@ static void test_safe_area(void)
 	}
 	CHECK(sa_shots[1][0].panel[0][0] == sa_shots[1][0].panel[3][5] && sa_shots[1][2].panel[119][159] == RGB565(0, 64, 128));
 	CHECK(sa_shots[1][2].panel[3 + 114][5 + 150] == RGB565(255, 0, 0) && sa_shots[1][2].panel[117][156] == RGB565(0, 64, 128));
-	// The insets painted with the first frame, then only when the background changed (the panel's corner tells)
-	CHECK(sa_shots[1][0].fills == 1 && sa_shots[1][3].fills == sa_shots[1][2].fills);
-	for (int k = 1; k < SA_STEPS; k++)
-		CHECK(sa_shots[1][k].fills - sa_shots[1][k - 1].fills ==
-		      (sa_shots[1][k].panel[0][0] != sa_shots[1][k - 1].panel[0][0]));
-	CHECK(sa_shots[0][3].fills == 0);
+	CHECK(sa_shots[1][3].panel[3][0] == RGB565(0, 200, 64) && sa_shots[1][3].panel[18][159] == RGB565(0, 200, 64));
+	CHECK(sa_shots[1][3].panel[0][0] == RGB565(0, 200, 64) && sa_shots[1][3].panel[19][159] == RGB565(0, 64, 128));
+	CHECK(sa_shots[1][5].panel[3][0] == RGB565(0, 64, 128) && sa_shots[1][5].panel[18][159] == RGB565(0, 64, 128));
+	const int fills[] = { 1, 1, 2, 3, 3, 4 };
+	for (int k = 0; k < SA_STEPS; k++) {
+		CHECK(sa_shots[1][k].fills == fills[k]);
+		CHECK(sa_shots[0][k].fills == 0);
+	}
 	// gfx_invalidate (the panel may have lost its memory): the insets again with the next frame, once
 	gfx_invalidate();
 	gfx_flush();
-	CHECK(inset_fills == sa_shots[1][3].fills + 1);
+	CHECK(inset_fills == sa_shots[1][5].fills + 1);
 	gfx_flush();
-	CHECK(inset_fills == sa_shots[1][3].fills + 1);
+	CHECK(inset_fills == sa_shots[1][5].fills + 1);
 	// Not for a depth without a palette entry for the background, nor without the board's fill: the whole panel then
 	sd = disp;
 	sd.width = SA_W; sd.height = SA_H; sd.bpp = 16; sd.inset_left = 5; sd.fb_safe_area = true;
@@ -674,6 +698,14 @@ static void test_cjk_text(void)
 	char cut[4];
 	str_copy(cut, sizeof cut, "\xE4\xBF\xA1\xE9\x81\x93");
 	CHECK(strcmp(cut, "\xE4\xBF\xA1") == 0);
+#if CONFIG_CJK_MENU_FONT
+	f = &font_aa_10x20;
+	const char *mixed = "A\xE4\xBF\xA1\xE9\x81\x93";
+	CHECK(gfx_text_width(f, mixed) == 10 + 2 * CJK_MENU_FONT_SIZE);
+	CHECK(gfx_text(f, 0, 0, mixed, 0) == gfx_text_width(f, mixed));
+	gfx_text_fit(f, mixed, 2 * f->w + CJK_MENU_FONT_SIZE, buf, sizeof buf);
+	CHECK(strcmp(buf, "A\xE4\xBF\xA1" GLYPH_ELLIPSIS) == 0);
+#endif
 }
 
 // The 160 px class in a wide language: a CJK character is 16 px tall, so the class's words move up from the 6x12 font to
@@ -687,6 +719,27 @@ static void test_cjk_layout(void)
 	CHECK(gfx_init(&d));
 	uint8_t zh = lang_find('z' << 8 | 'h');
 	CHECK(lang_built(zh) && lang_wide(zh) && lang_set(zh));
+#if CONFIG_CJK_GLYPHS
+	const char *const badges[] = { "双守", "扫描", "漫游" };
+	const color_t bg = RGB565(72, 210, 210), fg = RGB565(112, 56, 0);
+	int advance = CJK_STRIP_SIZE + 1;
+	for (unsigned i = 0; i < sizeof badges / sizeof badges[0]; i++) {
+		gfx_clear(bg);
+		CHECK(gfx_text_cap_width(&font_8x16, badges[i], CJK_STRIP_SIZE) == 2 * advance);
+		CHECK(gfx_text_cap(&font_8x16, 0, 1, CJK_STRIP_SIZE, badges[i], fg) == 2 * advance);
+		for (int y = 1; y <= CJK_STRIP_SIZE; y++) {
+			bool left = false, right = false;
+			for (int x = 0; x < CJK_STRIP_SIZE; x++) {
+				color_t a = gfx_get_pixel(x, y), b = gfx_get_pixel(x + advance, y);
+				CHECK((a == bg || a == fg) && (b == bg || b == fg));
+				left |= a == fg;
+				right |= b == fg;
+			}
+			if (y == 1 || y == CJK_STRIP_SIZE)
+				CHECK(left && right);
+		}
+	}
+#endif
 	ui_layout_init();
 	CHECK(ui_layout.small->h == CJK_FONT_H && ui_layout.tiny->h == CJK_FONT_H);
 	CHECK(ui_layout.small->w == 8 && ui_layout.row_h == CJK_FONT_H + 1);
@@ -694,6 +747,22 @@ static void test_cjk_layout(void)
 	CHECK(ui_layout.zone_y < 0 && ui_layout.hint_y - ui_layout.activity_y >= CJK_FONT_H);
 	// A list row is one 16 px line and a pixel: 5 rows where the 6x12 font fits 7
 	CHECK((ui_layout.hint_y - ui_layout.strip_h) / ui_layout.row_h == 5);
+#if CONFIG_CJK_MENU_FONT
+	// Chinese on the wide panel uses 26 px rows, with the same title and hint geometry as English.
+	d.width = 240; d.height = 320; d.bpp = 4;
+	d.flush_indexed = d_flush_indexed;
+	d.inset_left = d.inset_right = 10;
+	d.inset_top = d.inset_bottom = 5;
+	CHECK(gfx_init(&d));
+	ui_layout_init();
+	const ui_list_t list = { .name = "Display" };
+	CHECK(ui_layout.row_h == 24 && ui_list_rows(&list) == 9);
+	CHECK(lang_set(LANG_ENGLISH));
+	CHECK(ui_list_rows(&list) == 10);
+	d.width = 160; d.height = 120; d.bpp = 16;
+	d.inset_top = d.inset_bottom = d.inset_left = d.inset_right = 0;
+	CHECK(gfx_init(&d));
+#endif
 	CHECK(lang_set(LANG_ENGLISH));
 	ui_layout_init();
 	CHECK(ui_layout.small->w == 6 && ui_layout.small->h == 12 && ui_layout.tiny->w == 5 && ui_layout.zone_y >= 0);

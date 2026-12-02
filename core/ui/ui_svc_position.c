@@ -3,11 +3,53 @@
 // The UI's Position screen over core/position (ui_svc.h): the board GPS, whatever else is built. Without CONFIG_GPS
 // the weak stand-ins answer "no GPS" (ui_svc_stub.c)
 #include "config.h"
-#if CONFIG_GPS
+#if CONFIG_POSITION || CONFIG_RTC_CLOCK
 #include "ui_svc.h"
 #include "position/position.h"
 #include "board.h"
 #include "hal_time.h"
+
+#if CONFIG_RTC_CLOCK && CONFIG_POSITION
+static uint32_t seconds_of_day(uint32_t hms)
+{
+	return hms / 10000u * 3600u + hms / 100u % 100u * 60u + hms % 100u;
+}
+#endif
+
+uint32_t ui_svc_utc_hms(void)
+{
+	uint32_t utc;
+#if CONFIG_POSITION
+	uint32_t now = hal_millis(), date;
+	if (position_utc_fields(&date, &utc, now)) {
+#if CONFIG_RTC_CLOCK
+		static uint32_t previous = UINT32_MAX, sync_due;
+		const hal_rtc_t *rtc = board.rtc;
+		if (rtc != NULL && utc != previous && (sync_due == 0 || (int32_t)(now - sync_due) >= 0)) {
+			uint32_t backed;
+			// A short difference is usually the age of the last NMEA sentence or a sample across a second boundary.
+			bool ok = rtc->read(&backed);
+			if (ok) {
+				uint32_t diff = (seconds_of_day(backed) + 86400u - seconds_of_day(utc)) % 86400u;
+				ok = diff <= 2u || diff >= 86398u;
+			}
+			if (!ok)
+				ok = rtc->sync(date, utc);
+			sync_due = now + (ok ? 300000u : 10000u);
+		}
+		previous = utc;
+#endif
+		return utc;
+	}
+#endif
+#if CONFIG_RTC_CLOCK
+	if (board.rtc != NULL && board.rtc->read(&utc))
+		return utc;
+#endif
+	return UINT32_MAX;
+}
+
+#if CONFIG_GPS
 
 // The Position screen reads the board GPS from the position service, the one place its NMEA goes
 bool ui_svc_position(ui_position_t *out)
@@ -59,5 +101,6 @@ bool ui_svc_gps_sat(uint8_t i, ui_gps_sat_t *out)
 	out->used = used;
 	return true;
 }
+#endif
 #endif
 #endif

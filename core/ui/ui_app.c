@@ -14,6 +14,7 @@
 // (information-architecture.md 7.5).
 #include <string.h>
 #include "board.h"
+#include "hal_time.h"
 #include "ui_app.h"
 #include "ui_nav.h"
 #include "ui_svc.h"
@@ -171,6 +172,9 @@ static void left(uint8_t from)
 
 void ui_push(uint8_t scr, uint16_t arg)
 {
+#if CONFIG_UI_RESPONSIVE
+	ui_list_slide_reset();
+#endif
 	if (sp + 1 >= UI_STACK_MAX) {
 		left(UI_STACK_MAX - 1);
 		sp = UI_STACK_MAX - 2;	// never deeper than the stack: the oldest levels stay, the newest is replaced
@@ -223,6 +227,9 @@ static void cp_question_gone(uint8_t from)
 
 void ui_pop(void)
 {
+#if CONFIG_UI_RESPONSIVE
+	ui_list_slide_reset();
+#endif
 	cp_question_gone(sp);
 	left(sp);
 	if (sp > 0)
@@ -1383,8 +1390,8 @@ static void quick_change(uint8_t kind, int8_t dir)
 		break;
 	}
 	case QT_BRIGHTNESS: {
-		int b = ui_st.brightness + dir * 10;
-		ui_st.brightness = (uint8_t)(b < 10 ? 10 : b > 100 ? 100 : b);
+		int b = ui_st.brightness + dir;
+		ui_st.brightness = (uint8_t)(b < 1 ? 1 : b > 100 ? 100 : b);
 		break;
 	}
 	default:
@@ -1809,6 +1816,14 @@ static void hotspot_key(const input_event_t *ev)
 
 // --- the generic list screen ---
 
+#if CONFIG_UI_RESPONSIVE
+static bool menu_slides(void)
+{
+	uint8_t scr = stack[sp].scr;
+	return scr == SCR_HUB || scr == SCR_SETTINGS || scr == SCR_GROUP || scr == SCR_TOOLS;
+}
+#endif
+
 static void list_item(const ui_scr_def_t *d, uint16_t i, ui_item_t *it)
 {
 	it->label[0] = it->value[0] = 0;
@@ -1927,6 +1942,9 @@ static void list_draw(const ui_scr_def_t *d)
 	l.empty = tr(d->empty);
 	l.hint = (d->flags & SF_HINT_FN) ? d->hint_fn() : tr(d->hint);
 	l.body = d->body != NULL ? d->body() : NULL;
+#if CONFIG_UI_RESPONSIVE
+	l.slide = menu_slides();
+#endif
 	if ((d->flags & SF_FILTER) && filter_keys[0]) {
 		sbuf_t b;
 		sb_init(&b, header, sizeof header);
@@ -1955,8 +1973,39 @@ static uint32_t roams_seen;	// radio_view_t.roam.roams last tick (a change: "Mov
 static bool roams_known;
 #endif
 
+static uint8_t key_brightness;
+static int8_t time_zone;
+static uint32_t clock_sample_ms, clock_check_ms, clock_seconds, clock_report;
+static bool clock_valid;
+static bool status_pending;
+
+static bool clock_update(uint32_t tick_ms)
+{
+	uint32_t elapsed = tick_ms - clock_sample_ms;
+	if (tick_ms - clock_check_ms >= 1000u || clock_report == 0) {
+		clock_check_ms = tick_ms;
+		uint32_t utc = ui_svc_utc_hms();
+		if (utc != UINT32_MAX && (!clock_valid || clock_report != utc + 1u)) {
+			clock_seconds = (utc / 10000u * 3600u + utc / 100u % 100u * 60u + utc % 100u) % 86400u;
+			clock_sample_ms = tick_ms;
+			clock_valid = true;
+		} else if (clock_valid) {
+			clock_seconds = (clock_seconds + elapsed / 1000u) % 86400u;
+			clock_sample_ms += elapsed / 1000u * 1000u;
+		}
+		clock_report = utc == UINT32_MAX ? UINT32_MAX : utc + 1u;
+	}
+	uint16_t minute = clock_valid ? (uint16_t)((clock_seconds / 60u + 1440 + time_zone * 15) % 1440u + 1u) : 0;
+	bool changed = minute != ui_st.clock_minute;
+	ui_st.clock_minute = minute;
+	return changed;
+}
+
 void ui_app_init(void)
 {
+#if CONFIG_UI_RESPONSIVE
+	ui_list_slide_reset();
+#endif
 #if CONFIG_DMR_ROAMING
 	roams_known = false;
 #endif
@@ -1965,6 +2014,10 @@ void ui_app_init(void)
 	radio_view = NULL;
 #endif
 	memset(&ui_st, 0, sizeof ui_st);
+	clock_valid = false;
+	status_pending = false;
+	clock_sample_ms = 0;
+	clock_report = 0;
 	ui_st.volbar = -1;
 #if CONFIG_VOLUME_BAR
 	knob_seen = -1;
@@ -1987,7 +2040,7 @@ void ui_app_init(void)
 					  UI_SET_ALIAS_SHOW, UI_SET_PTT_LOCKED, UI_SET_HEAR_ALL_DEFAULT, UI_SET_MESSAGE_TONE,
 					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT,
 					  UI_SET_STRIP, UI_SET_VIBRATE, UI_SET_VOLUME, UI_SET_LANGUAGE,
-					  UI_SET_KNOB_WHEN_LOCKED,
+					  UI_SET_KNOB_WHEN_LOCKED, UI_SET_TIME_ZONE, UI_SET_KEY_BRIGHTNESS,
 #if CONFIG_DUAL_WATCH
 					  UI_SET_DUAL_TALK_BACK,
 #endif
@@ -2014,6 +2067,7 @@ void ui_app_init(void)
 }
 
 uint8_t ui_app_brightness(void) { return ui_st.brightness; }
+uint8_t ui_app_key_brightness(void) { return ui_key_brightness_preview(key_brightness); }
 
 #if CONFIG_BACKLIGHT_TEST
 // The backlight tests hold the light: the UI task's dim and off times and key wake-ups leave it alone while held
@@ -2050,7 +2104,9 @@ void ui_apply_setting(uint8_t id, int32_t v)
 			ui_toast(TR(SET_TOAST_RX_PAST_BANDS, "Receive only. Sensitivity not rated"));
 		break;
 #endif
-	case UI_SET_BRIGHTNESS: ui_st.brightness = (uint8_t)(v >= 10 && v <= 100 ? v : 100); break;
+	case UI_SET_BRIGHTNESS: ui_st.brightness = (uint8_t)(v >= 1 && v <= 100 ? v : 100); break;
+	case UI_SET_KEY_BRIGHTNESS: key_brightness = (uint8_t)(v >= 0 && v <= 100 ? v : 0); break;
+	case UI_SET_TIME_ZONE: time_zone = (int8_t)(v >= UI_TIME_ZONE_MIN && v <= UI_TIME_ZONE_MAX ? v : 0); break;
 	case UI_SET_HINTS: ui_st.hints = v != 0; break;
 	case UI_SET_LARGE_TEXT: ui_st.large_text = v != 0; break;
 	case UI_SET_AUTO_LOCK_S: ui_st.auto_lock_s = clamp_u16(v); break;
@@ -2167,6 +2223,9 @@ void ui_app_key(const input_event_t *ev)
 			return;
 		ev = &home_ev;
 	}
+#if CONFIG_UI_RESPONSIVE
+	bool redraw_pending = dirty;
+#endif
 	dirty = true;
 	last_key_ms = now;
 	last_use_ms = now;
@@ -2374,8 +2433,17 @@ void ui_app_key(const input_event_t *ev)
 	if (d->key != NULL && d->key(ev))
 		return;
 	if (d->flags & SF_LIST) {
-		if (list_key(d, ev))
+#if CONFIG_UI_RESPONSIVE
+		bool move = !redraw_pending && menu_slides() && is_nav(ev);
+		uint16_t previous = stack[sp].focus;
+#endif
+		if (list_key(d, ev)) {
+#if CONFIG_UI_RESPONSIVE
+			if (move && ui_list_slide_start(previous, stack[sp].focus, d->item, hal_millis()))
+				dirty = false;
+#endif
 			return;
+		}
 	} else if (ev->action == ACT_BACK && ev->gesture == GESTURE_PRESS && sp > 0) {
 		ui_pop();
 		return;
@@ -2671,10 +2739,13 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 		ui_st.unread = unread;
 		dirty = true;
 	}
+	bool clocked = ui_has_clock_strip();
+	if (clocked && clock_update(now))
+		status_pending = true;
 #if CONFIG_GPS
 	// The GPS icon, once a second: fitted (a module is detected after start-up), off or on as the position service
 	// was last told (the menu, the debug link), then a fix or not (a fix counts for a minute: position.md)
-	static uint32_t gps_checked;
+	static uint32_t gps_checked, gps_search_started;
 	if (now - gps_checked >= 1000u) {
 		gps_checked = now;
 		ui_position_t p;
@@ -2683,14 +2754,24 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 			      ui_svc_position(&p) && p.fix ? UI_GPS_FIX : UI_GPS_SEARCH;
 		if (gps != ui_st.gps) {
 			ui_st.gps = gps;
-			dirty = true;
+			gps_search_started = now;
+			status_pending = true;
 		}
+	}
+	bool gps_hidden = clocked && ui_st.gps == UI_GPS_SEARCH && (now - gps_search_started) % 1000u >= 500u;
+	if (ui_st.gps_hidden != gps_hidden) {
+		ui_st.gps_hidden = gps_hidden;
+		status_pending = true;
 	}
 #endif
 	bool scanning = v->scan != 0 && v->scan != 3;	// 3: dual watch, which Home shows on its own (ui_dual.c)
 #if CONFIG_DUAL_WATCH
-	if (ui_dual_tick(v, now_ms))
-		dirty = true;
+	if (ui_dual_tick(v, now_ms)) {
+		if (v->state == RS_IDLE)
+			status_pending = true;
+		else
+			dirty = true;
+	}
 #endif
 	if (scanning != ui_st.scanning && (ui_svc_features() & UI_FEAT_SCAN)) {
 		ui_st.scanning = scanning;
@@ -2756,14 +2837,17 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 	uint32_t serial = radio_view_serial();
 	if (serial != serial_seen) {
 		serial_seen = serial;
-		dirty = true;
+		if (v->state == RS_IDLE)
+			status_pending = true;
+		else
+			dirty = true;
 	}
 	bool has_batt = board_has_battery();
 	uint8_t bat = has_batt && board.power != NULL && board.power->battery_pct != NULL ? board.power->battery_pct() : 0;
 	ui_st.no_battery = !has_batt;
 	if (bat != battery_seen) {
 		battery_seen = bat;
-		dirty = true;
+		status_pending = true;
 	}
 	ui_st.battery_pct = bat;
 	battery_tick(v);
@@ -2777,22 +2861,41 @@ bool ui_app_tick(const radio_view_t *v, uint32_t now_ms)
 	if (!in_hotspot())
 		hs_diag = false;
 #endif
-	if (now - last_refresh >= (fast ? REFRESH_FAST_MS : REFRESH_MS)) {
+#if CONFIG_UI_RESPONSIVE
+	bool sliding = ui_list_sliding();
+#else
+	bool sliding = false;
+#endif
+	// Idle radio updates and status-strip samples can wait for the slide's last edge frame.
+	if (!sliding && status_pending) {
+		status_pending = false;
+		dirty = true;
+	}
+	if (!sliding && now - last_refresh >= (fast ? REFRESH_FAST_MS : REFRESH_MS)) {
 		last_refresh = now;
 		dirty = true;
 	}
-	bool d = dirty;
-	return d;
+	return dirty || sliding;
 }
 
 static bool strip_ok, volbar_top;
 
 static void draw_screen(void);
 
-void ui_app_draw(void)
+bool ui_app_draw(void)
 {
+#if CONFIG_UI_RESPONSIVE
+	if (!dirty && ui_list_sliding()) {
+		ui_list_slide_draw(now, true);
+		draws++;
+		return ui_list_sliding() || status_pending;
+	}
+	if (!menu_slides())
+		ui_list_slide_reset();
+#endif
 	uint32_t before = ui_strip_draws;
 	dirty = false;
+	status_pending = false;
 	draws++;
 #if CONFIG_VOLUME_BAR
 	uint32_t hints = ui_hint_draws;
@@ -2804,17 +2907,28 @@ void ui_app_draw(void)
 		ui_draw_volume_bar(&ui_st, volbar_top);
 #endif
 	strip_ok = ui_strip_draws != before;
+#if CONFIG_UI_RESPONSIVE
+	return ui_list_sliding();
+#else
+	return false;
+#endif
 }
 
 static void draw_screen(void)
 {
 #if CONFIG_HOTSPOT
 	if (in_hotspot() && !(CONFIG_DIAG && hs_diag)) {
+#if CONFIG_UI_RESPONSIVE
+		ui_list_slide_reset();
+#endif
 		hotspot_get_view(&hs_view);
 		ui_draw_hotspot(view, &hs_view, &ui_st);
 		return;
 	}
 	if (in_hotspot()) {
+#if CONFIG_UI_RESPONSIVE
+		ui_list_slide_reset();
+#endif
 		ui_diag_draw();
 		return;
 	}

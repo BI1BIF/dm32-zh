@@ -78,10 +78,11 @@ the arrow, and its row 1 always has the **PTT** pill. The other pane has neither
 turn red and say **TX**, and the line under the panes says "TALKING on A" with the time.
 
 **Where a call is coming in**: that pane's tag and text turn green, row 2 names the caller with an **RX** pill at its
-right, and the line under the panes says "Receiving on B" with the meter. On the selected pane the pane shows both
-PTT (row 1) and RX (row 2). The other pane dims.
+right. On color displays the meter starts at the channel tags' left edge and shows the signal in dBm at the right.
+Monochrome builds use "Receiving on B" on that line. The selected pane shows both PTT (row 1) and RX (row 2).
+The other pane dims.
 
-**Under the panes**: the state line (TALKING or Receiving) when there is one, then the last calls, newest first, each with its pane's letter: "B Joe
+**Under the panes**: the transmit state or receive meter when active, then the last calls, newest first, each with its pane's letter: "B Joe
 Smith TG 91 10s ago". Each pane says how long ago its own last call ended, "Heard 7s ago" (or "7s ago") at the right
 of its first row where it fits whole: amber on the pane of the newest call, dim on the other. On displays without room
 for the list (128x64) and no room in the first row, the newest call's pane says "7s ago" at the right of its second
@@ -105,9 +106,10 @@ selected one marked with an arrow at its left, green while a call comes in on it
 
 ### 3.1 Two receivers
 
-With `ui_svc_receivers()` > 1, both panes can receive at once, each with its caller and RX pill. Under the panes there is
-a line per receiving pane: "Receiving on A" with its meter, and "Receiving on B, muted" for the one that is not
-heard; where there is room for one line only, "Receiving on A and B". The strip says RX. Gallery: `home_dual_two_rx`,
+With `ui_svc_receivers()` > 1, both panes can receive at once, each with its caller and RX pill. Color builds show the
+audible pane's meter first and dim the dBm reading for a second reception. Monochrome builds name the two receiving
+panes and indicate which one is muted. Where one line fits, they say "Receiving on A and B".
+Gallery: `home_dual_two_rx`,
 `home_dual_two_rx_large_text`. The simulator has `receivers:2`, `rxa:` / `rxb:` and the `rxaend` / `rxbend` tokens; uiFlowTest
 checks a call on each, one ending (the other is then the one heard, and the ended call is listed), and talking on B.
 

@@ -1,4 +1,13 @@
-# RadioFoundry
+# DM32 中文优化版
+
+由 BI1BIF 维护，面向宝锋 DM32UV 的中文固件与网页工具。
+
+- [中文站点](https://bi1bif.github.io/dm32-zh/zh/)提供刷机、备份、恢复、写频和图片打包。
+- 固件和基础网页工具派生自 [RadioFoundry](https://github.com/RadioFoundry/RadioFoundry)，沿用 MIT 许可并保留原作者署名。
+- 多模功能和操作流程参考 Lyra XE1POC 的 [NXDN-P25-DM32](https://github.com/donttellmeimcute/DM32-nxdn-p25)。其固件采用 GPL-3.0-or-later，本分支的实现依据公开协议。
+- [D-STAR、M17、YSF DN 的当前验证范围](docs/spec/digital-voice-tx.md)。
+
+## RadioFoundry upstream
 
 **English** · [简体中文](README.zh.md)
 

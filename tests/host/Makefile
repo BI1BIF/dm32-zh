@@ -159,6 +159,19 @@ TESTS   += mbe2400Test
 mbe2400Test: mbe2400Test.c $(MBE) $(MBE2400) $(FEC) $(wildcard $(CORE)/mbe/*.h) $(CORE)/dsp/fxp.h
 	$(CC) $(CFLAGS) -Wshadow -DCONFIG_MBE2400=1 -o $@ mbe2400Test.c $(MBE) $(MBE2400) $(FEC) -lm
 
+TESTS   += dstarTxTest m17TxTest ysfDnTxTest
+DSTAR_TX := $(CORE)/dstar/dstar_tx.c $(CORE)/mbe/mbe2400_frame.c $(CORE)/fec/golay.c
+dstarTxTest: dstarTxTest.c $(DSTAR_TX) $(CORE)/dstar/dstar_tx.h $(CORE)/air/air_syms.h $(CORE)/fec/crc16_x25.h
+	$(CC) $(CFLAGS) -Wshadow -o $@ dstarTxTest.c $(DSTAR_TX)
+
+M17_TX := $(CORE)/m17/m17_tx.c $(CORE)/fec/conv.c $(CORE)/fec/golay.c
+m17TxTest: m17TxTest.c $(M17_TX) $(CORE)/m17/m17_tx.h $(CORE)/air/air_syms.h $(CORE)/fec/conv.h $(CORE)/fec/golay.h
+	$(CC) $(CFLAGS) -Wshadow -o $@ m17TxTest.c $(M17_TX)
+
+YSF_DN_TX := $(CORE)/ysf/ysf_dn_tx.c $(CORE)/fec/conv.c $(CORE)/fec/golay.c
+ysfDnTxTest: ysfDnTxTest.c $(YSF_DN_TX) $(CORE)/ysf/ysf_dn_tx.h $(CORE)/air/air_syms.h $(CORE)/fec/conv.h $(CORE)/fec/golay.h
+	$(CC) $(CFLAGS) -Wshadow -o $@ ysfDnTxTest.c $(YSF_DN_TX)
+
 # The full-rate voice encoder (core/mbe): the quantizer against the dequantizer
 TESTS   += imbeEncTest
 imbeEncTest: imbeEncTest.c $(MBE) $(wildcard $(CORE)/mbe/*.h) $(CORE)/dsp/fxp.h
@@ -271,6 +284,9 @@ run: $(TESTS)
 	./mbeTest | tail -1
 	./imbeEncTest | tail -1
 	./mbe2400Test | tail -1
+	./dstarTxTest
+	./m17TxTest
+	./ysfDnTxTest
 	for v in $(VOICE_SETS); do ./imbeVoiceGen --check $(VOICE)/$$v.pcm $(VOICE)/$$v.imbe || exit 1; done
 	./airSoftmodemTest | tail -1
 	./p25EngineTest
@@ -310,7 +326,7 @@ clean:
 
 # The radio core's state machine and the input gesture engine, against a fake board and codeplug (no RTOS)
 CORE_HAL := -I$(ROOT)/hal -Wshadow
-TESTS   += radioCoreTest inputTest switchFollowTest quadratureTest serialmicTest
+TESTS   += radioCoreTest inputTest inputTestResponsive switchFollowTest quadratureTest serialmicTest
 
 # A Tier III trunked system on the radio (radio_sm.c's trunk block): the engine and what it reads PDUs with
 T3RADIO := $(CORE)/radio/radio_trunk.c $(CORE)/radio/radio_trunk_cp.c $(CORE)/codeplug/codeplug_tag.c $(CORE)/codeplug/codeplug_records.c \
@@ -338,7 +354,7 @@ RCORE   := radioCoreTest.c $(CORE)/radio/radio_sm.c $(CORE)/codeplug/codeplug_ke
 radioCoreTest: $(RCORE) $(wildcard $(CORE)/radio/*.h) $(wildcard $(CORE)/dmr/call/*.h) $(CORE)/dmr/dmrDataService.h \
                $(CORE)/ui/ui_svc.h
 	$(CC) $(CFLAGS) $(CORE_HAL) -I. -DDMR_RX_TRACE=0 -DCONFIG_DMR_IP_GATEWAY=0 -DCONFIG_SFR=1 -DCONFIG_APRS=0 \
-		-DCONFIG_SATELLITE_TLE=1 -o $@ $(RCORE) -lm
+		-DCONFIG_SATELLITE_TLE=1 -DCONFIG_RTC_CLOCK=1 -o $@ $(RCORE) -lm
 
 # The same with the DMR VFO off (CONFIG_VFO_DMR=0): the VFO stays analog and nothing about it changes
 TESTS   += radioCoreTestNoVfoDmr
@@ -418,7 +434,7 @@ RFTEST  := radioFeaturesTest.c $(CORE)/radio/radio_sm.c $(CORE)/codeplug/codeplu
 
 # CONFIG_NET_USRP without the gateway: only the radio core's half (host audio PTT, the shared stream) is tested here;
 # the network half is usrpNetTest
-radioFeaturesTest: $(RFTEST) $(wildcard $(CORE)/radio/*.h) $(wildcard $(CORE)/dmr/call/*.h) $(wildcard $(CORE)/usbaudio/*.h)
+radioFeaturesTest: $(RFTEST) $(CORE)/ui/backlight_fade.h $(wildcard $(CORE)/radio/*.h) $(wildcard $(CORE)/dmr/call/*.h) $(wildcard $(CORE)/usbaudio/*.h)
 	$(CC) $(CFLAGS) $(CORE_HAL) -I. -DDMR_RX_TRACE=0 -DCONFIG_DMR_IP_GATEWAY=0 -DCONFIG_HOTSPOT=0 -DCONFIG_APRS=0 \
 		-DCONFIG_NET_USRP=1 -o $@ $(RFTEST) -lm
 
@@ -476,6 +492,9 @@ radioListenBandsTest: $(AMTEST) $(wildcard $(CORE)/radio/*.h) $(wildcard $(CORE)
 inputTest: inputTest.c $(CORE)/input/input_engine.c $(CORE)/input/input_engine.h $(CORE)/input/input.h
 	$(CC) $(CFLAGS) $(CORE_HAL) -o $@ inputTest.c $(CORE)/input/input_engine.c
 
+inputTestResponsive: inputTest.c $(CORE)/input/input_engine.c $(CORE)/input/input_engine.h $(CORE)/input/input.h $(CORE)/config.h
+	$(CC) $(CFLAGS) $(CORE_HAL) -DCONFIG_UI_RESPONSIVE=1 -o $@ inputTest.c $(CORE)/input/input_engine.c
+
 # The input task's following of a channel switch (core/input/switch_follow.h)
 switchFollowTest: switchFollowTest.c $(CORE)/input/switch_follow.h
 	$(CC) $(CFLAGS) -I$(CORE) -Wshadow -o $@ switchFollowTest.c
@@ -523,7 +542,7 @@ boardBandTest: boardBandTest.c $(ROOT)/hal/board.h
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -o $@ boardBandTest.c
 
 run: run-core
-run-core: radioCoreTest radioCoreTestNoVfoDmr radioCoreTestNoAm radioCoreTestP25 radioCoreTestP25T radioCoreTestNxdn radioCoreTestP25Nxdn radioCoreTestAprs radioCoreTestAprsDmr radioFeaturesTest radioFeaturesTestNoDual roamTest radioListenBandsTest inputTest switchFollowTest aprsRadioTest quadratureTest serialmicTest miclevelTest resampleTest \
+run-core: radioCoreTest radioCoreTestNoVfoDmr radioCoreTestNoAm radioCoreTestP25 radioCoreTestP25T radioCoreTestNxdn radioCoreTestP25Nxdn radioCoreTestAprs radioCoreTestAprsDmr radioFeaturesTest radioFeaturesTestNoDual roamTest radioListenBandsTest inputTest inputTestResponsive switchFollowTest aprsRadioTest quadratureTest serialmicTest miclevelTest resampleTest \
           rx2LinkTest keyassignTest volumePotTest powerSwitchTest powerKeyTest boardBandTest batteryTest
 	./aprsRadioTest
 	./radioCoreTest
@@ -540,6 +559,7 @@ run-core: radioCoreTest radioCoreTestNoVfoDmr radioCoreTestNoAm radioCoreTestP25
 	./roamTest
 	./radioListenBandsTest
 	./inputTest
+	./inputTestResponsive
 	./switchFollowTest
 	./quadratureTest
 	./serialmicTest
@@ -717,7 +737,8 @@ gfxTest: gfxTest.c $(UI) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/ui/fonts/*.
 CJK     := $(CORE)/ui/cjk_font.c $(CORE)/ui/cjk_font_data.c
 TESTS   += gfxTestZh
 gfxTestZh: gfxTest.c $(UI) $(CJK) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/ui/fonts/*.inc)
-	$(CC) $(CFLAGS) -I$(ROOT)/hal -Iout/gen -Wshadow -DGFX_INDEXED=1 -DCONFIG_NET_WEBCTL=1 -DCONFIG_LANG_ZH=1 -o $@ gfxTest.c $(UI) $(CJK)
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Iout/gen -Wshadow -DGFX_INDEXED=1 -DCONFIG_NET_WEBCTL=1 -DCONFIG_LANG_ZH=1 \
+	      -DCONFIG_CJK_MENU_FONT=1 -DGFX_MAX_ROWS=320 -o $@ gfxTest.c $(UI) $(CJK)
 
 # The frame buffer's last bytes with a GFX_FB_BYTES that is not a multiple of 4 (the DM-32UV's, sized from its insets):
 # a safe area of exactly that size, drawn to its bottom right corner. Always under AddressSanitizer, which is what sees
@@ -725,7 +746,7 @@ gfxTestZh: gfxTest.c $(UI) $(CJK) $(LANG_H) $(wildcard $(CORE)/ui/*.h $(CORE)/ui
 TESTS   += gfxFbEdgeTest
 gfxFbEdgeTest: gfxFbEdgeTest.c $(CORE)/ui/gfx.c $(CORE)/ui/fonts.c $(wildcard $(CORE)/ui/*.h $(CORE)/ui/fonts/*.inc)
 	$(CC) $(CFLAGS) -fsanitize=address -fno-omit-frame-pointer -I$(ROOT)/hal -Wshadow -DGFX_INDEXED=1 -DGFX_FB_BYTES=34410u \
-	      -DGFX_MAX_ROWS=320u -o $@ gfxFbEdgeTest.c $(CORE)/ui/gfx.c $(CORE)/ui/fonts.c
+	      -DGFX_MAX_ROWS=320u -DCONFIG_UI_ARTWORK=1 -o $@ gfxFbEdgeTest.c $(CORE)/ui/gfx.c $(CORE)/ui/fonts.c
 
 # The language lookup and the fonts' Latin-1 glyphs, with Spanish, without, and with Spanish the default (core/ui/i18n.c,
 # docs/spec/ui.md 2.5)
@@ -1235,7 +1256,7 @@ HRC7    := $(ROOT)/drivers/modem/hrc7000
 TESTS   += fd6818Test st7567Test st7735Test st7789Test keymatrixTest sharedPttTest plugPttTest hrc7000DmrTest baofengCalTest chswitchTest
 
 fd6818Test: fd6818Test.c $(ROOT)/drivers/rf/fd6818/fd6818.c $(RFBUS) $(ROOT)/drivers/rf/fd6818/fd6818_setup_b.c $(ROOT)/drivers/rf/fd6818/fd6818.h $(SUBAUDIO)
-	$(CC) $(CFLAGS) -Wshadow -o $@ fd6818Test.c $(ROOT)/drivers/rf/fd6818/fd6818.c $(RFBUS) $(ROOT)/drivers/rf/fd6818/fd6818_setup_b.c $(SUBAUDIO)
+	$(CC) $(CFLAGS) -Wshadow -DCONFIG_FM_RX_PROFILE=1 -o $@ fd6818Test.c $(ROOT)/drivers/rf/fd6818/fd6818.c $(RFBUS) $(ROOT)/drivers/rf/fd6818/fd6818_setup_b.c $(SUBAUDIO)
 
 st7567Test: st7567Test.c $(ROOT)/drivers/display/st7567/st7567.c $(ROOT)/drivers/display/st7567/st7567.h
 	$(CC) $(CFLAGS) -Wshadow -o $@ st7567Test.c $(ROOT)/drivers/display/st7567/st7567.c
@@ -1981,8 +2002,9 @@ run-webctlassets: httpAssetsTestWebctl
 TESTS += hrc7000PcmTest
 # The harness supplies the RTOS calls; existing empty headers keep it independent of target submodules.
 hrc7000PcmTest: hrc7000PcmTest.c $(ROOT)/platform/hrc7000/audio_pcm.c $(ROOT)/platform/hrc7000/audio_pcm.h \
-	       $(ROOT)/platform/hrc7000/prompt_fifo.h $(ROOT)/drivers/modem/hrc7000/hrc7000.h
-	$(CC) $(CFLAGS) -I$(ROOT)/hal -Iwatchdog_stub -Wshadow -DCONFIG_VOX=0 -o $@ $<
+	       $(ROOT)/platform/hrc7000/prompt_fifo.h $(ROOT)/platform/hrc7000/fm_rx_audio.h \
+	       $(ROOT)/drivers/audio/fm_boost.h $(ROOT)/drivers/modem/hrc7000/hrc7000.h
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Iwatchdog_stub -Wshadow -DCONFIG_VOX=0 -DCONFIG_FM_RX_PROFILE=1 -o $@ $< -lm
 run: run-hrc-pcm
 run-hrc-pcm: hrc7000PcmTest
 	./hrc7000PcmTest

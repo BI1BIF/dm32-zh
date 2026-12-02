@@ -13,6 +13,11 @@ bool dm32_view_line(uint8_t i, char *buf, uint8_t len)
 	case 0:		// who keeps the speaker amplifier on (dm32_amp_users): 0 while nothing plays
 		dl_fmt(buf, len, "amp_users=0x%02x", (unsigned)dm32_amp_users());
 		return true;
+#if CONFIG_FM_RX_PROFILE && CONFIG_DMR
+	case 1:
+		dl_fmt(buf, len, "fm_boost=%u", (unsigned)dm32_fm_boost_state());
+		return true;
+#endif
 	default:
 		return false;
 	}

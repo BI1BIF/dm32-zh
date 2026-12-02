@@ -4,6 +4,7 @@
 // The keypad rows are LCD DB0-DB4: a scan takes them back from the LCD controller under the LCD bus lock. SK1 / SK2
 // pull columns 3 / 4 low with no row driven (keymatrix.h).
 #include "dm32.h"
+#include "config.h"
 #include "pins.h"
 #include "platform.h"
 #include "hal_time.h"
@@ -103,7 +104,7 @@ static void init(void)
 	hrc_irq_enable(IRQ_GPIOB, true);
 }
 
-// Called every 10 ms: a change is reported once two scans in a row agree
+// Called every 10 ms. The direction keys use the shared engine's debounce alone in the responsive build.
 static uint32_t scan(void)
 {
 	hrc_gpio_watch_scan();
@@ -114,11 +115,14 @@ static uint32_t scan(void)
 	if (shared_ptt_pressed(&ptt_gate, !hrc_pin_read(PIN_PTT), &line, hal_millis())) {
 		raw |= 1u << KEY_PTT;
 	}
+	const uint32_t nav = CONFIG_UI_RESPONSIVE ? (1u << KEY_UP) | (1u << KEY_DOWN) : 0;
+	uint32_t directions = raw & nav;
+	raw &= ~nav;
 	if (raw == last_raw) {
 		stable = raw;
 	}
 	last_raw = raw;
-	return stable;
+	return stable | directions;
 }
 
 static int8_t encoder(void)

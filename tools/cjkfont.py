@@ -4,7 +4,7 @@
 """Build the firmware's CJK glyph table from an outline font that permits it.
 
 The radio draws one byte a character from its fixed-cell Latin fonts (core/ui/font.h). A CJK catalog needs a second
-face: a square 1-bit bitmap per ideograph, looked up by code point, with its own advance width. This tool rasterizes
+face: a square bitmap per ideograph, looked up by code point, with its own advance width. This tool rasterizes
 the characters a catalog uses into a 16x16 cell - the height of the 8x16 Latin font, so CJK and Latin share a line -
 and writes the C tables the firmware links (core/ui/cjk_font_data.c) plus a PNG preview.
 
@@ -34,16 +34,17 @@ character is regenerated from the same font and not from memory (docs/dev/transl
 """
 import argparse
 import hashlib
+import heapq
 import os
 import re
 import sys
+from collections import Counter
 
 # Pillow is only needed to render glyphs (main), not to read the tables the checks inspect. Import it where it is
 # used so this module imports without Pillow installed: CI's checks job and the rfoundry OS jobs don't install it.
 CELL = 16				# pixels square; the height of the 8x16 Latin font
-BITS_PER_ROW = CELL
-ROW_BYTES = (BITS_PER_ROW + 7) // 8
-GLYPH_BYTES = CELL * ROW_BYTES
+MENU_CELL = 18
+STRIP_CELL = 13
 
 # A full-width ideograph: a CJK font's layout box for it is its em square, which is the cell every glyph is drawn in
 EM_REF = "\u56fd"			# 国
@@ -66,11 +67,14 @@ MACRO_CHARS = "\u2026\u00b7\u2192\u00b0\u2912\u2913"
 
 
 # From a catalog: every character a msgstr holds that is not ASCII, which is what the Latin fonts cannot draw
-def chars_from_po(path):
+def chars_from_po(path, context=None):
     with open(path, encoding="utf-8") as f:
         text = f.read()
     out = set()
-    for m in re.finditer(r'^msgstr "((?:[^"\\]|\\.)*)"$', text, re.M):
+    pattern = r'^msgstr "((?:[^"\\]|\\.)*)"$'
+    if context:
+        pattern = rf'^msgctxt "{context}"\nmsgid "[^"\n]*"\n' + pattern
+    for m in re.finditer(pattern, text, re.M):
         s = m.group(1).replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
         out.update(ch for ch in s if ord(ch) > 0x7E and ch not in MACRO_CHARS)
     return out
@@ -117,8 +121,8 @@ def em_box(font, size):
     return left, top, left + side, top + side
 
 
-def rasterize(font, ch, window, threshold):
-    """One character as a CELL x CELL 1-bit image, drawn on the font's em square and shrunk to the cell."""
+def rasterize(font, ch, window, size=CELL):
+    """Draw a glyph on the em square and return its pixel coverage."""
     from PIL import Image, ImageDraw
     x0, y0, x1, y1 = window
     side = x1 - x0
@@ -126,17 +130,21 @@ def rasterize(font, ch, window, threshold):
     im = Image.new("L", (2 * pad + side, 2 * pad + side), 0)
     ImageDraw.Draw(im).text((pad, pad), ch, font=font, fill=255, anchor="ls")
     ink = im.crop((pad + x0, pad + y0, pad + x1, pad + y1))
-    cell = ink.resize((CELL, CELL), Image.LANCZOS)
-    return cell.point(lambda v: 255 if v >= threshold else 0)
+    return ink.resize((size, size), Image.LANCZOS)
 
 
-def to_rows(cell):
+def to_rows(cell, bpp, threshold):
+    if bpp == 1:
+        cell = cell.point(lambda v: int(v >= threshold))
+    else:
+        cell = cell.point(lambda v: (v + 42) // 85)
+    per_byte = 8 // bpp
+    width, height = cell.size
     rows = []
-    for y in range(CELL):
-        row = bytearray(ROW_BYTES)
-        for x in range(CELL):
-            if cell.getpixel((x, y)):
-                row[x >> 3] |= 0x80 >> (x & 7)
+    for y in range(height):
+        row = bytearray((width + per_byte - 1) // per_byte)
+        for x in range(width):
+            row[x // per_byte] |= cell.getpixel((x, y)) << (8 - bpp * (x % per_byte + 1))
         rows.append(bytes(row))
     return rows
 
@@ -146,11 +154,122 @@ def c_bytes(ch):
     return "".join("\\x%02X" % b for b in ch.encode("utf-8"))
 
 
-def write_preview(glyphs, path, zoom=3, gap=3):
+def write_bitmaps(out, glyphs, bpp, threshold):
+    out.write("const uint8_t cjk_font_bpp = %d;\n" % bpp)
+    out.write("const uint8_t cjk_font_bits[] = {\n")
+    for cp, ch, cell in glyphs:
+        out.write("\t/* U+%04X \"%s\" */\n" % (cp, c_bytes(ch)))
+        for row in to_rows(cell, bpp, threshold):
+            out.write("\t" + ", ".join("0x%02X" % b for b in row) + ",\n")
+    out.write("};\n")
+
+
+def write_strip_face(out, font, chars):
+    from PIL import Image, ImageDraw
+
+    # These are uppercase-style status labels. Size the ink itself to the signal bar instead of using the em box.
+    glyphs = []
+    for ch in sorted(chars):
+        x0, y0, x1, y1 = font.getbbox(ch, anchor="ls")
+        im = Image.new("L", (x1 - x0, y1 - y0), 0)
+        ImageDraw.Draw(im).text((-x0, -y0), ch, font=font, fill=255, anchor="ls")
+        ink = im.getbbox()
+        if ink:
+            cell = im.crop(ink).resize((STRIP_CELL, STRIP_CELL), Image.Resampling.BOX)
+            glyphs.append((ord(ch), to_rows(cell, 1, 105)))
+
+    out.write("// Native 13 px, one-bit glyphs for the wide status strip.\n")
+    out.write("const uint16_t cjk_strip_cp[] = { " + "".join(f"0x{cp:04X}, " for cp, _ in glyphs) + "0 };\n")
+    out.write("const uint8_t cjk_strip_bits[] = {\n")
+    for _, rows in glyphs:
+        out.write("\t" + ", ".join(f"0x{b:02X}" for row in rows for b in row) + ",\n")
+    if not glyphs:
+        out.write("\t0,\n")
+    out.write("};\n")
+
+
+def byte_codes(values, nodes):
+    # A short per-column Huffman tree covers the common bytes. Rare bytes share an escape leaf (256).
+    counts = Counter(values)
+    common = counts.most_common(32)
+    if 257 in counts and 257 not in dict(common):
+        common.append((257, counts[257]))
+    queue = [(count, value, value) for value, count in common]
+    other = sum(counts.values()) - sum(count for _, count in common)
+    if other:
+        queue.append((other, 256, 256))
+    heapq.heapify(queue)
+    while len(queue) > 1:
+        n, a, left = heapq.heappop(queue)
+        m, b, right = heapq.heappop(queue)
+        heapq.heappush(queue, (n + m, min(a, b), (left, right)))
+
+    codes = {}
+
+    def index(node, code, bits):
+        if isinstance(node, int):
+            codes[node] = (code, bits)
+            return node
+        left, right = node
+        children = (index(left, code << 1, bits + 1), index(right, (code << 1) | 1, bits + 1))
+        nodes.append(children)
+        return 257 + len(nodes)
+
+    return index(queue[0][2], 0, 0), codes
+
+
+def pack_face(glyphs, threshold):
+    rows = [to_rows(cell, 2, threshold) for _, _, cell in glyphs]
+    stride = len(rows[0][0])
+    # Repeated vertical patterns are common in ideographs. The decoder already has the preceding row.
+    rows = [[[257 if y and byte == glyph[y - 1][x] else byte for x, byte in enumerate(row)]
+             for y, row in enumerate(glyph)] for glyph in rows]
+    nodes, roots, codes = [], [], []
+    for column in range(stride):
+        root, code = byte_codes((row[column] for glyph in rows for row in glyph), nodes)
+        roots.append(root)
+        codes.append(code)
+    offsets, data = [], bytearray()
+    for glyph in rows:
+        offsets.append(len(data))
+        stream = bits = 0
+        for row in glyph:
+            for code, value in zip(codes, row):
+                if value in code:
+                    word, width = code[value]
+                else:
+                    escape, n = code[256]
+                    word, width = (escape << 8) | value, n + 8
+                stream = (stream << width) | word
+                bits += width
+        padding = -bits % 8
+        data.extend((stream << padding).to_bytes((bits + padding) // 8, "big"))
+    if offsets[-1] > 0xFFFF:
+        raise ValueError("packed CJK glyph offsets exceed 16 bits")
+    return nodes, roots, offsets, data
+
+
+def write_packed_face(out, name, glyphs, threshold):
+    nodes, roots, offsets, data = pack_face(glyphs, threshold)
+    for suffix, typ, values, columns in (
+        ("tree[][2]", "uint16_t", [f"{{ {a}, {b} }}" for a, b in nodes], 5),
+        ("roots[]", "uint16_t", [str(v) for v in roots], 8),
+        ("offsets[]", "uint16_t", [str(v) for v in offsets], 10),
+        ("bits[]", "uint8_t", [f"0x{v:02X}" for v in data], 16),
+    ):
+        out.write(f"const {typ} {name}_{suffix} = {{\n")
+        for i in range(0, len(values), columns):
+            out.write("\t" + ", ".join(values[i:i + columns]) + ",\n")
+        out.write("};\n\n")
+
+
+def write_preview(glyphs, path, bpp, zoom=3, gap=3):
     from PIL import Image, ImageDraw
     cols = 16
     step = CELL * zoom + gap
     nrows = (len(glyphs) + cols - 1) // cols
+    per_byte = 8 // bpp
+    mask = (1 << bpp) - 1
     sheet = Image.new("L", (cols * step + gap, nrows * step + gap), 0)
     d = ImageDraw.Draw(sheet)
     for i, rows in enumerate(glyphs):
@@ -158,9 +277,10 @@ def write_preview(glyphs, path, zoom=3, gap=3):
         y0 = gap + (i // cols) * step
         for y, row in enumerate(rows):
             for x in range(CELL):
-                if row[x >> 3] & (0x80 >> (x & 7)):
+                coverage = (row[x // per_byte] >> (8 - bpp * (x % per_byte + 1))) & mask
+                if coverage:
                     d.rectangle([x0 + x * zoom, y0 + y * zoom, x0 + x * zoom + zoom - 1,
-                                 y0 + y * zoom + zoom - 1], fill=255)
+                                 y0 + y * zoom + zoom - 1], fill=255 * coverage // mask)
     sheet.save(path)
 
 
@@ -179,7 +299,10 @@ def main():
     ap.add_argument("--font-index", type=int, default=0, help="a face inside a .ttc (default 0)")
     ap.add_argument("--weight", type=int, default=500, help="the variable font's weight axis (0: its default)")
     ap.add_argument("--supersample", type=int, default=2, help="render this much larger, then shrink (default 2)")
-    ap.add_argument("--threshold", type=int, default=100, help="coverage that counts as ink, 0-255 (default 100)")
+    ap.add_argument("--threshold", type=int, default=100, help="1-bit coverage that counts as ink, 0-255 (default 100)")
+    ap.add_argument("--bpp", choices=(1, 2), type=int, default=1,
+                    help="bits per pixel; 2 also emits a compact table for builds without font antialiasing")
+    ap.add_argument("--menu-face", action="store_true", help="also emit packed 16 and 18 px faces for Chinese menus")
     ap.add_argument("--po", help="take the characters from a gettext catalog's msgstr lines")
     ap.add_argument("--text", help="take the characters from this text instead")
     ap.add_argument("--chars-file", help="also take the characters from a UTF-8 name list (# comments ignored)")
@@ -195,6 +318,8 @@ def main():
 
     if not args.po and not args.text:
         ap.error("give --po or --text")
+    if args.menu_face and args.bpp != 2:
+        ap.error("--menu-face needs --bpp 2")
     chars = chars_from_po(args.po) if args.po else set(args.text)
     if args.chars_file:
         chars |= chars_from_file(args.chars_file)
@@ -208,23 +333,34 @@ def main():
     window = em_box(font, CELL * args.supersample)
     glyphs, missing = [], []
     for ch in chars:
-        rows = to_rows(rasterize(font, ch, window, args.threshold))
+        cell = rasterize(font, ch, window)
+        rows = to_rows(cell, args.bpp, args.threshold)
         if not any(any(row) for row in rows):
             missing.append(ch)
             continue
-        glyphs.append((ord(ch), ch, rows))
+        glyphs.append((ord(ch), ch, cell))
     if missing:
         print("cjkfont: %d character(s) the font does not draw: %s" % (len(missing), "".join(missing)), file=sys.stderr)
     if not glyphs:
         ap.error("every character came out blank")
 
     if args.out_png:
-        write_preview([rows for _, _, rows in glyphs], args.out_png)
+        write_preview([to_rows(cell, args.bpp, args.threshold) for _, _, cell in glyphs], args.out_png, args.bpp)
+    if args.menu_face:
+        size = MENU_CELL * args.supersample
+        menu_font = load_font(args.font, size, args.weight, args.font_index)
+        menu_window = em_box(menu_font, size)
+        menu_glyphs = [(cp, ch, rasterize(menu_font, ch, menu_window, MENU_CELL)) for cp, ch, _ in glyphs]
+    strip_chars = chars_from_po(args.po, r"TOP_CHIP_(?:DUAL|SCAN|ROAM)") if args.po else set()
+    # A heavier outline keeps thin strokes connected after quantization to one bit at 13 px.
+    strip_weight = max(args.weight, 520)
+    strip_font = load_font(args.font, STRIP_CELL * 8, strip_weight, args.font_index) if strip_chars else None
 
     name = args.font_name or os.path.basename(args.font)
     with open(args.font, "rb") as f:
         sha = hashlib.sha256(f.read()).hexdigest()
     license_text = license_lines(args.license)
+    glyph_bytes = CELL * CELL * args.bpp // 8
 
     with open(args.out_c, "w", encoding="utf-8", newline="\n") as f:
         # REUSE-IgnoreStart: a header written into the generated file, not this file's
@@ -237,8 +373,8 @@ def main():
         f.write("//\n")
         f.write("// The font's license covers this data: it is a bitmap of its glyphs, not part of RadioFoundry's\n")
         f.write("// MIT-licensed code. Regenerate it, never hand-edit it (docs/dev/translating.md).\n")
-        f.write("// %d glyphs of %dx%d pixels, %d bytes each, sorted by code point (core/ui/cjk_font.h)\n"
-                % (len(glyphs), CELL, CELL, GLYPH_BYTES))
+        f.write("// %d glyphs of %dx%d pixels, sorted by code point (core/ui/cjk_font.h)\n"
+                % (len(glyphs), CELL, CELL))
         f.write("//\n// License of the font data:\n//\n")
         f.write("//   Copyright %s\n" % args.copyright)
         for line in license_text:
@@ -250,17 +386,24 @@ def main():
         for i, (cp, _, _) in enumerate(glyphs):
             f.write("\t0x%04X,%s" % (cp, "\n" if i % 8 == 7 or i == len(glyphs) - 1 else " "))
         f.write("};\n\n")
-        f.write("const uint8_t cjk_font_bits[] = {\n")
-        for cp, ch, rows in glyphs:
-            f.write("\t/* U+%04X \"%s\" */\n" % (cp, c_bytes(ch)))
-            for row in rows:
-                f.write("\t" + ", ".join("0x%02X" % b for b in row) + ",\n")
-        f.write("};\n\n")
-        f.write("const uint16_t cjk_font_count = %d;\n" % len(glyphs))
+        if args.menu_face:
+            f.write("#if CONFIG_CJK_MENU_FONT\n")
+            write_packed_face(f, "cjk_packed", glyphs, args.threshold)
+            write_packed_face(f, "cjk_menu", menu_glyphs, args.threshold)
+        if args.bpp == 2:
+            f.write("#elif CONFIG_FONT_AA\n" if args.menu_face else "#if CONFIG_FONT_AA\n")
+            write_bitmaps(f, glyphs, 2, args.threshold)
+            f.write("#else\n")
+        write_bitmaps(f, glyphs, 1, args.threshold)
+        if args.bpp == 2:
+            f.write("#endif\n")
+        f.write("\n")
+        f.write("const uint16_t cjk_font_count = %d;\n\n" % len(glyphs))
+        write_strip_face(f, strip_font, strip_chars)
         f.write("#endif\n")
 
     print("cjkfont: %d glyphs of %dx%d, %d bytes of bitmap, %d bytes of code points"
-          % (len(glyphs), CELL, CELL, len(glyphs) * GLYPH_BYTES, len(glyphs) * 2))
+          % (len(glyphs), CELL, CELL, len(glyphs) * glyph_bytes, len(glyphs) * 2))
 
 
 if __name__ == "__main__":

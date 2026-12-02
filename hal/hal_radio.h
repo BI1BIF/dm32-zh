@@ -12,6 +12,13 @@
 // RADIO_MODE_DMR, its modem chip's digital mode, docs/spec/p25.md 7, docs/spec/nxdn.md 6): set_mode never gets them
 typedef enum { RADIO_MODE_FM, RADIO_MODE_DMR, RADIO_MODE_P25, RADIO_MODE_NXDN } radio_mode_t;
 typedef enum { RADIO_BW_12K5, RADIO_BW_25K } radio_bw_t;
+typedef enum { FM_RX_ORIGINAL = 0, FM_RX_VOICE = 2, FM_RX_LOW_CUT_OFF = 3, FM_RX_BOOST = 4 } fm_rx_profile_t;
+
+static inline fm_rx_profile_t fm_rx_profile_clean(int32_t value)
+{
+	// The old preset at value 1 cut bass on some radios. Upgrades use the original response.
+	return value >= FM_RX_VOICE && value <= FM_RX_BOOST ? (fm_rx_profile_t)value : FM_RX_ORIGINAL;
+}
 
 typedef enum { TONE_NONE, TONE_CTCSS, TONE_DCS, TONE_DCS_INV } tone_type_t;
 // hal_radio_t.dmr_keying
@@ -100,6 +107,8 @@ typedef struct {
 	// receiver's readings tells a carrier from an empty channel in AM, with its own scale and receiver gain taken into
 	// account. False: out of band or the board can't. NULL = no AM on this radio
 	bool (*rx_am)(uint32_t hz, radio_bw_t bw);
+	// Optional: apply a playback profile on FM voice receive (radio task).
+	void (*fm_rx_profile)(fm_rx_profile_t profile);
 	// Optional: the microphone gain of FM and DMR transmissions, db relative to the board's own levels (the Mic gain
 	// setting, -10..+10; core/radio/mic_gain.h). The board only stores it and applies it at the next transmission
 	// start, so any task may call it. NULL = no gain in the board's audio path: DMR then scales the samples before the

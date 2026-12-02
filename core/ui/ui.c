@@ -14,12 +14,14 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "ui.h"
+#include "backlight_fade.h"
 #include "ui_app.h"
 #include "ui_screens.h"
 #include "ui_svc.h"
 #include "input/input.h"
 #include "radio/radio.h"
 #include "config.h"
+#include "ui_artwork.h"
 
 #ifndef RFOUNDRY_RELEASE
 #define RFOUNDRY_RELEASE ""
@@ -35,15 +37,29 @@
 #define UI_TASK_STACK_WORDS	516
 
 #define SPLASH_MS		1000
+#if CONFIG_UI_RESPONSIVE
+#define FRAME_MIN_MS		UI_MENU_FRAME_MS
+#define FRAME_DEFER_MS		(2u * UI_MENU_FRAME_MS)
+#else
 #define FRAME_MIN_MS		50	// at most 20 redraws a second
 // Keys still waiting put a redraw off, so a burst of keys costs one: a changed list repaints most of a large panel
 // (a full frame of a 240x320 panel driven a byte at a time is near 0.2 s). Not longer than this, so the screen keeps
 // up with a held key
 #define FRAME_DEFER_MS		300
+#endif
 // The idle task runs below this one and feeds the watchdog (watchdog.md 4): keys that come faster than the work
 // they cause (Find on a full codeplug, a filtered list of 1024 contacts) never let this task wait. After this long
 // busy it sleeps a tick, so the idle task's gap stays far below the hang check whatever the work costs
 #define BUSY_MAX_MS		250
+
+static uint32_t frame_interval(void)
+{
+#if CONFIG_UI_RESPONSIVE
+	if (ui_list_sliding())
+		return UI_MENU_SLIDE_FRAME_MS;
+#endif
+	return FRAME_MIN_MS;
+}
 
 static radio_view_t view;	// static: too large for a modest task stack
 static uint8_t backlight_now = 0xFF;
@@ -55,27 +71,43 @@ void ui_crit_exit(void) { taskEXIT_CRITICAL(); }
 
 static void set_backlight(uint8_t pct)
 {
-#if CONFIG_BACKLIGHT_TEST
-	int16_t hold = ui_app_backlight_hold();
-	if (hold >= 0)
-		pct = (uint8_t)hold;	// the backlight tests have it
-	if (ui_app_take_backlight_reapply())
-		backlight_now = 0xFF;
-#endif
 	if (pct != backlight_now) {
 		backlight_now = pct;
 		board.display->set_backlight(pct);
 	}
 }
 
-static uint8_t backlight_target(uint32_t now)
+static void update_backlight(ui_backlight_fade_t *fade, uint32_t now, uint8_t pct)
+{
+#if CONFIG_BACKLIGHT_TEST
+	int16_t hold = ui_app_backlight_hold();
+	if (hold >= 0) {
+		*fade = (ui_backlight_fade_t){ .from = (uint8_t)hold, .target = (uint8_t)hold };
+		set_backlight((uint8_t)hold);
+		return;
+	}
+	if (ui_app_take_backlight_reapply()) {
+		backlight_now = 0xFF;
+		*fade = (ui_backlight_fade_t){ .from = pct, .target = pct };
+		set_backlight(pct);
+	}
+#endif
+	if (board.display->fade_backlight != NULL) {
+		fade->target = pct;
+		backlight_now = board.display->fade_backlight(pct);
+		return;
+	}
+	set_backlight(ui_backlight_step(fade, now, pct, backlight_now));
+}
+
+static uint8_t backlight_target(uint32_t now, uint8_t brightness)
 {
 	uint32_t idle = input_idle_ms();
 	uint32_t since_radio = now - radio_active_ms;
 	if (since_radio < idle)
 		idle = since_radio;
 	// Dim and off times from the radio's settings (Display > Backlight Dim/Off), dimmer on a low battery
-	return radio_backlight_pct(ui_app_brightness(), idle);
+	return radio_backlight_pct(brightness, idle);
 }
 
 const char *ui_screen_name(void)
@@ -114,11 +146,22 @@ static void ui_task(void *arg)
 		ui_svc_boot_text(line1, line2);
 		// the release name when this is one (v26.11), else the commit
 		gfx_frame_begin();
+#if CONFIG_UI_ARTWORK
+		gfx_clear(ui_col.bg);
+		if (!ui_artwork_draw(true, ui_col.bg, ui_col.fg))
+#endif
 		ui_draw_splash(board.name, RFOUNDRY_RELEASE[0] != '\0' ? RFOUNDRY_RELEASE : RFOUNDRY_GIT, line1, line2);
 		gfx_flush();
 	}
 	ui_app_init();
-	set_backlight(ui_app_brightness());
+	uint8_t brightness = ui_app_brightness();
+	ui_backlight_fade_t fade = { .from = brightness, .target = brightness };
+	set_backlight(brightness);
+	uint8_t keys_now = ui_app_key_brightness();
+	ui_backlight_fade_t key_fade = { .from = keys_now, .target = keys_now };
+	if (board.display && board.display->set_key_backlight)
+		board.display->set_key_backlight(keys_now);
+	uint32_t lcd_changed = hal_millis();
 	vTaskDelay(pdMS_TO_TICKS(SPLASH_MS));
 	while (input_next(&ev, 0))
 		;	// keys pressed during the splash are dropped
@@ -132,7 +175,9 @@ static void ui_task(void *arg)
 	radio_active_ms = hal_millis();
 	for (;;) {
 		uint32_t now = hal_millis();
-		uint32_t wait = gfx_pass_wait_ms(dirty, gfx_held(now), now - last_draw, FRAME_MIN_MS, 100);
+		uint32_t wait = gfx_pass_wait_ms(dirty, gfx_held(now), now - last_draw, frame_interval(), 100);
+		if (wait > UI_BACKLIGHT_TICK_MS && (fade.target != backlight_now || key_fade.target != keys_now))
+			wait = UI_BACKLIGHT_TICK_MS;
 		if (now - rested >= BUSY_MAX_MS) {
 			vTaskDelay(1);
 			rested = hal_millis();
@@ -151,11 +196,11 @@ static void ui_task(void *arg)
 			radio_get_view(&view);
 		}
 		if (got) {
-			bool was_off = backlight_now == 0;
+			bool was_off = backlight_now == 0 && fade.target == 0;
 #if CONFIG_BACKLIGHT_TEST
 			was_off = was_off && ui_app_backlight_hold() < 0;	// a key wakes the light, but not in the tests
 #endif
-			set_backlight(ui_app_brightness());
+			radio_active_ms = hal_millis();
 			if (!was_off || ui_app_key_while_dark(&ev))
 				ui_app_key(&ev);
 			dirty = true;
@@ -172,14 +217,32 @@ static void ui_task(void *arg)
 			dirty = true;
 		if (ui_app_take_wake())
 			radio_active_ms = now;
-		set_backlight(backlight_target(now));
+		uint8_t chosen = ui_app_brightness();
+		uint8_t target = backlight_target(now, chosen);
+		if (chosen != brightness) {
+			brightness = chosen;
+			fade = (ui_backlight_fade_t){ .from = target, .target = target };
+			set_backlight(target);
+		}
+		uint8_t last_lcd = backlight_now;
+		update_backlight(&fade, now, target);
+		if (board.display && board.display->set_key_backlight) {
+			if (backlight_now != last_lcd || backlight_now != fade.target)
+				lcd_changed = now;
+			uint8_t key_target = ui_keylight_target(ui_app_key_brightness(), key_fade.target,
+							      fade.target, chosen, now - lcd_changed);
+			uint8_t keys = ui_backlight_step(&key_fade, now, key_target, keys_now);
+			if (keys != keys_now) {
+				keys_now = keys;
+				board.display->set_key_backlight(keys);
+			}
+		}
 
-		if (dirty && have_fb && now - last_draw >= FRAME_MIN_MS && !gfx_held(now) &&
+		if (dirty && have_fb && now - last_draw >= frame_interval() && !gfx_held(now) &&
 		    (!input_pending() || now - last_draw >= FRAME_DEFER_MS)) {
-			dirty = false;
 			last_draw = now;
 			gfx_frame_begin();
-			ui_app_draw();
+			dirty = ui_app_draw();
 			gfx_flush();
 		} else if (!have_fb) {
 			dirty = false;

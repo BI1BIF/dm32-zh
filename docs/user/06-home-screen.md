@@ -60,7 +60,7 @@ During a DMR call, Home shows the caller:
 A call that the radio hears but doesn't play shows why. The reasons are "Other TG: not played" (a talkgroup you don't
 listen to), "Encrypted: not played" and "No codec: voice off". Hold **Monitor** to hear a call on another talkgroup.
 
-On FM, the activity region shows "Receiving" while the squelch is open, or "Squelch open" (monitor).
+On FM, the activity region shows a signal meter and dBm reading while the squelch is open. The monitor can also show "Squelch open".
 
 ## Transmitting
 

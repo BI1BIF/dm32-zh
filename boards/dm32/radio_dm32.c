@@ -404,12 +404,95 @@ static void css_words(bool dcs)
 	}
 }
 
+#if CONFIG_FM_RX_PROFILE
+static fm_rx_profile_t fm_rx_profile;
+#endif
+
+#if HRC_FM_RX_BOOST
+static volatile bool boost_routed;
+static volatile bool boost_failed;
+
+uint8_t dm32_fm_boost_state(void)
+{
+	return boost_routed ? (hrc_audio_pcm_fm_playing() ? 2u : 1u) : boost_failed ? 3u : 0u;
+}
+
+static void stop_fm_boost(void)
+{
+	if (!boost_routed)
+		return;
+	bool pending = hrc_audio_pcm_fm_enable(false);
+	hrc_fm_rx_stop();
+	// The two FIFO halves take 8 ms to play. Drain before disconnecting ring play so RX speech cannot enter APRS TX.
+	if (pending)
+		hal_delay_ms(9);
+	boost_routed = false;
+	ring_play();
+}
+
+static void refresh_fm_boost(void)
+{
+	if (fm_rx_profile != FM_RX_BOOST || mode != RADIO_MODE_FM || !have_rx || !rx_audio || transmitting || asleep ||
+	    aprs_listen || rf_unlocked || fd6818_am_on(&fd)) {
+		stop_fm_boost();
+		boost_failed = false;
+	} else if (!boost_routed && !boost_failed) {
+		boost_routed = hrc_fm_rx_boost_start();
+		boost_failed = !boost_routed;
+		if (boost_routed) {
+			speaker_source();
+			ring_play();
+			hrc_audio_pcm_fm_enable(true);
+		}
+	}
+}
+#else
+static inline void stop_fm_boost(void) { }
+static inline void refresh_fm_boost(void) { }
+#endif
+
+#if CONFIG_FM_RX_PROFILE
+static void apply_fm_rx_eq(bool enabled)
+{
+	fd6818_rx_eq_t eq = FD6818_RX_EQ_ORIGINAL;
+	if (enabled && !rf_unlocked) {
+		if (fm_rx_profile == FM_RX_LOW_CUT_OFF)
+			eq = FD6818_RX_EQ_LOW_CUT_OFF;
+		else if (fm_rx_profile == FM_RX_VOICE)
+			eq = FD6818_RX_EQ_VOICE;
+	}
+	if (fd.rx_eq != eq) {
+		uint32_t irq = hrc_irq_save();
+		fd6818_set_rx_eq(&fd, eq);
+		hrc_irq_restore(irq);
+	}
+}
+
+static void refresh_fm_rx_eq(void)
+{
+	apply_fm_rx_eq(mode == RADIO_MODE_FM && have_rx && !transmitting && !asleep && !aprs_listen && !fd6818_am_on(&fd));
+}
+
+static void set_fm_rx_profile(fm_rx_profile_t profile)
+{
+	fm_rx_profile = profile;
+	refresh_fm_rx_eq();
+	refresh_fm_boost();
+	speaker_source();
+}
+#else
+static inline void apply_fm_rx_eq(bool enabled) { (void)enabled; }
+static inline void refresh_fm_rx_eq(void) { }
+#endif
+
 static void set_mode(radio_mode_t m)
 {
 	wake();
 	if (m == mode) {
 		return;
 	}
+	stop_fm_boost();
+	apply_fm_rx_eq(false);
 	if (m == RADIO_MODE_DMR && CONFIG_DMR) {
 		fd6818_set_mode(&fd, FD6818_MODE_DMR);	// the FM channel's receive tone off (0x51 would key it on the 4FSK)
 		css_words(false);
@@ -435,6 +518,7 @@ static bool rx_tune(uint32_t hz, radio_bw_t bw, const subtone_t *tone, bool am, 
 	if (!board_in_band(hz, false) || (am && mode != RADIO_MODE_FM)) {
 		return false;
 	}
+	stop_fm_boost();
 	dmr_disarm();	// a retune ends DMR TX (the hotspot's rx() disarms too)
 	bool back = keep && mode == RADIO_MODE_DMR && have_rx && hz == rx_hz && !asleep;
 	wake();
@@ -447,6 +531,8 @@ static bool rx_tune(uint32_t hz, radio_bw_t bw, const subtone_t *tone, bool am, 
 		fd6818_set_bandwidth(&fd, fd.variant->bw_dmr);
 		fd6818_set_state(&fd, FD6818_STATE_RX);
 	} else {
+		if (am)
+			apply_fm_rx_eq(false);
 		fd6818_set_freq(&fd, synth_hz(hz));
 #if CONFIG_AM_RX
 		fd6818_set_bandwidth(&fd, am ? FD6818_BW_AM : fm_bw_reg(bw));
@@ -471,7 +557,9 @@ static bool rx_tune(uint32_t hz, radio_bw_t bw, const subtone_t *tone, bool am, 
 	rx_tone = tone != NULL ? *tone : (subtone_t){ TONE_NONE, 0 };
 	have_rx = true;
 	transmitting = false;
+	refresh_fm_rx_eq();
 	rx_gate();
+	refresh_fm_boost();
 	speaker_source();
 	return true;
 }
@@ -530,7 +618,9 @@ static bool tx(uint32_t hz, radio_bw_t bw, uint8_t power, const subtone_t *tone)
 	if (!board_in_band(hz, true) || rf_unlocked) {
 		return false;
 	}
+	stop_fm_boost();
 	wake();
+	apply_fm_rx_eq(false);
 	tx_uhf = hz >= UHF_FROM_HZ;
 	tx_drive = level_drive(hz, power);
 	if (drive_override != 0u) {
@@ -693,6 +783,13 @@ static bool tx_dtmf(char digit)
 
 static void status(radio_status_t *st)
 {
+#if HRC_FM_RX_BOOST
+	if (boost_routed && hrc_audio_pcm_fm_stalled()) {
+		stop_fm_boost();
+		boost_failed = true;
+		speaker_source();
+	}
+#endif
 	uint16_t r67 = fd6818_read(&fd, FD_REG_RSSI);
 	uint16_t r65 = fd6818_read(&fd, FD_REG_NOISE);
 	last_rssi_raw = fd6818_rssi_raw(r67);
@@ -719,6 +816,9 @@ static void speaker_source(void)
 	// The FD6818's output is squelched noise while the squelch is closed: the speaker listens to it only while it is open
 	bool fm_open = mode == RADIO_MODE_FM && !transmitting && !pcm_on && rx_audio;
 	bool analog = fm_open && !aprs_listen;
+#if HRC_FM_RX_BOOST
+	analog = analog && !boost_routed;
+#endif
 	hrc_pin_write(PIN_SPK_SOURCE, analog);
 	if (!transmitting) {
 		hrc_pin_write(PIN_MIC_PATH, !analog);
@@ -736,6 +836,8 @@ static void speaker_source(void)
 static void aprs_listen_route(bool on)
 {
 	aprs_listen = on;
+	refresh_fm_boost();
+	refresh_fm_rx_eq();
 	rx_gate();	// before the source switch, as in audio()
 	uint32_t s = hrc_irq_save();	// dm32_speaker_pcm runs speaker_source from the audio task
 	if (rx_audio) {
@@ -782,6 +884,7 @@ static void audio(bool on)
 	if (!on) {
 		amp(AMP_RADIO, false);	// before the source switch, so the switch doesn't click
 	}
+	refresh_fm_boost();
 	speaker_source();
 	if (on) {
 		amp(AMP_RADIO, true);
@@ -796,6 +899,9 @@ static void audio(bool on)
 static void ring_play(void)
 {
 	bool on = (pcm_on && !(transmitting && mode != RADIO_MODE_DMR)) || afsk_tx;
+#if HRC_FM_RX_BOOST
+	on = on || (boost_routed && !transmitting && mode == RADIO_MODE_FM);
+#endif
 	hrc_audio_pcm_ring(&modem, on);
 }
 
@@ -870,6 +976,8 @@ static void rx_sleep(bool sleep)
 		return;
 	}
 	if (sleep) {
+		stop_fm_boost();
+		apply_fm_rx_eq(false);
 		fd6818_rx_sleep(&fd, true, FD6818_MODE_FM);
 		lna(rx_hz, false);
 		asleep = true;
@@ -904,6 +1012,9 @@ bool dm32_chip_reg(uint8_t chip, uint8_t page, uint8_t reg, uint32_t *val, bool 
 
 const hal_radio_t dm32_radio = {
 	.mic_pcm_db = MIC_PCM_DB,
+#if CONFIG_FM_RX_PROFILE
+	.fm_rx_profile = set_fm_rx_profile,
+#endif
 	.init = init,
 	.set_mode = set_mode,
 	.rx = rx,

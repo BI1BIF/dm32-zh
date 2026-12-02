@@ -71,7 +71,8 @@ uint8_t batt_backlight_pct(uint8_t brightness, uint16_t dim_s, uint16_t off_s, u
 	}
 	if (dim_s != 0 && idle_ms >= (uint32_t)dim_s * 1000u) {
 		uint8_t dim = pct / 5;
-		pct = dim < 5 ? 5 : dim;
+		uint8_t floor = pct < 10 ? (pct + 1) / 2 : 5;
+		pct = dim < floor ? floor : dim;
 	}
 	if (level != BATT_OK && pct > BATT_DIM_PCT) {
 		pct = BATT_DIM_PCT;

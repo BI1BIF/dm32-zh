@@ -113,7 +113,7 @@ its zone. The selected channel has an arrow under its letter.
 |---|---|
 | **PTT**, a filled letter and an arrow | This is the selected channel: **PTT** talks here |
 | **TX** (red) and "TALKING on A" | You are transmitting on A |
-| **RX** (green) and "Receiving on B" | A call is coming in on B. The channel shows who is calling, with RX at the right of that line |
+| **RX** on B | A call is coming in on B. Its caller is shown in the pane. On color screens the meter starts at the same left edge as the channel tags and shows the measured signal in dBm at the right. Monochrome builds identify the receiving pane in the activity line |
 | "B Joe Smith TG 91 10s ago" | The last calls, newest first, with their channel |
 | "Heard 7s ago" (on the channel) | When the last call on this channel ended, where it fits: amber for the newest call, dim for the other channel |
 | **Busy** (green, on the channel) | The radio is waiting for a reply on the other channel and found a signal here. It is not played yet: the radio goes to it when the wait ends |

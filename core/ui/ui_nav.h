@@ -129,6 +129,7 @@ extern ui_target_t ui_target;		// the target of SCR_ACTIONS / SCR_COMPOSE
 
 const radio_view_t *ui_view(void);
 ui_frame_t *ui_frame(void);
+uint8_t ui_key_brightness_preview(uint8_t stored);
 uint8_t ui_depth(void);
 void ui_push(uint8_t scr, uint16_t arg);
 void ui_pop(void);

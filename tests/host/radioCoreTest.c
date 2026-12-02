@@ -484,12 +484,35 @@ static void air_step(void);	// with the far radio's engine, below
 static bool far_on_air(void) { return false; }
 #endif
 
+#if CONFIG_RTC_CLOCK
+static uint32_t rtc_hms = UINT32_MAX, rtc_date;
+static unsigned rtc_writes;
+static bool fake_rtc_read(uint32_t *hms)
+{
+	*hms = rtc_hms;
+	return rtc_hms != UINT32_MAX;
+}
+
+static bool fake_rtc_sync(uint32_t date, uint32_t hms)
+{
+	rtc_date = date;
+	rtc_hms = hms;
+	rtc_writes++;
+	return true;
+}
+
+static const hal_rtc_t fake_rtc = { .read = fake_rtc_read, .sync = fake_rtc_sync };
+#endif
+
 const board_t board = {
 	.name = "fake",
 	.hwopts = fake_hwopts,
 	.hwopt_count = 1,
 	.caps = CAP_GPS,
 	.gps = &fake_gps,
+#if CONFIG_RTC_CLOCK
+	.rtc = &fake_rtc,
+#endif
 	.bands = bands,
 	.band_count = 4,
 	.rx_ext_count = 1,
@@ -4458,6 +4481,31 @@ static void test_dual_two_vfos(void)
 // The board GPS for everything that reports a position (#466): the Position screen, LRRP's answer and DMR GPS Info
 // read the position service, and the stored position settings apply. radioCoreTest builds it without APRS,
 // radioCoreTestAprs with
+#if CONFIG_RTC_CLOCK
+static void test_ui_clock(void)
+{
+	static const char nofix[] = "$GPRMC,152301,V,,,,,,,051226,,,N*55";
+	static const char later[] = "$GPRMC,152302,V,,,,,,,051226,,,N*56";
+	bool was_here = gps_here;
+	gps_here = true;
+	position_gps_enable(false);
+	position_gps_enable(true);
+	CHECK(ui_svc_utc_hms() == UINT32_MAX);
+	position_nmea(nofix, sizeof nofix - 1u, true, now);
+	ui_position_t pos;
+	CHECK(ui_svc_position(&pos) && !pos.fix);
+	CHECK(ui_svc_utc_hms() == 152301u && rtc_hms == 152301u && rtc_date == 51226u && rtc_writes == 1);
+	position_nmea(later, sizeof later - 1u, true, now);
+	CHECK(ui_svc_utc_hms() == 152302u && rtc_writes == 1);
+	position_gps_enable(false);
+	rtc_hms = 153011u;
+	CHECK(ui_svc_utc_hms() == 153011u);
+	position_gps_enable(true);
+	CHECK(ui_svc_utc_hms() == 153011u && !ui_svc_position(&pos));
+	gps_here = was_here;
+}
+#endif
+
 static void test_position(void)
 {
 	static const char gga[] = "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47";
@@ -5476,7 +5524,7 @@ static void test_ui_settings(void)
 	CHECK(memcmp(&sv, &sv2, sizeof(sv)) == 0);
 
 	// Preferences in settings_t, with their clamps and the fallbacks for out of range stored values
-	CHECK(ui_svc_setting_set(UI_SET_BRIGHTNESS, 3) && ui_svc_setting_get(UI_SET_BRIGHTNESS) == 10);
+	CHECK(ui_svc_setting_set(UI_SET_BRIGHTNESS, 3) && ui_svc_setting_get(UI_SET_BRIGHTNESS) == 3);
 	CHECK(ui_svc_setting_set(UI_SET_BRIGHTNESS, 250) && ui_svc_setting_get(UI_SET_BRIGHTNESS) == 100);
 	CHECK(ui_svc_setting_set(UI_SET_SQUELCH, -4) && ui_svc_setting_get(UI_SET_SQUELCH) == 0);
 	CHECK(ui_svc_setting_set(UI_SET_SQUELCH, 12) && ui_svc_setting_get(UI_SET_SQUELCH) == 9);
@@ -5499,7 +5547,7 @@ static void test_ui_settings(void)
 		settings_t keep;
 		settings_read(&keep);
 		settings_t *raw = settings_begin();
-		raw->brightness = 3;
+		raw->brightness = 0;
 		raw->mic_gain = 99;
 		raw->pos_format = 7;
 		raw->vfo_step_hz = 500;
@@ -5577,7 +5625,7 @@ static void test_ui_settings(void)
 	CHECK(ui_svc_setting_set(UI_SET_TFTP_WRITE, 1) && ui_svc_setting_get(UI_SET_TFTP_WRITE) == 1);
 	// Stored values another firmware (or a damaged record) left out of range: the defaults shown
 	settings_t *st = settings_begin();
-	st->brightness = 3;
+	st->brightness = 101;
 	st->squelch = 0xEE;
 	st->mic_gain = 77;
 	st->long_press_ms = 0;
@@ -6519,7 +6567,8 @@ static void test_factory_reset(void)
 	CHECK(settings_flush());
 	n_ev = 0;
 	CHECK(ui_svc_factory_reset());
-	sim_flash_cut_after(452);	// the settings records (page 1: 192 + 4 bytes, page 0: 252 + 4, rounded up as the sizes are) go in, the native erase fails
+	// Each settings page writes its header, payload, CRC and commit word before the native erase.
+	sim_flash_cut_after(sizeof(settings_t) + SETTINGS_PAGES * (STORAGE_SLOT_HDR + 8u));
 	storage_job_poll();
 	sim_flash_power_on();
 	CHECK(n_ev == 1 && strstr(tr_en(last_ev.why), "native") != NULL);
@@ -12076,6 +12125,9 @@ int main(void)
 	test_ui_requests();
 	test_ui_glue();
 	test_position();
+#if CONFIG_RTC_CLOCK
+	test_ui_clock();
+#endif
 #if CONFIG_DUAL_WATCH
 	test_ui_dual();
 	test_dual_two_vfos();

@@ -5,6 +5,7 @@
 #include <string.h>
 #include "board.h"
 #include "ui_screens.h"
+#include "ui_artwork.h"
 #include "fmt.h"
 #include "i18n.h"
 #include "ui_svc.h"
@@ -55,7 +56,7 @@ static void accent_apply(void)
 		[UI_ACCENT_PURPLE] = RGB565(184, 150, 255),
 		[UI_ACCENT_PINK] = RGB565(255, 136, 200),
 	};
-	// Warnings on the filled strip (SCAN, MON, ROAM, unread, the lock, a low battery): dark amber where it reads, dark
+	// Warnings on the filled strip (SCAN, MON, ROAM, unread and the lock): dark amber where it reads, dark
 	// blue on the warm strips where amber can't; at least 5:1 on its strip after RGB565 rounding
 	static const color_t warn[UI_ACCENT_COUNT] = {
 		[UI_ACCENT_DEFAULT] = RGB565(136, 68, 0),
@@ -236,7 +237,7 @@ void ui_layout_init(void)
 	// A pixel between the status strip and what is below it, and a pixel between list rows on displays 100 px and
 	// higher (3 on tall ones, 6 in the 240 px class): easy to read comes before one more row
 	bool tall = h >= UI_TALL_PX;
-	L->strip_h = L->small->h + 1;
+	L->strip_h = L->small->h + (ui_has_clock_strip() ? 3 : 1);
 	L->hint_y = h - L->small->h;
 	int y = L->strip_h;
 	// Rows that are dropped when the display is short: the zone line, then the separator
@@ -316,6 +317,11 @@ static const char *dual_mode_word(const ui_dual_pane_t *p)
 }
 #endif
 
+#define STRIP_ICON_H 13
+#define STRIP_CLOCK_H 17
+#define STRIP_BATTERY_H 15
+#define STRIP_BATTERY_LOW RGB565(240, 0, 0)
+
 // Status strip (P2): state pill, mode, monitor, lock, unread messages, signal, battery.
 // A titled screen (prefix and / or name) on a display under UI_TALL_PX high merges its title into the strip
 // (wireframes 160x128 and 128x64): the pill shows only while not idle, the signal bars and the battery give way to the
@@ -325,10 +331,7 @@ static const char *dual_mode_word(const ui_dual_pane_t *p)
 uint32_t ui_strip_draws;
 uint32_t ui_hint_draws;
 
-// The GPS icon: a satellite dish, its rim up and to the right. Hollow while the GPS is off, solid while it searches;
-// with a fix the feed arm and two waves join it. The shape, not a color, tells them apart on every panel. Drawn by
-// hand at the heights of the strip's signal bars, since a dish drawn from lines muddies below 13 pixels. The width
-// keeps the waves' room, so the strip doesn't move when a fix comes
+// The compact GPS icon is drawn at the height of the signal bars. Its width includes room for the waves.
 #if CONFIG_GPS
 // The rows, bit x of a row is pixel x: each dish's bowl (h rows), then its feed arm and waves from the top row down,
 // only as many rows as they reach
@@ -389,13 +392,80 @@ static void gps_icon(int x, int y, const gps_glyph_t *g, uint8_t state, color_t 
 				gfx_pixel(x + c, y + r, fg);
 	}
 }
+
+#define GPS_STRIP_ICON_W 14
+
+// A 45-degree rim and a bowl mirrored about its perpendicular bisector, at the panel's native resolution.
+static void gps_clock_icon(int x, int y, bool fixed, color_t fg)
+{
+	static const uint16_t dish[STRIP_ICON_H] = {
+		0x0018, 0x0034, 0x0024, 0x0042, 0x0186, 0x0306, 0x0206,
+		0x0402, 0x1804, 0x3004, 0x2008, 0x1bb0, 0x07c0,
+	};
+	static const uint16_t waves[STRIP_ICON_H] = {
+		0x0700, 0x0800, 0x1000, 0x2600, 0x2800, 0x2800, 0x2000,
+	};
+	for (int r = 0; r < STRIP_ICON_H; r++) {
+		uint16_t row = dish[r] | (fixed ? waves[r] : 0u);
+		for (int c = 0; c < GPS_STRIP_ICON_W; c++)
+			if (row & (1u << c))
+				gfx_pixel(x + c, y + r, fg);
+	}
+}
 #endif
+
+bool ui_has_clock_strip(void)
+{
+	return CONFIG_UI_COLOR && gfx_bpp() != 1 && gfx_width() >= 220 && gfx_height() >= UI_TALL_PX;
+}
 
 // A word after the mode, with a space either side, where the strip has room for it: measured, since a translation may
 // be longer than the English
-static bool strip_fits(const font_t *f, int lx, int rx, const char *word)
+static bool strip_fits(const font_t *f, int lx, int rx, int gap, int height, const char *word)
 {
-	return lx + gfx_text_width(f, word) + 2 * f->w <= rx;
+	return lx + gfx_text_cap_width(f, word, height) + 2 * gap <= rx;
+}
+
+// The filled inset counts toward the centerline, but graphics still have to stay inside the bezel.
+static int strip_y(int mid, int h)
+{
+	return mid > h / 2 ? mid - h / 2 : 0;
+}
+
+static int strip_text_y(const font_t *f, int mid)
+{
+	int top = 0, rows = f->ascent;
+	(void)font_glyph(f, '0', &top, &rows);
+	int y = mid - (top + rows / 2);
+	return y > 0 ? y : 0;
+}
+
+static int strip_battery(int right, int mid, const char *digits, uint8_t level, color_t fg, color_t bg,
+			 bool low)
+{
+	const font_t *f = &font_8x16;
+	int w = 3 * f->w + 6, h = STRIP_BATTERY_H;
+	int x = right - w - 3, y = strip_y(mid, h);
+	color_t fill = low ? STRIP_BATTERY_LOW : gfx_blend(fg, bg, 1);
+	color_t rim = level == 0 ? STRIP_BATTERY_LOW : fg;
+	int lit = (x + 1) + ((w - 2) * level + 50) / 100;
+	for (int r = 0; r < h; r++) {
+		int edge = r < h - 1 - r ? r : h - 1 - r;
+		int inset = edge == 0 ? 2 : edge == 1 ? 1 : 0;
+		gfx_hline(x + inset, y + r, w - 2 * inset, rim);
+		if (edge != 0) {
+			int left = x + inset + 1, end = x + w - inset - 1;
+			int filled = lit < end ? lit : end;
+			gfx_hline(left, y + r, end - left, bg);
+			if (filled > left)
+				gfx_hline(left, y + r, filled - left, fill);
+		}
+	}
+	gfx_fill(x + w + 1, y + h / 2 - 2, 2, 5, rim);
+	int tw = gfx_text_width(f, digits);
+	int tx = x + (w - tw) / 2, ty = strip_text_y(f, mid);
+	gfx_text(f, tx, ty, digits, fg);
+	return x;
 }
 
 // The pill shows st instead of v->state: the hotspot screen shows what the hotspot does without a copy of the whole
@@ -404,7 +474,8 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 {
 	ui_strip_draws++;
 	const ui_layout_t *L = &ui_layout;
-	const font_t *f = L->small;
+	bool clocked = ui_has_clock_strip();
+	const font_t *f = clocked ? L->tiny : L->small;
 	int w = gfx_width();
 	int ph = f->h;		// the pill: one text cell high
 	bool titled = prefix != NULL || name != NULL;
@@ -438,9 +509,31 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 		pbg = sfg;
 		pfg = sbg;
 	}
-	gfx_fill(0, 0, w, L->strip_h, sbg);
+	if (clocked)
+		gfx_fill_top_strip(L->strip_h, sbg);
+	else
+		gfx_fill(0, 0, w, L->strip_h, sbg);
 	int x = 0;
-	if (!merged || st != RS_IDLE) {
+	int clock_left = 0;
+	int mid = (L->strip_h - gfx_inset_top() + 1) / 2;
+	int iy_strip = strip_y(mid, STRIP_ICON_H);
+	int ty = clocked ? strip_text_y(f, mid) : (ph - f->h + 1) / 2;
+	if (clocked) {
+		const font_t *cf = L->small;
+		char clock[6] = "--:--";
+		if (s->clock_minute) {
+			unsigned local = s->clock_minute - 1u;
+			sbuf_t text;
+			sb_init(&text, clock, sizeof clock);
+			sb_u32(&text, local / 60u, 2);
+			sb_chr(&text, ':');
+			sb_u32(&text, local % 60u, 2);
+		}
+		int cw = 5 * cf->w + 4;
+		clock_left = (w - cw) / 2;
+		gfx_round_fill(clock_left, strip_y(mid, STRIP_CLOCK_H), cw, STRIP_CLOCK_H, pbg);
+		gfx_text(cf, clock_left + 2, strip_text_y(cf, mid), clock, pfg);
+	} else if (!merged || st != RS_IDLE) {
 		if (filled) {
 			// On the filled strip the pill is the strip's full height (a one-cell pill leaves a line of the
 			// strip's color under it) against the bezel, its corners rounded by two pixels. Left of its middle the
@@ -464,38 +557,54 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 			x = gfx_pill(f, 0, 0, ph, word, pfg, pbg) + f->w / 2;
 		}
 	}
-	int ty = (ph - f->h + 1) / 2;
-
-	// Right side, right to left: battery %, battery icon, signal bars, unread messages, lock
+	// Lay out the battery and other icons from the right edge of the safe area.
 	sbuf_t b;
 	int rx = w;
 	if (!merged) {
-		color_t bc = sfg;
+		int bh = f->ascent - 2 < 5 ? 5 : f->ascent - 2;
 		if (!s->no_battery) {
 			char pct[6];
+			uint8_t level = s->battery_pct > 100 ? 100 : s->battery_pct;
 			sb_init(&b, pct, sizeof pct);
-			sb_u32(&b, s->battery_pct, 1);
-			sb_chr(&b, '%');
-			rx -= gfx_text_width(f, pct);
-			// Settings > Power saving > Low battery warning
+			sb_u32(&b, level, 1);
 			uint8_t low = s->low_batt_pct ? s->low_batt_pct : 15;
-			bc = s->battery_pct <= low ? swarn : sfg;
-			gfx_text(f, rx, ty, pct, bc);
-		}
-		int bh = f->ascent - 2 < 5 ? 5 : f->ascent - 2;
-		int bw = bh * 2;
-		if (!s->no_battery) {
-			rx -= bw + 2;
-			gfx_icon_battery(rx, ty + f->ascent - bh, bw, bh, s->battery_pct, sfg, bc);
+			color_t bc = level <= low ? swarn : sfg;
+			if (clocked) {
+				rx = strip_battery(rx, mid, pct, level, sfg, sbg, level <= low);
+			} else {
+				int bw = bh * 2;
+				sb_chr(&b, '%');
+				rx -= gfx_text_width(f, pct);
+				gfx_text(f, rx, ty, pct, bc);
+				rx -= bw + 2;
+				gfx_icon_battery(rx, ty + f->ascent - bh, bw, bh, level, sfg, bc);
+			}
 		}
 		int sw = bh + 4;
-		rx -= sw + f->w / 2;
-		gfx_icon_bars(rx, ty + f->ascent - bh - 1, sw, bh + 1, 4, rssi_bars(v->rssi_dbm), sfg, filled ? ui_col.idle : ui_col.line);
+		int sx;
+		int sy = ty + f->ascent - bh - 1;
+		if (clocked) {
+			sw = 14;
+			bh = STRIP_ICON_H - 1;
+			sy = iy_strip;
+			sx = 1;
+			x = sx + sw + 2;
+		} else {
+			rx -= sw + f->w / 2;
+			sx = rx;
+		}
+		gfx_icon_bars(sx, sy, sw, bh + 1, 4, rssi_bars(v->rssi_dbm), sfg, filled ? ui_col.idle : ui_col.line);
 #if CONFIG_GPS
 		if (s->gps != UI_GPS_NONE) {
-			const gps_glyph_t *g = gps_glyph(bh + 1);
-			rx -= g->w + f->w / 2;
-			gps_icon(rx, ty + f->ascent - g->h, g, s->gps, sfg);
+			if (clocked) {
+				rx -= GPS_STRIP_ICON_W + 2;
+				if (!s->gps_hidden)
+					gps_clock_icon(rx, iy_strip, s->gps == UI_GPS_FIX, sfg);
+			} else {
+				const gps_glyph_t *g = gps_glyph(bh + 1);
+				rx -= g->w + f->w / 2;
+				gps_icon(rx, ty + f->ascent - g->h, g, s->gps, sfg);
+			}
 		}
 #endif
 	}
@@ -505,17 +614,26 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 		char m[4];
 		sb_init(&b, m, sizeof m);
 		sb_u32(&b, s->unread > 9 ? 9 : s->unread, 1);
-		rx -= gfx_text_width(f, m) + f->w / 2;
-		gfx_text(f, rx, ty, m, swarn);
-		int ew = ih * 3 / 2;
+		const font_t *nf = clocked ? &font_8x16 : f;
+		rx -= gfx_text_width(nf, m) + (clocked ? 1 : f->w / 2);
+		gfx_text(nf, rx, clocked ? strip_text_y(nf, mid) : ty, m, swarn);
+		int ew = clocked ? 14 : ih * 3 / 2, eh = clocked ? STRIP_ICON_H : ih;
+		int ey = clocked ? iy_strip : iy;
+		int fold = clocked ? eh / 2 : eh - 2;
 		rx -= ew + 1;
-		gfx_rect(rx, iy, ew, ih, swarn);
+		gfx_rect(rx, ey, ew, eh, swarn);
 		for (int i = 1; i <= ew / 2; i++) {	// the flap: two diagonals meeting in the middle
-			gfx_pixel(rx + i, iy + i * (ih - 2) / (ew / 2), swarn);
-			gfx_pixel(rx + ew - 1 - i, iy + i * (ih - 2) / (ew / 2), swarn);
+			gfx_pixel(rx + i, ey + i * fold / (ew / 2), swarn);
+			gfx_pixel(rx + ew - 1 - i, ey + i * fold / (ew / 2), swarn);
 		}
 	}
-	if (s->locked) {
+	if (s->locked && clocked) {
+		rx -= 8;
+		int shackle = STRIP_ICON_H / 2;
+		gfx_rect(rx, iy_strip + shackle, 7, STRIP_ICON_H - shackle, swarn);
+		gfx_rect(rx + 1, iy_strip, 5, shackle + 1, swarn);
+		gfx_pixel(rx + 3, iy_strip + shackle + 3, swarn);
+	} else if (s->locked) {
 		int lw = ih - ih / 4;
 		rx -= lw + f->w / 2;
 		gfx_fill(rx, iy + ih / 2, lw, ih - ih / 2, swarn);		// body
@@ -538,21 +656,28 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 		mw = dual_mode_word(&s->dual.pane[s->dual.sel]);
 #endif
 	if (v->aprs_tx)
-		mw = "FM";
-	int lx = gfx_text(f, x, ty, mw, sfg);
+		mw = clocked ? "APRS" : "FM";
+	bool wide_lang = clocked && lang_wide(lang_current());
+	const font_t *sf = wide_lang ? L->small : f;
+	const font_t *mf = clocked && (wide_lang || gfx_text_width(f, mw) <= 3 * f->w) ? L->small : f;
+	int label_y = clocked ? iy_strip : ty, label_h = clocked ? STRIP_ICON_H : 0;
+	int lx = gfx_text_cap(mf, x, label_y, label_h, mw, sfg);
+	int gap = clocked ? 2 : f->w;
+	if (clocked)
+		rx = clock_left;
 #if CONFIG_DUAL_WATCH
-	if (s->dual.on && !v->aprs_tx && strip_fits(f, lx, rx, TR(TOP_CHIP_DUAL, "DUAL")))
-		lx = gfx_text(f, lx + f->w, ty, TR(TOP_CHIP_DUAL, "DUAL"), swarn);
+	if (s->dual.on && !v->aprs_tx && strip_fits(sf, lx, rx, gap, label_h, TR(TOP_CHIP_DUAL, "DUAL")))
+		lx = gfx_text_cap(sf, lx + gap, label_y, label_h, TR(TOP_CHIP_DUAL, "DUAL"), wide_lang ? sfg : swarn);
 	else
 #endif
-	if (s->scanning && strip_fits(f, lx, rx, TR(TOP_CHIP_SCAN, "SCAN")))
-		lx = gfx_text(f, lx + f->w, ty, TR(TOP_CHIP_SCAN, "SCAN"), swarn);
+	if (s->scanning && strip_fits(sf, lx, rx, gap, label_h, TR(TOP_CHIP_SCAN, "SCAN")))
+		lx = gfx_text_cap(sf, lx + gap, label_y, label_h, TR(TOP_CHIP_SCAN, "SCAN"), swarn);
 #if CONFIG_DMR_ROAMING
-	else if (v->roam.state == RROAM_STATE_SEARCH && strip_fits(f, lx, rx, TR(TOP_CHIP_ROAM, "ROAM")))
-		lx = gfx_text(f, lx + f->w, ty, TR(TOP_CHIP_ROAM, "ROAM"), swarn);	// searching the zone's sites
+	else if (v->roam.state == RROAM_STATE_SEARCH && strip_fits(sf, lx, rx, gap, label_h, TR(TOP_CHIP_ROAM, "ROAM")))
+		lx = gfx_text_cap(sf, lx + gap, label_y, label_h, TR(TOP_CHIP_ROAM, "ROAM"), swarn);
 #endif
-	else if (v->monitor && !v->aprs_tx && strip_fits(f, lx, rx, "MON"))
-		lx = gfx_text(f, lx + f->w, ty, "MON", swarn);
+	else if (v->monitor && !v->aprs_tx && strip_fits(f, lx, rx, gap, label_h, "MON"))
+		lx = gfx_text_cap(f, lx + gap, label_y, label_h, "MON", swarn);
 #if CONFIG_USB_NETWORK && CONFIG_HOSTLINK
 	// USB as a network adapter (Tools > USB network): the serial tools are off. IP, and once the PC has the link up an
 	// up and a down arrow right after it, as a phone shows its data link. The arrows stand close, each head beside the
@@ -561,8 +686,8 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 	else if (s->usb_net != UI_USB_NET_OFF) {
 		int hw = f->w >= 8 ? f->w / 4 : 1;	// a barb's width
 		int aw = s->usb_net == UI_USB_NET_UP ? 3 * hw + 3 : 0;	// the arrows; the glyph cell's own margin before them
-		if (lx + gfx_text_width(f, "IP") + aw + 2 * f->w <= rx) {
-			lx = gfx_text(f, lx + f->w, ty, "IP", swarn);
+		if (lx + gfx_text_width(f, "IP") + aw + 2 * gap <= rx) {
+			lx = gfx_text_cap(f, lx + gap, label_y, label_h, "IP", swarn);
 			if (aw) {
 				int ah = ih < 6 ? 6 : ih, ay = iy + ih - ah;	// the arrows' height and top, on the icons' baseline
 				int ax = lx + hw, bx = ax + hw + 2, sh = ah - hw - 1;	// the shafts, up and down; shaft length
@@ -583,6 +708,7 @@ static int draw_top_as(const radio_view_t *v, radio_state_t st, const ui_state_t
 		return L->strip_h;
 	// Tall display: the title on its own row, underlined
 	int y = L->strip_h;
+	f = L->small;
 	gfx_fill(0, y, w, f->h + 2, ui_col.bg);
 	ui_draw_title(f, 0, y + 1, w, prefix, name, ui_col.fg);
 	gfx_hline(0, y + f->h + 1, w, ui_col.line);
@@ -1293,7 +1419,7 @@ static void draw_chips(const radio_view_t *v, const ui_state_t *s)
 	sb_init(&b, buf, sizeof buf);
 	bool tone_temp = (v->temp & (RADIO_TEMP_TX_TONE | RADIO_TEMP_RX_TONE)) != 0;
 	if (tone_temp)
-		x = gfx_text(f, x, y, GLYPH_DOT, ui_col.warn);
+		x = gfx_text_centered_line(f, x, y, GLYPH_DOT, ui_col.warn);
 	if (v->ch.tx_tone.type == TONE_NONE && v->ch.rx_tone.type == TONE_NONE) {
 		sb_str(&b, TR(CHIP_NO_TONE, "No tone"));
 	} else {
@@ -1310,19 +1436,20 @@ static void draw_chips(const radio_view_t *v, const ui_state_t *s)
 			sb_tone(&b, &v->ch.rx_tone);
 		}
 	}
-	x = gfx_text(f, x, y, buf, tone_temp ? ui_col.warn : ui_col.fg) + f->w;
+	x = gfx_text_centered_line(f, x, y, buf, tone_temp ? ui_col.warn : ui_col.fg) + f->w;
 	bool bw_temp = (v->temp & RADIO_TEMP_BW) != 0;
 	if (bw_temp)
-		x = gfx_text(f, x, y, GLYPH_DOT, ui_col.warn);
-	x = gfx_text(f, x, y, v->ch.bw == RADIO_BW_25K ? "25k" : "12.5k", bw_temp ? ui_col.warn : ui_col.fg) + f->w;
+		x = gfx_text_centered_line(f, x, y, GLYPH_DOT, ui_col.warn);
+	x = gfx_text_centered_line(f, x, y, v->ch.bw == RADIO_BW_25K ? "25k" : "12.5k",
+				   bw_temp ? ui_col.warn : ui_col.fg) + f->w;
 	if (pw_temp)
-		x = gfx_text(f, x, y, GLYPH_DOT, ui_col.warn);
-	x = gfx_text(f, x, y, ui_power_name(v->power, v->ch.tx_hz), pw_temp ? ui_col.warn : ui_col.fg) + f->w;
+		x = gfx_text_centered_line(f, x, y, GLYPH_DOT, ui_col.warn);
+	x = gfx_text_centered_line(f, x, y, ui_power_name(v->power, v->ch.tx_hz), pw_temp ? ui_col.warn : ui_col.fg) + f->w;
 	sb_init(&b, buf, sizeof buf);
 	sb_str(&b, "SQ");
 	sb_u32(&b, v->squelch, 1);
 	if (x + gfx_text_width(f, buf) <= w)
-		gfx_text(f, x, y, buf, ui_col.fg);
+		gfx_text_centered_line(f, x, y, buf, ui_col.fg);
 }
 
 // RX signal meter: segments for -120 .. -60 dBm
@@ -1343,6 +1470,23 @@ static void draw_meter(int x, int y, int w, int h, int16_t dbm)
 		else
 			gfx_fill(x + i * pitch, y, pitch - 1, h, ui_col.line);
 	}
+}
+
+static void draw_rx_meter(const font_t *f, int y, int16_t dbm, color_t text_color)
+{
+	char reading[12];
+	sbuf_t b;
+	sb_init(&b, reading, sizeof reading);
+	sb_i32(&b, dbm);
+	sb_str(&b, " dBm");
+	int w = gfx_width(), tw = gfx_text_width(f, reading);
+	int reserve = gfx_text_width(f, "-128 dBm");
+	if (reserve < tw)
+		reserve = tw;
+	int meter_w = w - reserve - f->w / 2;
+	if (meter_w >= 20)
+		draw_meter(0, y + f->h / 4, meter_w, f->h / 2, dbm);
+	gfx_text(f, w - tw, y, reading, text_color);
 }
 
 // A hardware option the radio still needs from a person (board_hwopt_pending, hal_hwopt.h): what to do, on the home
@@ -2134,12 +2278,7 @@ static void draw_dmr_call(const radio_view_t *v, const ui_state_t *s)
 	}
 	if (y + L->small->h <= L->hint_y) {
 		int16_t dbm = d->rssi_dbm != 0 ? d->rssi_dbm : v->rssi_dbm;
-		sb_init(&b, buf, sizeof buf);
-		sb_i32(&b, dbm);
-		sb_str(&b, " dBm");
-		int tw = gfx_text_width(L->small, buf);
-		gfx_text(L->small, w - tw, y, buf, ui_col.fg);
-		draw_meter(0, y + L->small->h / 4, w - tw - L->small->w, L->small->h / 2, dbm);
+		draw_rx_meter(L->small, y, dbm, ui_col.fg);
 	}
 	ui_draw_hint(d->state == RDMR_RX_OTHER ? TR(CALL_HINT_MON_DMON, "MON: digital monitor") :
 		TR(HINT_PTT_REPLIES, "PTT replies"), false);
@@ -2245,11 +2384,7 @@ static void draw_activity(const radio_view_t *v, const ui_state_t *s)
 			break;
 		}
 #endif
-		sb_i32(&b, v->rssi_dbm);
-		sb_str(&b, " dBm");
-		int tw = gfx_text_width(big, buf);
-		gfx_text(big, w - tw, y, buf, ui_col.fg);
-		draw_meter(0, y + big->h / 4, w - tw - big->w, big->h / 2, v->rssi_dbm);
+		draw_rx_meter(big, y, v->rssi_dbm, ui_col.fg);
 		if (!two)
 			break;
 #if CONFIG_AIR
@@ -2258,8 +2393,9 @@ static void draw_activity(const radio_view_t *v, const ui_state_t *s)
 			break;
 		}
 #endif
-		gfx_text(sm, 0, y2, v->monitor ? TR(ACTIVITY_STATE_SQUELCH_OPEN, "Squelch open") :
-			TR(STATE_RECEIVING, "Receiving"), ui_col.rx);
+		if (v->monitor || !ui_has_clock_strip())
+			gfx_text(sm, 0, y2, v->monitor ? TR(ACTIVITY_STATE_SQUELCH_OPEN, "Squelch open") :
+				TR(STATE_RECEIVING, "Receiving"), ui_col.rx);
 		break;
 	}
 	case RS_TX: {
@@ -2484,6 +2620,9 @@ void ui_draw_home(const radio_view_t *v, const ui_state_t *s)
 	}
 #endif
 	gfx_clear(ui_col.bg);
+#if CONFIG_UI_ARTWORK
+	ui_artwork_draw(false, ui_col.bg, ui_col.fg);
+#endif
 	ui_draw_top(v, s, NULL, NULL);
 	if (s->large_text) {
 		draw_home_large(v, s);
@@ -2812,7 +2951,7 @@ static void dual_pane(const radio_view_t *v, const ui_state_t *s, int i, int y, 
 			r2 = nx - sm->w;
 	}
 	gfx_text_fit(tf, buf, r2 - x0, fit, sizeof fit);
-	gfx_text(tf, x0, y2, fit, c2);
+	gfx_text_centered_line(tf, x0, y2, fit, c2);
 
 	// Row 3: the frequency and the chips, the zone at the right (B may be in another zone than A)
 	if (ft->detail != NULL) {
@@ -2827,7 +2966,7 @@ static void dual_pane(const radio_view_t *v, const ui_state_t *s, int i, int y, 
 		}
 		dual_row3(p, dual_r3, sizeof dual_r3);
 		gfx_text_fit(df, dual_r3, r3 - x0, buf, sizeof buf);
-		int lx = gfx_text(df, x0, y3, buf, ui_col.dim);
+		int lx = gfx_text_centered_line(df, x0, y3, buf, ui_col.dim);
 		if (ft->zone)
 			gfx_text(df, x0, y3 + df->h, p->zone, ui_col.dim);
 		else
@@ -2932,17 +3071,22 @@ static void dual_activity(const radio_view_t *v, const ui_state_t *s, int y, int
 		}
 		y += sm->h;
 		lines--;
+#if !CONFIG_UI_COLOR
 	} else if (d->pane[0].rx && d->pane[1].rx && lines == 1) {
 		// two receivers, a call on each
 		gfx_text(sm, 0, y, TR(DUAL_STATE_RECEIVING_ON_BOTH, "Receiving on A and B"), ui_col.rx);
 		y += sm->h;
 		lines--;
+#endif
 	} else if (d->rx != UI_DUAL_NONE) {
 		// A line per pane receiving, the one heard first; the other (two receivers) says it is muted
 		for (int k = 0; k < 2 && lines > 0; k++) {
 			uint8_t i = (uint8_t)(k ? !d->rx : d->rx);
 			if (!d->pane[i].rx)
 				continue;
+#if CONFIG_UI_COLOR
+			draw_rx_meter(sm, y, d->pane[i].rssi_dbm, k ? ui_col.dim : ui_col.fg);
+#else
 			sb_init(&b, buf, sizeof buf);
 			sb_str(&b, TR(DUAL_STATE_RECEIVING_ON, "Receiving on "));
 			sb_str(&b, i ? "B" : "A");
@@ -2951,6 +3095,7 @@ static void dual_activity(const radio_view_t *v, const ui_state_t *s, int y, int
 			int x = gfx_text(sm, 0, y, buf, ui_col.rx) + sm->w;
 			if (w - x >= 4 * sm->w)
 				draw_meter(x, y + sm->h / 4, w - x, sm->h / 2, d->pane[i].rssi_dbm);
+#endif
 			y += sm->h;
 			lines--;
 		}
@@ -3023,6 +3168,9 @@ void ui_draw_home_dual(const radio_view_t *v, const ui_state_t *s)
 	const ui_layout_t *L = &ui_layout;
 	int w = gfx_width();
 	gfx_clear(ui_col.bg);
+#if CONFIG_UI_ARTWORK
+	ui_artwork_draw(false, ui_col.bg, ui_col.fg);
+#endif
 	ui_draw_top(v, s, NULL, NULL);
 	if (s->large_text) {
 		dual_large(v, s);
@@ -3352,6 +3500,7 @@ static void fit_end(const font_t *f, const char *s, int max_w, char *out, size_t
 static void row_text(const font_t *f, int x, int y, int w, const char *label, const char *value, color_t fg,
 	color_t vfg, bool preview)
 {
+	const font_t *vf = f;
 	char lab[48], val[48];
 	bool more = true;
 	int gap = f->w / 2 + 1;
@@ -3366,6 +3515,17 @@ static void row_text(const font_t *f, int x, int y, int w, const char *label, co
 			break;
 	}
 	int room = w - x - (vw ? vw + gap : 0);
+#if CONFIG_CJK_MENU_FONT
+	// Keep a channel name and its frequency together when the standard value font makes both fit.
+	if (f == &font_aa_10x20 && vw && lw > room) {
+		int narrow = gfx_text_width(ui_layout.small, val);
+		if (x + lw + gap + narrow <= w) {
+			vf = ui_layout.small;
+			vw = narrow;
+			room = w - x - vw - gap;
+		}
+	}
+#endif
 	if (lw <= room) {
 		gfx_text(f, x, y, label, fg);
 	} else {
@@ -3377,7 +3537,7 @@ static void row_text(const font_t *f, int x, int y, int w, const char *label, co
 	}
 	if (vw) {
 		int right = x + (lw < room ? lw : room) + gap + vw < w ? 1 : 0;	// a pixel of margin if it is free
-		gfx_text(f, w - vw - right, y, val, vfg);
+		gfx_text(vf, w - vw - right, y + (f->h - vf->h) / 2, val, vfg);
 	}
 }
 
@@ -3402,31 +3562,184 @@ bool ui_list_body_fits(const ui_state_t *s, const ui_list_t *l)
 	return true;
 }
 
+static const font_t *list_font(void)
+{
+#if CONFIG_CJK_MENU_FONT
+	if (gfx_width() >= 220 && lang_wide(lang_current()))
+		return &font_aa_10x20;
+#endif
+	return ui_layout.small;
+}
+
+static int list_row_height(const font_t *font)
+{
+	return ui_layout.row_h - ui_layout.small->h + font->h;
+}
+
 int ui_list_rows(const ui_list_t *l)
 {
 	int y = list_top(NULL, NULL, l, false);
 	if (l->body != NULL)
 		y = wrap_text(ui_layout.small, l->body, y, y + (ui_layout.hint_y - y) / 2 + ui_layout.small->h, false, 0) + 2;
-	int n = (ui_layout.hint_y - y) / ui_layout.row_h;
+	int n = (ui_layout.hint_y - y) / list_row_height(list_font());
 	return n < 1 ? 1 : n;
 }
+
+static void paint_list_row(const font_t *f, int ry, int row_h, int w, const ui_item_t *it, bool focus)
+{
+	int y = ry + (row_h - f->h) / 2;
+	color_t fg = (it->flags & UI_ITEM_DIM) ? ui_col.line : (it->flags & UI_ITEM_WARN) ? ui_col.warn : ui_col.fg;
+	if (gfx_bpp() == 1)
+		fg = ui_col.fg;
+	if ((it->flags & UI_ITEM_INFO) && gfx_bpp() != 1)
+		fg = ui_col.dim;
+	color_t vfg = (it->flags & UI_ITEM_DIM) && gfx_bpp() != 1 ? ui_col.line : ui_col.dim;
+	if (it->flags & UI_ITEM_TEMP)
+		vfg = ui_col.warn;
+	if (focus) {
+		color_t bg = (it->flags & UI_ITEM_EDIT) ? ui_col.warn : ui_col.focus;
+		gfx_fill(0, ry, w, row_h, bg);
+		fg = gfx_bpp() == 1 ? ui_col.bg : (it->flags & UI_ITEM_EDIT) ? ui_col.pill_dark_fg : ui_col.focus_fg;
+		vfg = fg;
+	}
+	int x = 1;
+	if (gfx_bpp() == 1 && !focus)
+		x = gfx_text(f, 0, y, " ", fg);
+	if (it->num) {
+		char n[3] = { it->num, ' ', 0 };
+		x = gfx_text(f, x, y, n, focus ? fg : (gfx_bpp() == 1 ? fg : ui_col.dim));
+	}
+	char val[48];
+	if (it->flags & UI_ITEM_EDIT) {
+		sbuf_t b;
+		sb_init(&b, val, sizeof val);
+		sb_chr(&b, '<');
+		sb_str(&b, it->value);
+		sb_chr(&b, '>');
+	} else {
+		str_copy(val, sizeof val, it->value);
+	}
+	row_text(f, x, y, w, it->label, val, fg, vfg, (it->flags & UI_ITEM_PREVIEW) != 0);
+}
+
+static void list_scroll_marks(int w, int y, int end, bool above, bool below)
+{
+	if (above)
+		gfx_fill(w - 3, y, 3, 2, ui_col.dim);
+	if (below)
+		gfx_fill(w - 3, end - 2, 3, 2, ui_col.dim);
+}
+
+#if CONFIG_UI_RESPONSIVE
+#define MENU_SLIDE_MS (11u * UI_MENU_SLIDE_FRAME_MS)
+static struct {
+	const font_t *font;
+	ui_item_t items[2];
+	uint32_t start;
+	uint16_t first, end, focus;
+	int y, bottom, row_h, upper, offset;
+	bool above, below, active, down;
+} slide;
+
+void ui_list_slide_reset(void)
+{
+	slide.font = NULL;
+	slide.active = false;
+}
+
+bool ui_list_slide_start(uint16_t from, uint16_t to, ui_item_fn item, uint32_t now)
+{
+	int step = (int)to - from;
+	if (!slide.font || slide.active || slide.focus != from || (step != 1 && step != -1) ||
+	    to < slide.first || to >= slide.end)
+		return false;
+	uint16_t upper = step > 0 ? from : to;
+	for (unsigned i = 0; i < 2; i++) {
+		slide.items[i] = (ui_item_t){ 0 };
+		item((uint16_t)(upper + i), &slide.items[i]);
+		if (slide.items[i].flags & (UI_ITEM_INFO | UI_ITEM_EDIT))
+			return false;
+	}
+	slide.upper = slide.y + (upper - slide.first) * slide.row_h;
+	slide.focus = to;
+	slide.start = now;
+	slide.down = step > 0;
+	slide.offset = slide.down ? 0 : slide.row_h;
+	slide.active = true;
+	return true;
+}
+
+bool ui_list_sliding(void)
+{
+	return slide.active;
+}
+
+static void paint_slide_edge(unsigned item, int first, int rows, bool focus)
+{
+	if (rows == 0)
+		return;
+	int w = gfx_width(), h = slide.row_h, y = slide.upper + (int)item * h;
+	gfx_clip(0, y + first, w, rows);
+	if (!focus)
+		gfx_fill(0, y + first, w, rows, ui_col.bg);
+	paint_list_row(slide.font, y, h, w, &slide.items[item], focus);
+	gfx_clip_off();
+}
+
+void ui_list_slide_draw(uint32_t now, bool partial)
+{
+	uint32_t t = now - slide.start;
+	bool done = t >= MENU_SLIDE_MS - UI_MENU_SLIDE_FRAME_MS;
+	t = done ? MENU_SLIDE_MS : t + UI_MENU_SLIDE_FRAME_MS;
+	int h = slide.row_h, y = slide.upper;
+	int step = ((uint32_t)h * t + MENU_SLIDE_MS / 2u) / MENU_SLIDE_MS;
+	int offset = slide.down ? step : h - step;
+	int previous = slide.offset;
+	slide.offset = offset;
+	slide.active = !done;
+	if (partial && offset == previous)
+		return;
+#ifdef GFX_FIT_TRACE
+	gfx_trace_composite(true);
+#endif
+	if (partial) {
+		// Between adjacent frames only the two edges change background or text color.
+		int first = offset < previous ? offset : previous;
+		int rows = offset > previous ? offset - previous : previous - offset;
+		gfx_limit_frame_rows(y + first, h + rows);
+		paint_slide_edge(0, first, rows, !slide.down);
+		paint_slide_edge(1, first, rows, slide.down);
+	} else {
+		paint_slide_edge(0, 0, offset, false);
+		paint_slide_edge(0, offset, h - offset, true);
+		paint_slide_edge(1, 0, offset, true);
+		paint_slide_edge(1, offset, h - offset, false);
+	}
+#ifdef GFX_FIT_TRACE
+	gfx_trace_composite(false);
+#endif
+	list_scroll_marks(gfx_width(), slide.y, slide.bottom, slide.above && y == slide.y,
+			  slide.below && y + 2 * h == slide.bottom);
+}
+#endif
 
 void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l)
 {
 	const ui_layout_t *L = &ui_layout;
-	const font_t *f = L->small;
+	const font_t *f = list_font();
+	int row_h = list_row_height(f);
 	int w = gfx_width();
 	gfx_clear(ui_col.bg);
 	int y = list_top(v, s, l, true);
 	int y_end = list_bottom(s);
 	if (l->body != NULL) {
-		y = wrap_text(f, l->body, y, list_body_end(l, y, y_end), true, ui_col.fg);
+		y = wrap_text(L->small, l->body, y, list_body_end(l, y, y_end), true, ui_col.fg);
 		if (l->count) {
 			gfx_hline(0, y, w, ui_col.line);
 			y += 2;
 		}
 	}
-	int rows = (y_end - y) / L->row_h;
+	int rows = (y_end - y) / row_h;
 	if (rows < 1)
 		rows = 1;
 	uint16_t top = l->top != NULL ? *l->top : 0;
@@ -3438,56 +3751,48 @@ void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l
 		top = (uint16_t)(l->count > rows ? l->count - rows : 0);
 	if (l->top != NULL)
 		*l->top = top;
+	bool above = top > 0, below = top + rows < l->count;
+	int bottom = y + rows * row_h;
+#if CONFIG_UI_RESPONSIVE
+	uint16_t end = below ? (uint16_t)(top + rows) : l->count;
+	bool can_slide = l->slide && gfx_bpp() > 1 && s->banner.kind == UI_BANNER_NONE && l->focus < l->count;
+	bool moving = slide.active && can_slide && slide.font == f && slide.first == top && slide.end == end &&
+		      slide.focus == l->focus && slide.y == y && slide.bottom == bottom;
+	if (!moving)
+		ui_list_slide_reset();
+#endif
 	if (l->count == 0 && l->empty != NULL)
-		wrap_text(f, l->empty, y + 1, y_end, true, ui_col.dim);
-	int pad = (L->row_h - f->h) / 2;
+		wrap_text(L->small, l->empty, y + 1, y_end, true, ui_col.dim);
 	for (int r = 0; r < rows && top + r < l->count; r++) {
 		uint16_t i = (uint16_t)(top + r);
-		ui_item_t it;
-		it.label[0] = it.value[0] = 0;
-		it.num = 0;
-		it.flags = 0;
+		ui_item_t it = { 0 };
 		l->item(i, &it);
-		int ry = y + r * L->row_h;
+		int row_y = y + r * row_h;
+#if CONFIG_UI_RESPONSIVE
+		if (moving && row_y >= slide.upper && row_y < slide.upper + 2 * row_h) {
+			slide.items[row_y != slide.upper] = it;
+			continue;
+		}
+#endif
 		bool focus = i == l->focus && !(it.flags & UI_ITEM_INFO);
-		color_t fg = (it.flags & UI_ITEM_DIM) ? ui_col.line : (it.flags & UI_ITEM_WARN) ? ui_col.warn : ui_col.fg;
-		if (gfx_bpp() == 1)
-			fg = ui_col.fg;
-		if ((it.flags & UI_ITEM_INFO) && gfx_bpp() != 1)
-			fg = ui_col.dim;
-		color_t vfg = (it.flags & UI_ITEM_DIM) && gfx_bpp() != 1 ? ui_col.line : ui_col.dim;
-		if (it.flags & UI_ITEM_TEMP)
-			vfg = ui_col.warn;
-		if (focus) {
-			color_t bg = (it.flags & UI_ITEM_EDIT) ? ui_col.warn : ui_col.focus;
-			gfx_fill(0, ry, w, L->row_h, bg);
-			fg = gfx_bpp() == 1 ? ui_col.bg : (it.flags & UI_ITEM_EDIT) ? ui_col.pill_dark_fg : ui_col.focus_fg;
-			vfg = fg;
-		}
-		int x = 1;
-		if (gfx_bpp() == 1 && !focus)
-			x = gfx_text(f, 0, ry + pad, " ", fg);
-		if (it.num) {
-			char n[3] = { it.num, ' ', 0 };
-			x = gfx_text(f, x, ry + pad, n, focus ? fg : (gfx_bpp() == 1 ? fg : ui_col.dim));
-		}
-		char val[48];
-		if (it.flags & UI_ITEM_EDIT) {
-			sbuf_t b;
-			sb_init(&b, val, sizeof val);
-			sb_chr(&b, '<');
-			sb_str(&b, it.value);
-			sb_chr(&b, '>');
-		} else {
-			str_copy(val, sizeof val, it.value);
-		}
-		row_text(f, x, ry + pad, w, it.label, val, fg, vfg, (it.flags & UI_ITEM_PREVIEW) != 0);
+		paint_list_row(f, row_y, row_h, w, &it, focus);
 	}
-	// Scroll marks: more above / below
-	if (top > 0)
-		gfx_fill(w - 3, y, 3, 2, ui_col.dim);
-	if (top + rows < l->count)
-		gfx_fill(w - 3, y + rows * L->row_h - 2, 3, 2, ui_col.dim);
+	list_scroll_marks(w, y, bottom, above, below);
+#if CONFIG_UI_RESPONSIVE
+	if (can_slide) {
+		slide.font = f;
+		slide.first = top;
+		slide.end = end;
+		slide.focus = l->focus;
+		slide.y = y;
+		slide.bottom = bottom;
+		slide.row_h = row_h;
+		slide.above = above;
+		slide.below = below;
+		if (moving)
+			ui_list_slide_draw(hal_millis(), false);
+	}
+#endif
 	ui_draw_banner(s);
 	ui_draw_bottom(s, l->hint);
 }
@@ -3862,10 +4167,11 @@ static void __attribute__((noinline)) draw_quick_list(const radio_view_t *v, con
 	quick_v = v;
 	quick_s = s;
 	quick_list_focus = s->quick_focus;
-	ui_list_t l = { TR(QUICK_TITLE, "Quick"), v->vfo ? "VFO" : v->ch.name, NULL, NULL, UI_QUICK_TILES,
-		quick_list_focus, &top,
-			quick_list_item, NULL, split_hint != NULL ? split_hint :
-				TR(QUICK_HINT, "1-9 change  Hold OK save") };
+	ui_list_t l = {
+		.prefix = TR(QUICK_TITLE, "Quick"), .name = v->vfo ? "VFO" : v->ch.name, .count = UI_QUICK_TILES,
+		.focus = quick_list_focus, .top = &top, .item = quick_list_item,
+		.hint = split_hint != NULL ? split_hint : TR(QUICK_HINT, "1-9 change  Hold OK save"),
+	};
 	ui_draw_list(v, s, &l);
 }
 

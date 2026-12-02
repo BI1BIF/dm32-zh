@@ -48,7 +48,7 @@ def release_and_beta(versions, beta):
 # feature-matrix.md groups of developer tools that never ship in a release: not on the visitor pages
 BENCH_ONLY = {"Bench"}
 # the production address: link previews need absolute URLs (og:url, og:image)
-SITE_URL = "https://radiofoundry.org/"
+SITE_URL = "https://bi1bif.github.io/dm32-zh/"
 # where users help each other: the footer and every failure message link it, next to the GitHub issues
 COMMUNITY_URL = "https://www.facebook.com/groups/radiofoundry/"
 BOARD_ORDER = {"supported": 0, "testing": 1, "in_progress": 2, "planned": 3}
@@ -57,11 +57,12 @@ DOC_ORDER = ("hardware", "install", "codec", "bringup")
 
 
 class Site:
-	def __init__(self, out, repo_url, ref, firmware=None, strict=False, log=print, beta="", i18n_dir=None):
+	def __init__(self, out, repo_url, ref, firmware=None, strict=False, log=print, beta="", i18n_dir=None, artwork_base=None):
 		self.out = out
 		self.repo_url = repo_url.rstrip("/")
 		self.ref = ref
 		self.firmware = firmware
+		self.artwork_base = artwork_base
 		self.beta = beta	# a pre-release newer than the release in firmware (site/cloudflare-build.sh), or ""
 		self.strict = strict
 		self.log = log
@@ -265,9 +266,9 @@ class Site:
 		self.write(full, self.tpl.render("base", ctx, lang).replace("{{root}}", root).replace("{{home}}", root + prefix))
 
 	def nav(self, lang, home, current):
-		items = [("radios", "radios/index.html"), ("features", "features/index.html"),
-			 ("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"), ("docs", "docs/index.html"),
-			 ("screenshots", "screenshots/index.html"), ("tools", "tools/index.html"), ("support", "support/index.html")]
+		items = [("flash", "flash/index.html"), ("codeplug", "codeplug/index.html"),
+			 ("artwork", "artwork/index.html"), ("features", "features/index.html"),
+			 ("docs", "docs/index.html"), ("tools", "tools/index.html"), ("support", "support/index.html")]
 		return "".join('<a href="%s%s"%s>%s</a>' % (home, href, ' aria-current="page"' if key == current else "",
 							    html.escape(self.i18n.t(lang, "nav." + key)))
 			       for key, href in items)
@@ -368,6 +369,15 @@ class Site:
 		for name, obj in data.items():
 			self.write("data/" + name, json.dumps(obj, indent=1, ensure_ascii=False) + "\n")
 		self.copy_firmware()
+		if self.artwork_base:
+			with open(self.artwork_base, "rb") as f:
+				image = f.read()
+			if len(image) > 880 * 1024 or image.count(b"RF-DISPLAY-ART1!") != 1:
+				raise repo.SourceError("artwork base must be an unmerged artwork-enabled DM32 application")
+			dl = os.path.join(self.out, "downloads")
+			shutil.copy2(self.artwork_base, os.path.join(dl, "dm32-zh-artwork.bin"))
+			for notice in ("LICENSE", "AUTHORS", "CONTRIBUTORS"):
+				shutil.copy2(repo.path(notice), os.path.join(dl, notice + ".txt"))
 		for lang in self.i18n.codes:
 			self.docs_assets(lang)
 			self.home(lang)
@@ -377,6 +387,7 @@ class Site:
 			self.screenshots_page(lang)
 			self.features_page(lang)
 			self.flash_page(lang)
+			self.artwork_page(lang)
 			self.tools_page(lang)
 			self.satellite_tle_page(lang)
 			self.support_pages(lang)
@@ -526,12 +537,12 @@ class Site:
 		return out
 
 	def home(self, lang):
-		flagship = self.boards[0]
+		flagship = next(b for b in self.boards if b["id"] == "dm32")
 		ctx = {"flagship_id": flagship["id"], "flagship_name": flagship["name"],
 		       "cards": "".join(self.radio_card(lang, b) for b in self.boards),
 		       "dev_rows": self.dev_rows(lang), "request_card": self.request_card(lang), "variants": self.variant_cards(lang),
 		       "radio_count": str(len(self.boards)), "feature_count": str(len(self.features))}
-		content = self.tpl.render("home", ctx, lang)
+		content = self.tpl.render("dm32_home", ctx, lang)
 		# the carousel's screens, all one height (site.css --shot-h)
 		shot_h = shots.css_px(".carousel", "--shot-h")
 		for g in set(re.findall(r'<figure class="carousel-slide"><img src="[^"]*static/img/screens/([^/"]+)/', content)):
@@ -544,6 +555,16 @@ class Site:
 			for img in [b["render"]] + list(b["look_renders"].values()):
 				self.drawn(b, img["geometry"], card_h * img["geometry"]["aspect"])
 		self.page(lang, "index.html", self.t(lang, "home.title"), content, "home")
+
+	def artwork_page(self, lang):
+		scripts = '<script type="module" src="{{root}}static/js/artwork-page.js?v=%s"></script>' % self.asset_version
+		base = ('<p><a href="{{root}}downloads/dm32-zh-artwork.bin">%s</a> · '
+			'<a href="{{root}}downloads/LICENSE.txt">MIT</a> · '
+			'<a href="{{root}}downloads/AUTHORS.txt">Authors</a> · '
+			'<a href="{{root}}downloads/CONTRIBUTORS.txt">Contributors</a></p>'
+			% html.escape(self.t(lang, "artwork.base"))) if self.artwork_base else ""
+		self.page(lang, "artwork/index.html", self.t(lang, "artwork.title"),
+			  self.tpl.render("artwork", {"base_download": base}, lang), "artwork", scripts=scripts, nav="artwork")
 
 	def drawn(self, b, geometry, frame_w):
 		"""A page shows b's drawing frame_w CSS pixels wide (at most), a screenshot in its display (if it has one)."""

@@ -10,6 +10,7 @@
 #ifndef FEC_GOLAY_H
 #define FEC_GOLAY_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 // (23,12,7): data in bits 22..11, parity in bits 10..0.
@@ -20,6 +21,8 @@ int fec_golay23_decode(uint32_t cw, uint16_t *data12);
 
 // (24,12,8): data in bits 23..12, parity in bits 11..0 (bit 0 is the overall parity bit).
 uint32_t fec_golay24_encode(uint16_t data12);
+// Packed, MSB-first words. Each three input bytes expand to six output bytes.
+void fec_golay24_encode_packed(const uint8_t *in, size_t pairs, uint8_t *out);
 // Returns 0-3 errors corrected, or -1 when a 4-bit error is detected (data12 untouched).
 int fec_golay24_decode(uint32_t cw, uint16_t *data12);
 

@@ -24,18 +24,24 @@ the code is laid out, who owns the data behind each screen, and how the UI is te
 | `ui_find.c` | type-to-find (T9 word starts, numbers, channel positions) |
 | `ui_svc.h`, `ui_svc_stub.c` | the thin interface to data other packages own, with weak "not in this build" stubs (section 4) |
 | `ui_svc_radio.c`, `ui_svc_data.c`, `ui_svc_storage.c` | the strong implementations on the radio core, the DMR data service and the settings store / codeplug editing |
-| `ui.c` | the UI task: splash (the mark, beside the name on a panel too short to stack them (128x64), the name, the two CPS boot text lines from the codeplug, board and version; `ui_draw_splash` in ui_screens.c), 50 ms frame pacing, backlight, status copy for the debug link |
+| `ui.c` | the UI task: splash (the mark, beside the name on a panel too short to stack them (128x64), the name, the two CPS boot text lines from the codeplug, board and version; `ui_draw_splash` in ui_screens.c), frame pacing, backlight, status copy for the debug link |
 
 `ui_app.c` and `ui_menus.c` never call the RTOS. The firmware drives them from `ui.c`; the host simulator
 (section 7) drives the same files.
+
+Indexed builds with `CONFIG_UI_ARTWORK` reserve two image records in the application image for the local
+web packer. A record is enabled only when its CRC-32 matches. Each image is 120 × 160 at two bits per pixel
+and is drawn at twice its size. Only a valid first record replaces the boot splash. The second is blended
+toward the theme's background and drawn before Home labels on a single channel and during dual watch.
 
 Spacing on the displays under 200 px high (`UI_TALL_PX`): the status strip and, from 100 px high, each list row take
 one pixel more than the text cell, so lines never touch (easy to read comes before one more row; principles.md 5).
 The board's safe-area insets (`hal_display_t.inset_*`) are outside the drawing area (`gfx_width` / `gfx_height`),
 for panel edges hidden by the case (for example 5 px left and right under a lens). They show the last `gfx_clear`
-color. A 16-color board may keep only the safe area in RAM (`hal_display_t.fb_safe_area`): the drawing is the same
-to the pixel, the board paints the insets when that color changes, and captures (`gfx_read_rgb565`,
-`gfx_read_packed`, the debug link's screenshot) give the whole panel. At 160x120i5 a list shows 7 rows, at 160x128 7, at
+color, with the wide status strip extending its background through the side insets. A 16-color board may keep only
+the safe area in RAM (`hal_display_t.fb_safe_area`). The board paints the insets when their colors or strip height
+change. Captures (`gfx_read_rgb565`, `gfx_read_packed`, the debug link's screenshot) give the whole panel.
+At 160x120i5 a list shows 7 rows, at 160x128 7, at
 240x320i10x5 11, at 128x64 5; the 160 px class shows 5 of them while a wide language is in use, whose lines are 16 px
 high (2.5). The 240 px class keeps 6 px between rows and a separate title row;
 `uiSim --layout` fails a class whose row pitch drops below these. A narrow portrait panel (120x160) keeps the 128 px
@@ -458,7 +464,22 @@ A"). The pill shows RX while data or CSBK bursts arrive on our slot and color co
 (`DMR_CALL_FADE_MS`) after the last one, even with no call running (`dmr_call.c` `data_receiving`). The green LED
 stays for a call being played.
 
-The status strip's GPS icon, left of the signal bars: a satellite dish, rim up and to the right, as tall as the bars.
+Wide color displays with a drawing area at least 220 px across show signal bars and mode at left. Dual watch, scan,
+roaming, monitor and, on builds with a USB network adapter, IP share one slot after the mode. The center shows
+local time (`--:--` until UTC is available) with the idle, receive, transmit or transmit-denied pill color. GPS and
+battery stay at right, with room for the lock and an envelope with its unread count. The rounded battery's charge
+gauge is tinted against the current strip color, with a solid red fill at the low-battery threshold. The digits use
+one foreground color across the fill boundary, with room for `100`. The outline of the GPS dish flashes on and off every
+500 ms while searching. The dish and two
+signal arcs stay visible when there is a fix. A 14 × 13 pixel mask keeps the dish at the same size in both phases.
+The 17 px clock pill, 15 px battery and 13 px icons share a vertical centerline that includes the filled top inset.
+At the left, the text ink matches the tallest signal bar's 13 px height and bottom edge. Chinese activity labels use
+native one-bit glyphs for clear strokes on colored strips.
+Time zone is a stored UTC offset in
+15-minute steps. The clock accepts UTC from NMEA without requiring a position fix. A board with a battery-backed
+clock can synchronize it from NMEA and use it immediately after a restart. Otherwise the UI keeps time until power off.
+
+On smaller displays the status strip's GPS icon is left of the signal bars, as tall as the bars.
 Hollow while Settings > Location > GPS is off; solid while it is on without a fix (silent included); with a fix (one
 under a minute old, position.md) its feed arm and two waves join it. The shape, not a color, tells them apart. None
 on a radio without a GPS (`board_has_gps`: a module detected after start-up gets it then). The dish is drawn by hand
@@ -568,7 +589,8 @@ link time. `ui_svc_features()` ORs the bits each package reports.
 | `UI_SET_DMR_ID` | storage-cps | `ui_svc_storage.c`: the codeplug's own DMR ID (`codeplug_dmr_id`); a set (1..`CODEPLUG_DMR_ID_MAX`) posts a storage job that calls `codeplug_set_dmr_id`, and the radio core takes the new ID when `codeplug_serial()` changes. A CPS read shows it |
 | `ui_svc_vibrate` patterns (message, call, emergency), `UI_FEAT_VIBRATE` | radio-features | `ui_svc_radio.c` (CONFIG_VIBRATE): a table from `UI_VIBE_*` to `VIBE_*` for `radio_req_vibrate`; the feature bit when the board has `hal_power_t.vibrate` (`radio-features.md` 4.1). Weak no-op otherwise |
 | `ui_svc_ptt_block`, `ui_svc_emergency_active` | input / dmr-ext | `ui_svc_radio.c`: `input_set_ptt_block`; `ui_svc_emergency.c`: `dmr_emergency_state` |
-| backlight dim / off | radio-features | `ui.c`: `radio_backlight_pct` (dims on a low battery too); full again on a key, a banner or the emergency screen (`ui_app_take_wake`) and while `radio_view_wakes` (radio-features.md 5.3) |
+| backlight dim / off | radio-features | `ui.c`: `radio_backlight_pct` chooses the target (also capped on low battery). Automatic changes fade over 200 ms. A key, banner or emergency screen (`ui_app_take_wake`) wakes the light, and `radio_view_wakes` keeps it awake during radio activity (radio-features.md 5.3) |
+| Keypad backlight preview | display | While the keypad brightness row is being edited, `ui_app_key_brightness` reads the draft. OK commits it and Back restores the saved value. The display still controls the automatic dim and off timing |
 | `ui_svc_msg_*`, `ui_svc_radio_check`, `ui_svc_call_alert`, `ui_svc_poll`, `ui_svc_feat_data` | dmr-data | `ui_svc_data.c` on `dmr_data_api.h`; `ui_svc_msg_delete` is `sms_inbox_delete` |
 | `ui_svc_position` | the position service (`ui_svc_position.c`, `position_gps`): the board GPS's last fix and satellite count, false while it is off or silent for a minute | stub (no `CONFIG_GPS`): "No GPS, or it is off"; the GPS settings are dimmed with "No GPS on this radio" on boards without `CAP_GPS` or whose module wasn't heard at start-up |
 | USB mode (Tools > USB network) | hostlink | `hostlink_network_mode`, `hostlink_request_usb_network` (with `CONFIG_USB_NETWORK` and `CONFIG_HOSTLINK`) |
@@ -601,11 +623,13 @@ A zone share offer's banner has no timer (`ui_banner_t.hold`): it stays over eve
 | `CONFIG_FONT_XL` | n | the 16x32 font for 240 px and wider displays |
 | `CONFIG_FONT_AA` | n | the bitmap fonts (Spleen) on color panels; on, the sizes from 6x12 up are anti-aliased (JetBrains Mono Bold, coverage 0..3 a pixel, blended with what is under them; `gfx.c`). Mono radios leave it off. On a 4 bpp panel (every color board) the edge grays share the 16 palette entries with the screen's own colors; a screen that already uses many colors loses some of them, and some font sizes or colors can then be slightly harder to read |
 | `CONFIG_FONT_BIG` | n | on (needs `FONT_AA`), the 240 px class draws lists, labels, the status strip and hints in a 9x18 font instead of 8x16, and its small print in 8x16 instead of 6x12 |
+| `CONFIG_CJK_MENU_FONT` | n | On wide color panels in Chinese, list rows use 18 px CJK and 10x20 Latin glyphs with 26 px row spacing. Needs `CJK_GLYPHS` and `FONT_BIG` |
 | `CONFIG_ZONE_EDIT` | = `CHANNEL_EDIT` | a zone's list only goes to its channels: no Add channel, Channel actions or Zone options (2.2). Needs `CONFIG_CHANNEL_EDIT` |
 | `CONFIG_CONTACT_EDIT` | = `CHANNEL_EDIT` and `DMR` | no contact editor (2.4): Contacts has no New contact row, Find has no Create contact row and Save as contact stays dimmed. Needs `CONFIG_CHANNEL_EDIT` and `CONFIG_DMR` |
 | `CONFIG_GPS_SKY` | = GPS and APRS | Tools > Position is a page of text instead of the GPS screen (2.3) and the satellite sentences aren't read (about 5.2 KB, 176 B of RAM) |
 | `CONFIG_LANG_ES` | y | Spanish is listed dimmed in Settings > Display > Language (2.5); without any language the lookup and the fonts' Latin-1 glyphs are left out |
 | `CONFIG_UI_COLOR` | y (n on a board with a monochrome panel) | Settings > Display has no Theme, Highlight color or Filled status bar row and the screen keeps the dark theme's colors (about 600 B). For radios whose only screen is monochrome |
+| `CONFIG_UI_RESPONSIVE` | n | Paces redraws at 24 ms instead of 50 ms and caps queued-input redraw deferral at 48 ms. Repeating Up and Down actions start on the debounced press. Main, Settings and Tools lists animate adjacent visible selections at 16 ms intervals and repaint only the moving highlight's two edges. The selected item changes immediately |
 
 Screens for features that are off (`CONFIG_DMR`, `CONFIG_HOTSPOT`, `CONFIG_VFO_FM`, `CONFIG_VFO_DMR`, `CONFIG_SCAN`, data features) are
 left out or dimmed with the feature. Some radios' default images have only a few KB free (`docs/feature-matrix.md`); the UI was about 50 KB when last measured (`gfx` + fonts about 11 KB, screens and behavior the rest). The frame buffer (40 KB by default) bounds the display: 240x320 at

@@ -207,6 +207,18 @@
 #ifndef CONFIG_CJK_GLYPHS
 #define CONFIG_CJK_GLYPHS		CONFIG_LANG_ZH
 #endif
+#ifndef CONFIG_CJK_MENU_FONT
+#define CONFIG_CJK_MENU_FONT		0
+#endif
+#ifndef CONFIG_UI_RESPONSIVE
+#define CONFIG_UI_RESPONSIVE		0
+#endif
+#ifndef CONFIG_UI_ARTWORK
+#define CONFIG_UI_ARTWORK		0
+#endif
+#ifndef CONFIG_RTC_CLOCK
+#define CONFIG_RTC_CLOCK		0
+#endif
 #define CONFIG_LANG_ANY			(CONFIG_LANG_ES || CONFIG_LANG_IT || CONFIG_LANG_FR || CONFIG_LANG_ZH)
 // The language the radio starts in until the user picks one (CONFIG_LANG_DEFAULT_<CODE>, needs its CONFIG_LANG_<CODE>):
 // all 0 = English
@@ -314,6 +326,9 @@
 #endif
 #ifndef CONFIG_AM_RX
 #define CONFIG_AM_RX			CONFIG_FM
+#endif
+#ifndef CONFIG_FM_RX_PROFILE
+#define CONFIG_FM_RX_PROFILE		0
 #endif
 #ifndef CONFIG_BCAST_FM
 #define CONFIG_BCAST_FM			1
@@ -560,7 +575,7 @@
 #if (CONFIG_VFO_FM && !(CONFIG_VFO && CONFIG_FM)) || (CONFIG_VFO_DMR && !(CONFIG_VFO && CONFIG_DMR))
 #error "a VFO kind is on without CONFIG_VFO or its mode"
 #endif
-#if (CONFIG_FM_TX_TONES || CONFIG_DTMF || CONFIG_VOX || CONFIG_BATTERY_SAVE || CONFIG_AM_RX) && !CONFIG_FM
+#if (CONFIG_FM_TX_TONES || CONFIG_DTMF || CONFIG_VOX || CONFIG_BATTERY_SAVE || CONFIG_AM_RX || CONFIG_FM_RX_PROFILE) && !CONFIG_FM
 #error "an FM feature is on without CONFIG_FM"
 #endif
 #if CONFIG_AUDIO_PROBE && !(CONFIG_DEBUGLINK && CONFIG_DMR)

@@ -204,11 +204,16 @@ DATA_CMD.
 | 0x03 / 0x04 | current day count, low / high byte (16 bits, days since an epoch the firmware chooses) |
 | 0x0C / 0x0D / 0x0E | load seconds / minutes / hours |
 | 0x0F / 0x10 | load day low / high |
-| 0x11 | RTC_CCR: bit 0 interrupt enable, bit 1 run, bit 2 load (self clearing); RadioFoundry writes 0x07 |
+| 0x11 | RTC_CCR: bit 0 interrupt enable, bit 1 run, bit 2 load (self clearing). The status clock sets run and load |
 | 0x12 | RTC_LOAD_VSTAT bit 0: set to 0 before loading, 1 after (marks the time valid) |
 
 Datasheet first-power-up order: reset the RTC I2C interface, soft-reset the RTC (RTC_SOFT_RST_N = 0, wait 25 ms, = 1),
 optionally set the match (alarm) registers, load time, CCR.
+
+`CONFIG_RTC_CLOCK` uses bounded transactions on the internal I2C2 and leaves the backup domain intact at boot. The
+RTC day count stores days since 2000 with bit 15 set for UTC written by RadioFoundry. The status clock accepts only
+running, valid samples with that marker and keeps using NMEA when an RTC operation fails. Cold power-cycle retention
+still needs a hardware check.
 
 ### 3.4 Timers
 
@@ -250,8 +255,10 @@ rest are in [watchdog.md](watchdog.md).
 PWM0: CFG +0x00, RPT +0x04, PER +0x08, FP +0x0C, STATUS +0x10. PWM0 comes out on PTA15 (= GPIO 0x0F, LCD backlight)
 when IO_DIPLEX0 bit 17 = 0. Dimmed mode: IO_DIPLEX0 bit 17 = 0, CFG = 0x328, PER = 0xC8
 (200), FP = percentage, CFG = 0x32C, CFG = 0x32D. Full on or off: IO_DIPLEX0 bit 17 = 1 and drive GPIO 0x0F as an
-output. With PER = 200 and FP = 0..100 the duty only reaches about 50 % (unverified). Key backlight
-(GPIO 0x28) is on/off only.
+output. With PER = 200 and FP = 0..100 the duty only reaches about 50 % (unverified). See 6.4 for keypad lighting.
+
+RadioFoundry sets FP in the full 0–200 range. The LCD fade advances from the 1 kHz tick every 8 ms, so LCD transfers
+do not delay its steps. The eased ramp takes 420 ms when dimming and 320 ms when waking.
 
 ### 3.7 ADC (0x140D0000)
 
@@ -485,7 +492,7 @@ ground. Whether F1/F2 are routed anywhere on the DM-32UV board is unknown (3.11)
 | 0x23 | PTB3 | UHF PA select | out | high = on |
 | 0x24 | PTB4 | UHF LNA / RX supply (R5_U) | out | high = on |
 | 0x26 / 0x27 | PTB6 / 7 | Rotary encoder B / A | in | |
-| 0x28 | PTB8 | Keypad backlight | out | high = on |
+| 0x28 | PTB8 | Function unconfirmed | — | Holding the pin low left the numeric keys lit on a tested radio |
 | 0x2B | PTB11 | PTT | in | low = pressed |
 | 0x2C | PTB12 | GPS power | out | **low = GPS on**, high = off |
 | 0x2E | PTB14 | Audio path select: mic to analog FM path vs to DMR codec | out | 1 = analog (FM TX), 0 = DMR; set at each TX start, and 0 while APRS tones play in FM TX (9.1) |
@@ -603,8 +610,10 @@ handler masked ([debuglink.md](debuglink.md) 3.7). READ_MEM reads GPIO B and the
 
 ### 6.4 LEDs and backlights
 
-Two LEDs, red and green, active high on GPIO 0x20/0x21 (which is which: see the pin map conflict). LCD backlight GPIO
-0x0F / PWM0, keypad backlight GPIO 0x28.
+The red and green status LEDs are on GPIO 0x20/0x21. PTA15 / PWM0 drives the LCD backlight. On one DM-32UV the numeric
+keys stayed lit with the screen at 97% and the former keypad setting at 0%. The GPIO output and sampled level for PTB8
+were low in 32 consecutive readings. At an 80% setting the GPIO output switched as commanded. The keypad light's
+electrical path remains unconfirmed. The board omits the independent keypad control and leaves PTB8 alone.
 
 ### 6.5 Power
 
@@ -633,8 +642,11 @@ RadioFoundry drives the panel at full resolution in 16 colors: the core's frame 
 of the safe area inside the insets only (220 x 310, 34,100 B, where the whole panel would take 37.5 KB and RGB565 150 KB;
 `GFX_FB_SAFE_AREA` in `board.mk`, `hal_display_t.fb_safe_area`). Each changed row goes out as RGB565 through the
 palette into that window of the panel (`gfx.c`, `st7789_write_window_indexed`), and the insets are filled with the
-background color with the first frame and whenever the background changes (`st7789_fill`). Nothing is drawn in them.
-Screen captures (debug link, web page, screenshots) put them back in the background color.
+background and status strip colors (`st7789_fill`). The strip background reaches the panel's top edge and both sides;
+its text stays inside the safe area. Screen captures (debug link, web page, screenshots) reconstruct the same area.
+
+With `CONFIG_UI_RESPONSIVE`, LCD updates release the shared keypad bus between windows of at most eight scan lines.
+Up and Down use the common input engine's two-sample debounce. Other keys retain the board's input filtering.
 
 Reset: NRESET high, wait 120 ms, low, 120 ms, high, 120 ms. Then:
 
@@ -785,6 +797,20 @@ detector hears nothing. The FD6818 detects on its own demodulated audio. RadioFo
 FM TX because 0x51 b15 also enables its transmitter. Entering DMR turns the sub-audio off too (`fd6818_set_mode`), and
 on set-up B puts 0x2E / 0x2F back to the no-tone pair: an FM channel's receive tone left in 0x51 (0x9045) put the tone
 on the 4FSK, and the SDR bench decoded none of the DMR bursts the radio sent and counted (gotchas 3.19).
+
+The FM receive audio setting selects the original response, bypasses the 300 Hz receive high-pass (0x9B bit 9), or
+uses the 3 kHz preset from page 25 of the [FD6818 programming guide](https://www.scribd.com/document/919618380/index-php).
+The guide's 300 Hz coefficient pair reduced bass on a DM-32UV, so that preset was retired. The replacement changes
+only the RX high-pass bit, leaving 0x2C and 0x2D untouched. The driver restores the original register values before
+leaving FM voice receive or passing audio to APRS. The register sequence is host-tested. The acoustic response of
+the bypass still needs measurement on the radio.
+
+Bass boost uses the HR_C7000's 8 kHz FM receive copy and the existing timed speaker FIFO. The fixed-point shelf
+measures +3.84 dB at 350 Hz and −2.58 dB at 2.5 kHz in the host PCM test. It needs two receive halves to prime the
+speaker. Beeps take priority, and a stalled copy falls back to the direct speaker route. Before leaving the boost
+route, the radio stops new FIFO writes and allows up to 9 ms to drain its two halves while still in receive. The
+`board.fm_boost` debug value is 0 idle, 1 priming, 2 PCM written, or 3 fallback. Speaker sound and the handover to TX
+still need a radio bench check.
 
 ### 8.5 TX/RX switching, PA and LNA
 
@@ -1521,7 +1547,7 @@ Hardware behaviors that bite a fresh implementation, and what is still open.
 | 12 | Calibration is read only on this radio | No calibration menu |
 | 13 | SYS_SOFT_RSTN values 0x180 / 0x190 hold most modem blocks in reset if the manual's "low active" is right, yet FM works | Bit meanings need checking on hardware |
 | 14 | LED colors of GPIO 0x20 / 0x21 | Settled on a radio: 0x20 green, 0x21 red (5) |
-| 15 | PWM backlight duty only spans half the range (FP 0..100 with PER 200) | Check on hardware |
+| 15 | Stock PWM backlight duty appears to span half the range (FP 0..100 with PER 200) | RadioFoundry uses the full range. The visible response still needs a hardware check |
 
 ---
 

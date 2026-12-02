@@ -19,11 +19,12 @@ void ui_app_key(const input_event_t *ev);
 bool ui_app_key_while_dark(const input_event_t *ev);
 // Time passes and the radio view may have changed: timeouts, banners, Recent. True if the screen should be redrawn
 bool ui_app_tick(const radio_view_t *v, uint32_t now_ms);
-// Draw the current screen into the frame buffer (no flush)
-void ui_app_draw(void);
+// Draw the current screen (no flush). True when an animation needs another frame.
+bool ui_app_draw(void);
 // Backlight percent the user chose (Quick settings / Settings > Display); the dim and off times are the radio's
 // settings (ui_svc_apply)
 uint8_t ui_app_brightness(void);
+uint8_t ui_app_key_brightness(void);
 // CONFIG_BACKLIGHT_TEST: the percent the backlight tests hold the light at (the task writes no other), -1 when not held
 int16_t ui_app_backlight_hold(void);
 // The hold ended since the last call (then cleared): the task writes its own level again

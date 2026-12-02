@@ -176,6 +176,11 @@ static __attribute__((noinline)) int32_t setting_get_radio(uint8_t id)
 	case UI_SET_REPLY_S:
 		radio_get_settings(&rs);
 		return ui_svc_reply_shown(&rs);
+#if CONFIG_FM_RX_PROFILE
+	case UI_SET_FM_RX_PROFILE:
+		radio_get_settings(&rs);
+		return rs.fm_rx_profile;
+#endif
 #if CONFIG_SFR
 	case UI_SET_SFR_RX:
 		radio_get_settings(&rs);
@@ -249,7 +254,15 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 		return (SETTINGS_FIELD(sound_flags) & SETTINGS_KNOB_LOCK) == 0;	// stored as the lock, shown as the knob working
 	case UI_SET_BRIGHTNESS: {
 		uint8_t brightness = SETTINGS_FIELD(brightness);
-		return brightness >= 10 && brightness <= 100 ? brightness : 100;
+		return brightness >= 1 && brightness <= 100 ? brightness : 100;
+	}
+	case UI_SET_KEY_BRIGHTNESS: {
+		uint8_t brightness = SETTINGS_FIELD(key_brightness);
+		return brightness <= 100 ? brightness : 0;
+	}
+	case UI_SET_TIME_ZONE: {
+		int8_t offset = SETTINGS_FIELD(time_zone_quarters);
+		return offset >= UI_TIME_ZONE_MIN && offset <= UI_TIME_ZONE_MAX ? offset : 0;
 	}
 	case UI_SET_SQUELCH: {
 		uint8_t squelch = SETTINGS_FIELD(squelch);
@@ -455,6 +468,9 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 #if CONFIG_BCAST_FM
 	case UI_SET_BCAST_STEP:
 #endif
+#if CONFIG_FM_RX_PROFILE
+	case UI_SET_FM_RX_PROFILE:
+#endif
 #if CONFIG_DMR_ROAMING
 	case UI_SET_ROAM_SURVEY:
 	case UI_SET_ROAM_BEACON_S:
@@ -582,7 +598,18 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 		return true;
 	case UI_SET_BRIGHTNESS:
 		st = settings_begin();
-		st->brightness = (uint8_t)(value < 10 ? 10 : value > 100 ? 100 : value);
+		st->brightness = (uint8_t)(value < 1 ? 1 : value > 100 ? 100 : value);
+		settings_end(hal_millis());
+		return true;
+	case UI_SET_KEY_BRIGHTNESS:
+		st = settings_begin();
+		st->key_brightness = (uint8_t)clamp16(value, 0, 100);
+		settings_end(hal_millis());
+		return true;
+	case UI_SET_TIME_ZONE:
+		st = settings_begin();
+		st->time_zone_quarters = (int8_t)(value < UI_TIME_ZONE_MIN ? UI_TIME_ZONE_MIN :
+					       value > UI_TIME_ZONE_MAX ? UI_TIME_ZONE_MAX : value);
 		settings_end(hal_millis());
 		return true;
 	case UI_SET_SQUELCH:

@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from rfoundrysite import repo  # noqa: E402
 
-DEFAULT_REPO = "https://github.com/radiofoundry/radiofoundry"
+DEFAULT_REPO = "https://github.com/BI1BIF/dm32-zh"
 
 
 def main(argv=None):
@@ -30,6 +30,7 @@ def main(argv=None):
 			help="the repository's web address, for links to files outside docs/")
 	ap.add_argument("--ref", default=None, help="branch or tag those links point at (default: main)")
 	ap.add_argument("--firmware", help="a directory of release images and manifests (tools/release.py --out)")
+	ap.add_argument("--artwork-base", help="a DM32 application image containing the browser-editable artwork records")
 	ap.add_argument("--beta", default="", help="a pre-release newer than those images, offered as an opt-in version link")
 	ap.add_argument("--strict", action="store_true", help="exit 1 when the build warns")
 	ap.add_argument("--serve", action="store_true", help="serve the result on localhost and rebuild when a source changes")
@@ -47,10 +48,12 @@ def main(argv=None):
 		command = [sys.executable, os.path.abspath(__file__), "--repo-url", args.repo_url, "--beta", args.beta]
 		command += ["--ref", args.ref] if args.ref else []
 		command += ["--firmware", args.firmware] if args.firmware else []
+		command += ["--artwork-base", args.artwork_base] if args.artwork_base else []
 		command += ["--strict"] if args.strict else []
 		return devserver.serve(command, args.out, args.host, args.port, [args.firmware] if args.firmware else [])
 	from rfoundrysite.build import Site
-	site = Site(args.out, args.repo_url, args.ref or "main", firmware=args.firmware, beta=args.beta)
+	site = Site(args.out, args.repo_url, args.ref or "main", firmware=args.firmware, beta=args.beta,
+		    artwork_base=args.artwork_base)
 	try:
 		warnings = site.build()
 	except repo.SourceError as e:

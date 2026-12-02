@@ -12,6 +12,7 @@
 #include "hal_flash.h"
 #include "hal_input.h"
 #include "hal_gps.h"
+#include "hal_time.h"
 
 #define REG32(a)		(*(volatile uint32_t *)(uintptr_t)(a))
 
@@ -47,6 +48,7 @@
 #define UART0_BASE		0x14030000u
 #define UART1_BASE		0x14040000u
 #define UART2_BASE		0x14050000u
+#define I2C2_BASE		0x14080000u
 #define SPI0_BASE		0x140A0000u
 #define SPI2_BASE		0x140E0000u
 #define PWM_BASE		0x140C0000u
@@ -57,6 +59,8 @@
 #define LCDC_BASE		0x12000000u	// i8080 LCD controller
 #define PIC_BASE		0x17000000u
 #define CACHE_BASE		0xE000F000u
+
+extern const hal_rtc_t hrc_rtc;
 
 // DAC (3 channels, 12 bit; hardware-dm32.md 3.8). Its pins: IO_DIPLEX2_DAC_*
 #define DAC_PD_CTRL		REG32(DAC_BASE + 0x00)	// bit n = 1 powers channel n down
@@ -273,6 +277,8 @@ typedef struct {
 void hrc_backlight_pwm(const hrc_backlight_t *bl, uint8_t percent);
 // PTA15 / PWM0 with the default settings
 void hrc_backlight(uint8_t percent);
+#define HRC_BACKLIGHT_COUNTS 200u
+void hrc_backlight_counts(uint8_t counts);
 
 // Timer 1 at configTICK_RATE_HZ for the RTOS (called by the port when the scheduler starts)
 void hrc_tick_start(uint32_t hz);

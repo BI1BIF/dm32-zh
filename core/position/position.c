@@ -245,11 +245,13 @@ uint8_t position_fix_for_satellite(position_fix_t *out, uint32_t now_ms)
 	UNLOCK();
 	return src;
 }
+#endif
 
 bool position_utc_fields(uint32_t *date_ddmmyy, uint32_t *utc_hms, uint32_t now_ms)
 {
 	if (date_ddmmyy == NULL || utc_hms == NULL)
 		return false;
+	(void)now_ms;
 	LOCK();
 #if CONFIG_GPS
 	if (!p.gps_off && p.gps.utc_date_valid && p.gps.utc_time_valid &&
@@ -274,7 +276,6 @@ bool position_utc_fields(uint32_t *date_ddmmyy, uint32_t *utc_hms, uint32_t now_
 	UNLOCK();
 	return false;
 }
-#endif
 
 // The middle of the ambiguity cell (grid in 1e-7 degree, within the whole degree) the position is in
 static int32_t blur(int32_t v, int32_t grid)

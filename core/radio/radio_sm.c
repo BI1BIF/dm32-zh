@@ -7944,6 +7944,11 @@ static void clamp_settings(radio_settings_t *s)
 	if (s->bcast_step > RADIO_BCAST_STEP_100) {
 		s->bcast_step = RADIO_BCAST_STEP_200_ODD;
 	}
+#if CONFIG_FM_RX_PROFILE
+	s->fm_rx_profile = (uint8_t)fm_rx_profile_clean(s->fm_rx_profile);
+	if (!CONFIG_DMR && s->fm_rx_profile == FM_RX_BOOST)
+		s->fm_rx_profile = FM_RX_ORIGINAL;
+#endif
 	if (s->roam_rssi_dbm < -125) {
 		s->roam_rssi_dbm = -125;
 	} else if (s->roam_rssi_dbm > -60) {
@@ -7990,6 +7995,9 @@ static void clamp_settings(radio_settings_t *s)
 static void settings_to_radio(const settings_t *st, radio_settings_t *s)
 {
 	radio_settings_default(s);
+#if CONFIG_FM_RX_PROFILE
+	s->fm_rx_profile = (uint8_t)fm_rx_profile_clean(st->fm_rx_profile);
+#endif
 	if (st->roam_stored == 1) {
 		s->roam_rssi_dbm = st->roam_rssi_dbm;
 		s->roam_hyst_db = st->roam_hyst_db;
@@ -8074,6 +8082,9 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
 	st->rs_reply_s = s->reply_s;
 	st->rs_dual_delay = (uint8_t)(s->dual_delay_ms / 100u + 1u);
 	st->rs_bcast_step = (uint8_t)(s->bcast_step + 1u);
+#if CONFIG_FM_RX_PROFILE
+	st->fm_rx_profile = s->fm_rx_profile;
+#endif
 	settings_set_tones_off(st, s->tones_off);
 #if CONFIG_SIG_TONES
 	for (int i = 0; i < SIG_EV_COUNT; i++) {
@@ -8098,6 +8109,9 @@ static void radio_to_settings(const radio_settings_t *s, uint32_t now_ms)
 
 static void use_settings(radio_sm_t *sm, const radio_settings_t *s, uint32_t now_ms)
 {
+#if CONFIG_FM_RX_PROFILE
+	uint8_t last_profile = sm->set.fm_rx_profile;
+#endif
 #if CONFIG_DMR
 	bool inhibit_changed = s->tx_inhibit != sm->set.tx_inhibit;
 	bool reply_changed = s->reply_s != sm->set.reply_s || s->sfr_rx != sm->set.sfr_rx ||
@@ -8109,6 +8123,10 @@ static void use_settings(radio_sm_t *sm, const radio_settings_t *s, uint32_t now
 #endif
 	sm->set = *s;
 	clamp_settings(&sm->set);
+#if CONFIG_FM_RX_PROFILE
+	if (last_profile != sm->set.fm_rx_profile && board.radio->fm_rx_profile)
+		board.radio->fm_rx_profile((fm_rx_profile_t)sm->set.fm_rx_profile);
+#endif
 	apply_tot(sm);
 #if CONFIG_DMR_ROAMING
 	roam_cfg_t rc;

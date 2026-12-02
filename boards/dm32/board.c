@@ -102,6 +102,9 @@ const board_t board = {
 	.power_names = power_names,
 	.power_default = 1,	// low
 	.display = &dm32_display,
+#if CONFIG_RTC_CLOCK
+	.rtc = &hrc_rtc,
+#endif
 	.input = &dm32_input,
 	.keymap = keymap,
 	.keymap_len = sizeof(keymap) / sizeof(keymap[0]),
@@ -192,7 +195,6 @@ static void io_init(void)
 	hrc_pin_out(PIN_AMP_EN, false);
 	hrc_pin_out(PIN_LED_RED, false);
 	hrc_pin_out(PIN_LED_GREEN, false);
-	hrc_pin_out(PIN_KEY_BACKLIGHT, false);
 	hrc_pin_out(PIN_LCD_BACKLIGHT, false);
 	hrc_pin_out(PIN_GPS_POWER, !GPS_POWER_ON_LEVEL);	// GPS off until something wants it
 	hrc_pin_out(PIN_LCD_RESET, true);

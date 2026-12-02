@@ -13,6 +13,9 @@ State: host tested. The HR_C6000 provider is also checked on air both ways with 
 ([modem-hrc6000.md](modem-hrc6000.md) 10.5). A provider answers a fit with `AIR_FIT_UNTESTED` until its board says
 it has been checked.
 
+[D-STAR, M17 and System Fusion transmit framing](digital-voice-tx.md) describes the host tests for those
+protocols and their requirements for attaching a mode engine and a provider.
+
 ## 1. Layers
 
 | Layer | File | What it does |

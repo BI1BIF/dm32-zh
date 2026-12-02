@@ -30,6 +30,12 @@ void hrc_audio_pcm_tx_gate(void);
 bool hrc_audio_pcm_spk_pending(void);
 // The gate is closed: speaker audio queued now is dropped when it opens (hal_audio_t.speaker_blocked)
 bool hrc_audio_pcm_speaker_blocked(void);
+#if CONFIG_FM_RX_PROFILE && CONFIG_DMR
+// Stop returns whether the hardware FIFO still needs to play out before changing the receive route.
+bool hrc_audio_pcm_fm_enable(bool on);
+bool hrc_audio_pcm_fm_stalled(void);
+bool hrc_audio_pcm_fm_playing(void);
+#endif
 // The gate's counters, for the DMR glue's "pg" diagnostics line: closings, those that found a beep still sounding (its
 // tail cut, never sent), checks that found ring play on while closed (never). Reset with the DMR counters
 void hrc_audio_pcm_gate_stats(uint32_t *closings, uint32_t *late, uint32_t *ring_on);

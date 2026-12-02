@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: MIT -->
+<section class="wrap section artwork-workspace" data-artwork
+	data-ready="{{t artwork.ready}}" data-bad-firmware="{{t artwork.bad_firmware}}"
+	data-bad-artwork="{{t artwork.bad_artwork}}" data-removed="{{t artwork.removed}}" data-packed="{{t artwork.packed}}">
+	<h1>{{t artwork.title}}</h1>
+	<p class="lead">{{t artwork.lead}}</p>
+	{{{ base_download }}}
+	<p><label>{{t artwork.firmware}} <input data-firmware type="file" accept=".bin,application/octet-stream"></label></p>
+	<div class="artwork-choices">
+		<section data-slot>
+			<h2>{{t artwork.boot}}</h2>
+			<canvas width="120" height="160" aria-label="{{t artwork.boot}}" hidden></canvas>
+			<label>{{t artwork.choose}} <input type="file" accept="image/png,image/jpeg,image/webp"></label>
+			<button class="btn" type="button">{{t artwork.reset}}</button>
+		</section>
+		<section data-slot>
+			<h2>{{t artwork.wall}}</h2>
+			<canvas width="120" height="160" aria-label="{{t artwork.wall}}" hidden></canvas>
+			<label>{{t artwork.choose}} <input type="file" accept="image/png,image/jpeg,image/webp"></label>
+			<button class="btn" type="button">{{t artwork.reset}}</button>
+		</section>
+	</div>
+	<div class="actions">
+		<button class="btn btn-primary" data-download type="button" disabled>{{t artwork.download}}</button>
+		<a class="btn" data-flash href="{{home}}flash/index.html" hidden>{{t dm32.flash}}</a>
+	</div>
+	<p class="small muted" role="status" aria-live="polite"></p>
+</section>

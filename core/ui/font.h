@@ -79,6 +79,10 @@ extern const font_t font_9x18;
 #endif
 #endif
 
+#if CONFIG_CJK_MENU_FONT
+extern const font_t font_aa_10x20;
+#endif
+
 // Rows of a glyph from row *top of the cell, *rows of them (0 for a space), or NULL for a byte the font can't draw
 // (shown as a box) or a missing extra
 const uint8_t *font_glyph(const font_t *f, uint8_t c, int *top, int *rows);

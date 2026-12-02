@@ -12,16 +12,23 @@ static uint32_t fb_words[(GFX_FB_BYTES + 3u) / 4u];
 static const hal_display_t *display;
 static int width, height, bpp, stride;	// the frame buffer's: the panel's, or its safe area's (fb_safe); stride in bytes
 // The panel, and where the frame buffer's top left pixel is on it: 0, 0 unless the frame buffer holds the safe area
-// only (hal_display_t fb_safe_area). Then the insets are never in RAM: margin is their color, the last gfx_clear's,
-// and gfx_flush has the board paint them when it changed (margin_sent)
+// only (hal_display_t fb_safe_area). Its insets use the last clear color and can extend the top strip at the sides.
 static int pw, ph, fx, fy;
 static bool fb_safe, insets_dirty;	// insets_dirty: the first frame, or gfx_invalidate (the panel may have lost them)
 static color_t margin, margin_sent;
+#if GFX_INDEXED
+static uint8_t strip_index;
+static uint16_t strip_rows, strip_rows_sent;
+static color_t strip_sent;
+#endif
 static int clip_x0, clip_y0, clip_x1, clip_y1;	// panel coordinates, x1, y1 exclusive
 // The viewport (the board's safe area): every drawing call takes coordinates relative to it
 static int ox, oy, vw, vh;
 static uint32_t row_hash[GFX_MAX_ROWS];
 static bool all_dirty;
+#if CONFIG_UI_RESPONSIVE
+static int band_start, band_end;
+#endif
 static volatile uint32_t frames_begun, frames_done;
 #if CONFIG_NET_WEBCTL
 static uint8_t row_new[(GFX_MAX_ROWS + 7u) / 8u];	// bit y: row y changed since the reader took it
@@ -124,16 +131,14 @@ static uint8_t pal_index_blend(color_t c)
 #endif
 #endif
 
-#if CONFIG_FONT_AA
 // a/3 of fg over bg, per channel
-static color_t blend(color_t fg, color_t bg, unsigned a)
+color_t gfx_blend(color_t fg, color_t bg, unsigned a)
 {
 	unsigned r = ((fg >> 11) * a + (bg >> 11) * (3u - a) + 1u) / 3u;
 	unsigned g = (((fg >> 5) & 0x3Fu) * a + ((bg >> 5) & 0x3Fu) * (3u - a) + 1u) / 3u;
 	unsigned b = ((fg & 0x1Fu) * a + (bg & 0x1Fu) * (3u - a) + 1u) / 3u;
 	return (color_t)(r << 11 | g << 5 | b);
 }
-#endif
 
 bool gfx_init(const hal_display_t *disp)
 {
@@ -172,6 +177,10 @@ bool gfx_init(const hal_display_t *disp)
 		return false;
 	}
 	margin = margin_sent = 0;	// the frame buffer starts as zeros, the palette's entry 0 black
+#if GFX_INDEXED
+	strip_rows = strip_rows_sent = 0;
+	strip_sent = 0;
+#endif
 	insets_dirty = true;
 	gfx_clip_off();
 #if GFX_INDEXED
@@ -184,6 +193,7 @@ bool gfx_init(const hal_display_t *disp)
 
 int gfx_width(void) { return vw; }
 int gfx_height(void) { return vh; }
+int gfx_inset_top(void) { return fy + oy; }
 int gfx_bpp(void) { return bpp; }
 const void *gfx_framebuffer(void) { return fb_words; }
 
@@ -250,7 +260,7 @@ static void edge_pixel(int x, int y, color_t fg, unsigned a)
 			span(x, x + 1, y, fg);
 		return;
 	}
-	color_t c = blend(fg, raw_pixel(x, y), a);
+	color_t c = gfx_blend(fg, raw_pixel(x, y), a);
 #if GFX_INDEXED
 	if (bpp == 4) {
 		put4((uint8_t *)fb_words + y * stride, x, pal_index_blend(c));
@@ -262,8 +272,13 @@ static void edge_pixel(int x, int y, color_t fg, unsigned a)
 #endif
 
 #ifdef GFX_FIT_TRACE
+static bool tracing_composite;
+void gfx_trace_composite(bool active) { tracing_composite = active; }
+
 static void trace(gfx_trace_kind_t kind, int x, int y, int w, int h, const char *s)
 {
+	if (tracing_composite)
+		return;
 	const int clip[4] = { clip_x0 - ox, clip_y0 - oy, clip_x1 - ox, clip_y1 - oy };
 	gfx_draw_trace(kind, x, y, w, h, clip, s);
 }
@@ -309,6 +324,7 @@ void gfx_clear(color_t c)
 #endif
 	margin = c;
 #if GFX_INDEXED
+	strip_rows = 0;
 	if (bpp == 4) {		// nothing drawn before is left: the palette starts over with c
 		pal_reset(c);
 		memset(fb_words, 0, (size_t)stride * (size_t)height);
@@ -316,6 +332,58 @@ void gfx_clear(color_t c)
 	}
 #endif
 	for (int y = 0; y < height; y++)	// the whole panel, margins included
+		span(0, width, y, c);
+}
+
+#if CONFIG_UI_ARTWORK
+bool gfx_artwork_2x(const uint8_t *bits, int w, int h, const color_t shades[4])
+{
+#if GFX_INDEXED
+	if (bpp != 4 || (vw & 1) || (ox & 1) || (w & 3) || vw > w * 2 || vh > h * 2)
+		return false;
+	uint8_t lookup[4];
+	for (unsigned i = 0; i < 4; i++) {
+		uint8_t color = pal_index(shades[i]);
+		lookup[i] = (uint8_t)(color * 17u);
+	}
+	int source_x = (w - vw / 2) / 2;
+	int source_y = (h * 2 - vh) / 2;
+	for (int y = 0; y < vh; y++) {
+		const uint8_t *src = bits + ((y + source_y) / 2) * (w / 4);
+		uint8_t *dst = (uint8_t *)fb_words + (oy + y) * stride + ox / 2;
+		for (int x = 0; x < vw / 2; x++) {
+			int sx = source_x + x;
+			dst[x] = lookup[(src[sx / 4] >> (6 - (sx & 3) * 2)) & 3u];
+		}
+	}
+	return true;
+#else
+	return false;
+#endif
+}
+#endif
+
+void gfx_fill_top_strip(int h, color_t c)
+{
+	if (h > vh)
+		h = vh;
+	if (h <= 0)
+		return;
+	gfx_fill(0, 0, vw, h, c);
+#if GFX_INDEXED
+	if (fb_safe) {
+		strip_rows = (uint16_t)h;
+		strip_index = pal_index(c);
+		return;
+	}
+#endif
+	if (ox != 0 || ox + vw != width) {
+		for (int y = oy; y < oy + h; y++) {
+			span(0, ox, y, c);
+			span(ox + vw, width, y, c);
+		}
+	}
+	for (int y = 0; y < oy; y++)
 		span(0, width, y, c);
 }
 
@@ -334,7 +402,15 @@ void gfx_read_rgb565(uint32_t off, uint8_t *out, size_t n)
 		color_t c = 0;
 		if (off < total && bpp != 1) {
 			int x = (int)(off / 2u % (uint32_t)pw), y = (int)(off / 2u / (uint32_t)pw);
-			c = on_fb(&x, &y) ? raw_pixel(x, y) : margin;
+			if (on_fb(&x, &y))
+				c = raw_pixel(x, y);
+			else {
+				c = margin;
+#if GFX_INDEXED
+				if (strip_rows && y < strip_rows)
+					c = pal[strip_index];
+#endif
+			}
 		}
 		out[k] = (uint8_t)((off & 1u) ? c >> 8 : c);
 	}
@@ -348,15 +424,22 @@ void gfx_read_packed(uint32_t off, uint8_t *out, size_t n)
 			out[k] = off < total ? ((const uint8_t *)fb_words)[off] : 0;
 		return;
 	}
-	// bpp 4 (gfx_init): two pixels a byte, the insets palette entry 0
+	// bpp 4 (gfx_init): two pixels a byte, with the insets reconstructed from the palette.
 	uint32_t pstride = ((uint32_t)pw + 1u) / 2u, total = pstride * (uint32_t)ph;
 	for (size_t k = 0; k < n; k++, off++) {
 		uint8_t b = 0;
 		for (int h = 0; h < 2 && off < total; h++) {
 			int x = (int)(off % pstride * 2u) + h, y = (int)(off / pstride);
-			if (x < pw && on_fb(&x, &y))
-				b |= (uint8_t)((((const uint8_t *)fb_words)[y * stride + (x >> 1)] >> ((x & 1) ? 0 : 4) & 0x0Fu) <<
-					       (h ? 0 : 4));
+			if (x >= pw)
+				continue;
+			uint8_t index = 0;
+			if (on_fb(&x, &y))
+				index = (uint8_t)(((const uint8_t *)fb_words)[y * stride + (x >> 1)] >> ((x & 1) ? 0 : 4)) & 0x0fu;
+#if GFX_INDEXED
+			else if (strip_rows && y < strip_rows)
+				index = strip_index;
+#endif
+			b |= (uint8_t)(index << (h ? 0 : 4));
 		}
 		out[k] = b;
 	}
@@ -585,10 +668,21 @@ uint32_t gfx_utf8_next(const char *s, int *len)
 	return b[0];
 }
 
-// How far a character moves the pen in a font: its Latin cell, or a CJK glyph's 16 (a missing one is a box as wide)
+// Width of the CJK cell paired with this Latin font (also the width of a missing glyph's box).
+static int cjk_cell(const font_t *f)
+{
+#if CONFIG_CJK_MENU_FONT
+	if (f == &font_aa_10x20)
+		return CJK_MENU_FONT_SIZE;
+#else
+	(void)f;
+#endif
+	return CJK_FONT_W;
+}
+
 static int char_w(const font_t *f, uint32_t cp)
 {
-	return cp > 0xFF ? CJK_FONT_W : f->w;
+	return cp > 0xFF ? cjk_cell(f) : f->w;
 }
 
 static int text_w(const font_t *f, const char *s)
@@ -604,7 +698,9 @@ static int text_w(const font_t *f, const char *s)
 }
 #endif
 
-static int text(const font_t *f, int x, int y, const char *s, color_t fg, bool opaque, color_t bg)
+enum text_style { TEXT_PLAIN, TEXT_OPAQUE, TEXT_CENTERED_LINE };
+
+static int text(const font_t *f, int x, int y, const char *s, color_t fg, enum text_style style, color_t bg)
 {
 	char first[ALT_TEXT_MAX];
 	if (strchr(s, TEXT_ALT_OPEN[0])) {
@@ -617,6 +713,17 @@ static int text(const font_t *f, int x, int y, const char *s, color_t fg, bool o
 	int x0 = x;
 #endif
 #if CONFIG_LANG_ZH
+#if CONFIG_CJK_MENU_FONT
+	uint8_t cjk_scratch[CJK_MENU_FONT_BYTES];
+#else
+	uint8_t *const cjk_scratch = NULL;
+#endif
+	int latin_shift = 0;
+	if (style == TEXT_CENTERED_LINE) {
+		int top, rows;
+		if (font_glyph(f, 'H', &top, &rows) != NULL)
+			latin_shift = (f->h - rows + 1) / 2 - top;
+	}
 	while (*s) {
 		int seq;
 		uint32_t cp = gfx_utf8_next(s, &seq);
@@ -629,41 +736,42 @@ static int text(const font_t *f, int x, int y, const char *s, color_t fg, bool o
 			x += adv;
 			continue;
 		}
-		if (opaque)
+		if (style == TEXT_OPAQUE)
 			gfx_fill(x, y, adv, f->h, bg);
 		const uint8_t *g;
 		int top = 0, rows = 0;
+		int glyph_bpp = f->bpp;
 		if (cp > 0xFF) {
-			g = cjk_font_glyph(cp);
-			top = f->h - CJK_FONT_H;	// the bottom of the cell: on the Latin baseline
-			rows = CJK_FONT_H;
+			bool menu = adv == CJK_MENU_FONT_SIZE;
+			g = cjk_font_glyph(cp, &glyph_bpp, menu, cjk_scratch);
+			rows = menu ? CJK_MENU_FONT_SIZE : CJK_FONT_H;
+			top = menu || style == TEXT_CENTERED_LINE ? (f->h - rows + 1) / 2 : f->h - rows;
 			if (top < 0) {			// a cell shorter than the glyph (a layout that must not hold Chinese): clip it to the cell
 				rows += top;		// top is negative: the rows above the cell go
 				if (g != NULL)
-					g += (size_t)(CJK_FONT_H - rows) * CJK_FONT_ROW_BYTES;
+					g += (size_t)(-top) * ((adv * glyph_bpp + 7) / 8);
 				top = 0;
 			}
 			if (g == NULL)
 				gfx_rect(x + 1, y + 1, adv - 2, f->h - 2, fg);	// no glyph: a box
 		} else {
 			g = font_glyph(f, (uint8_t)cp, &top, &rows);
+			top += latin_shift;
 			if (g == NULL)
-				fallback_glyph(f, x, y, (uint8_t)cp, fg);
+				fallback_glyph(f, x, y + latin_shift, (uint8_t)cp, fg);
 		}
 		if (g != NULL) {
-			int bytes = cp > 0xFF ? CJK_FONT_ROW_BYTES : (f->w * f->bpp + 7) / 8;
+			int bytes = (adv * glyph_bpp + 7) / 8;
 			for (int r = 0; r < rows; r++, g += bytes) {
+				if (style == TEXT_CENTERED_LINE && (top + r < 0 || top + r >= f->h))
+					continue;
 				int yy = py + top + r;
 				if (yy < clip_y0 || yy >= clip_y1)
 					continue;
 				for (int col = 0; col < adv; col++) {
-#if CONFIG_FONT_AA
-					unsigned a = (cp <= 0xFF && f->bpp == 2) ?
+					unsigned a = glyph_bpp == 2 ?
 						     (g[col >> 2] >> (6 - 2 * (col & 3))) & 3u :
 						     (g[col >> 3] & (0x80u >> (col & 7))) ? 3u : 0;
-#else
-					unsigned a = (g[col >> 3] & (0x80u >> (col & 7))) ? 3u : 0;
-#endif
 					int xx = px + col;
 					if (a == 0 || xx < clip_x0 || xx >= clip_x1)
 						continue;
@@ -672,6 +780,9 @@ static int text(const font_t *f, int x, int y, const char *s, color_t fg, bool o
 						edge_pixel(xx, yy, fg, a);
 						continue;
 					}
+#else
+					if (a < 2)
+						continue;
 #endif
 					span(xx, xx + 1, yy, fg);
 				}
@@ -688,7 +799,7 @@ static int text(const font_t *f, int x, int y, const char *s, color_t fg, bool o
 			break;
 		if (px + f->w <= clip_x0 || py >= clip_y1 || py + f->h <= clip_y0)
 			continue;
-		if (opaque)
+		if (style == TEXT_OPAQUE)
 			gfx_fill(x, y, f->w, f->h, bg);
 		int top, rows;
 		const uint8_t *g = font_glyph(f, (uint8_t)*s, &top, &rows);
@@ -732,12 +843,119 @@ static int text(const font_t *f, int x, int y, const char *s, color_t fg, bool o
 
 int gfx_text(const font_t *f, int x, int y, const char *s, color_t fg)
 {
-	return text(f, x, y, s, fg, false, 0);
+	return text(f, x, y, s, fg, TEXT_PLAIN, 0);
+}
+
+int gfx_text_centered_line(const font_t *f, int x, int y, const char *s, color_t fg)
+{
+	return text(f, x, y, s, fg, TEXT_CENTERED_LINE, 0);
 }
 
 int gfx_text_bg(const font_t *f, int x, int y, const char *s, color_t fg, color_t bg)
 {
-	return text(f, x, y, s, fg, true, bg);
+	return text(f, x, y, s, fg, TEXT_OPAQUE, bg);
+}
+
+int gfx_text_cap_width(const font_t *f, const char *s, int cap_h)
+{
+#if CONFIG_LANG_ZH
+	if (cap_h > 1) {
+		int advance = 0;
+		while (*s) {
+			int len;
+			uint32_t cp = gfx_utf8_next(s, &len);
+			advance += cp > 0xFF ? cap_h + 1 : f->w;
+			s += len;
+		}
+		return advance;
+	}
+#endif
+	(void)cap_h;
+	return gfx_text_width(f, s);
+}
+
+int gfx_text_cap(const font_t *f, int x, int y, int cap_h, const char *s, color_t fg)
+{
+	if (cap_h < 2)
+		return gfx_text(f, x, y, s, fg);
+#ifdef GFX_FIT_TRACE
+	const char *s0 = s;
+	int x0 = x;
+#endif
+#if CONFIG_LANG_ZH && CONFIG_CJK_MENU_FONT
+	uint8_t cjk_scratch[CJK_MENU_FONT_BYTES];
+#elif CONFIG_LANG_ZH
+	uint8_t *const cjk_scratch = NULL;
+#endif
+	for (; *s;) {
+		unsigned len = 1;
+		int w = f->w, rows = 0, depth = f->bpp;
+		int adv = w, draw_w = w, top, row_bytes = (w * depth + 7) / 8;
+		const uint8_t *glyph;
+#if CONFIG_LANG_ZH
+		int seq;
+		uint32_t cp = gfx_utf8_next(s, &seq);
+		len = (unsigned)seq;
+		if (cp > 0xFF) {
+			adv = cap_h + 1;
+			draw_w = cap_h;
+			glyph = cap_h == CJK_STRIP_SIZE ? cjk_strip_glyph(cp) : NULL;
+			if (glyph != NULL) {
+				w = rows = CJK_STRIP_SIZE;
+				depth = 1;
+				row_bytes = (CJK_STRIP_SIZE + 7) / 8;
+			} else {
+				glyph = cjk_font_glyph(cp, &depth, false, cjk_scratch);
+				w = CJK_FONT_W;
+				rows = CJK_FONT_H;
+				row_bytes = (w * depth + 7) / 8;
+				if (glyph) {
+					static const uint8_t blank[4];
+					while (rows && memcmp(glyph, blank, (size_t)row_bytes) == 0) {
+						glyph += row_bytes;
+						rows--;
+					}
+					while (rows && memcmp(glyph + (rows - 1) * row_bytes, blank, (size_t)row_bytes) == 0)
+						rows--;
+				}
+			}
+		} else
+#endif
+			glyph = font_glyph(f, (uint8_t)*s, &top, &rows);
+		if (glyph == NULL) {
+			gfx_rect(x + 1, y, adv - 2, cap_h, fg);
+		} else if (rows > 0) {
+			for (int r = 0; r < cap_h; r++) {
+				int py = y + oy + r;
+				if (py < clip_y0 || py >= clip_y1)
+					continue;
+				int src_y = (r * (rows - 1) + (cap_h - 1) / 2) / (cap_h - 1);
+				const uint8_t *line = glyph + src_y * row_bytes;
+				for (int c = 0; c < draw_w; c++) {
+					int px = x + ox + c;
+					if (px < clip_x0 || px >= clip_x1)
+						continue;
+					int src_x = w == draw_w ? c : (c * w + w / 2) / draw_w;
+					unsigned a = depth == 2 ? (line[src_x >> 2] >> (6 - 2 * (src_x & 3))) & 3u :
+						     (line[src_x >> 3] & (0x80u >> (src_x & 7))) ? 3u : 0;
+#if CONFIG_FONT_AA
+					if (a > 0 && a < 3) {
+						edge_pixel(px, py, fg, a);
+						continue;
+					}
+#endif
+					if (a >= 2)
+						span(px, px + 1, py, fg);
+				}
+			}
+		}
+		x += adv;
+		s += len;
+	}
+#ifdef GFX_FIT_TRACE
+	trace(GFX_TRACE_TEXT, x0, y, x - x0, cap_h, s0);
+#endif
+	return x;
 }
 
 int gfx_text_width(const font_t *f, const char *s)
@@ -984,19 +1202,30 @@ void gfx_flush(void)
 		pal_n_sent = pal_n;
 	}
 #endif
-	// The insets of a safe-area frame buffer: painted with the first frame and when the background changed, not with
-	// every frame the palette made all_dirty (entry 0, their color, only changes with the background). Every panel row
-	// has some of them (the left and right ones), so a copy elsewhere gets every row again
-	if (fb_safe && (insets_dirty || margin != margin_sent)) {
-		display->fill_insets(margin);
+	// Repaint insets only when the background or the portion covered by the top strip changes.
+#if GFX_INDEXED
+	color_t strip = strip_rows ? pal[strip_index] : margin;
+	uint16_t rows = strip == margin ? 0 : strip_rows;
+	if (fb_safe && (insets_dirty || margin != margin_sent || rows != strip_rows_sent || (rows && strip != strip_sent))) {
+		display->fill_insets(margin, strip, rows);
 		margin_sent = margin;
+		strip_rows_sent = rows;
+		strip_sent = strip;
 		insets_dirty = false;
 #if CONFIG_NET_WEBCTL
 		gfx_rows_mark_all();
 #endif
 	}
-	int band = -1;
-	for (int y = 0; y < height; y++) {
+#endif
+	int band = -1, from = 0, to = height;
+#if CONFIG_UI_RESPONSIVE
+	if (!all_dirty && band_end > band_start) {
+		from = band_start;
+		to = band_end;
+	}
+	band_end = 0;
+#endif
+	for (int y = from; y < to; y++) {
 		uint32_t h = hash_row(y);
 		bool changed = all_dirty || h != row_hash[y];
 		row_hash[y] = h;
@@ -1012,15 +1241,28 @@ void gfx_flush(void)
 		}
 	}
 	if (band >= 0)
-		send(band, height);
+		send(band, to);
 	all_dirty = false;
 	frames_done = frames_begun;
 }
 
 void gfx_frame_begin(void)
 {
+#if CONFIG_UI_RESPONSIVE
+	band_end = 0;
+#endif
 	frames_begun++;
 }
+
+#if CONFIG_UI_RESPONSIVE
+void gfx_limit_frame_rows(int y, int h)
+{
+	band_start = y + oy;
+	band_end = band_start + h;
+	if (band_start < 0 || band_end > height)
+		band_end = 0;
+}
+#endif
 
 bool gfx_frame_idle(uint32_t *frames)
 {

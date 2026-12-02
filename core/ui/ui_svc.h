@@ -263,6 +263,7 @@ bool ui_svc_satellite_update_busy(void);
 // The radio's GPS for the status strip: none, or one with Settings > Location > GPS off or on, however it was set
 enum { UI_GPS_POWER_NONE, UI_GPS_POWER_OFF, UI_GPS_POWER_ON };
 uint8_t ui_svc_gps_power(void);
+uint32_t ui_svc_utc_hms(void);	// hhmmss from fresh receiver or host NMEA, UINT32_MAX when unavailable
 // One satellite for the GPS screen's sky plot and signal bars
 enum { UI_GNSS_GPS, UI_GNSS_GLONASS, UI_GNSS_GALILEO, UI_GNSS_BEIDOU, UI_GNSS_QZSS, UI_GNSS_COUNT };
 typedef struct {
@@ -459,8 +460,13 @@ typedef enum {
 	// One step of a chain, set whole (its frequency and length in one write of the settings area): the value is
 	// UI_SIG_STEP(event, step, Hz, ms). Write only
 	UI_SET_SIG_STEP,
+	UI_SET_TIME_ZONE, UI_SET_KEY_BRIGHTNESS,
+	UI_SET_FM_RX_PROFILE,
 	UI_SET_COUNT
 } ui_setting_t;
+
+#define UI_TIME_ZONE_MIN	(-48)	// UTC-12:00, in quarter-hours
+#define UI_TIME_ZONE_MAX	56	// UTC+14:00
 
 // The value of UI_SET_SIG_STEP: the frequency in bits 0-11, the length in 10 ms units in 12-18, the step in 19-22, the event in 23-24
 #define UI_SIG_STEP(ev, k, hz, ms)	((int32_t)(((hz) & 0xFFFu) | ((((ms) / 10u) & 0x7Fu) << 12) | (((k) & 15u) << 19) | (((ev) & 3u) << 23)))

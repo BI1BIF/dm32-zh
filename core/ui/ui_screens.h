@@ -112,6 +112,10 @@ typedef struct {
 	bool scanning;
 	uint8_t usb_net;	// UI_USB_NET_*: the status strip's USB network word and link arrows
 	uint8_t gps;		// UI_GPS_*: the status strip's GPS icon
+#if CONFIG_GPS
+	bool gps_hidden;	// off phase of the wide strip's search animation
+#endif
+	uint16_t clock_minute;	// local minutes since midnight + 1, 0 until the first UTC time
 	bool hints;		// the hint row is shown (Settings > Display)
 	bool large_text;	// Home shows only the channel and the talk target (Settings > Display)
 	bool privacy;		// the next DMR transmission is encrypted
@@ -170,9 +174,8 @@ extern ui_layout_t ui_layout;
 // the computer has brought up, so IP over DMR can flow ("IP" and the up and down arrows, usb-network.md 1)
 enum { UI_USB_NET_OFF, UI_USB_NET_WAIT, UI_USB_NET_UP };
 
-// ui_state_t.gps: the status strip's GPS icon, a satellite dish. None on a radio without a GPS (board_has_gps: a module
-// detected after start-up gets it then); hollow while Settings > Location > GPS is off; solid while it is on without a
-// fix, silent included; with a fix, solid with its feed arm and two waves
+// ui_state_t.gps: the status strip's GPS icon. None on a radio without a GPS (a module detected after start-up gets it
+// then). On the clock strip a searching dish blinks without waves and a fixed dish is steady with two waves.
 enum { UI_GPS_NONE, UI_GPS_OFF, UI_GPS_SEARCH, UI_GPS_FIX };
 
 // Colors carry meaning only (P5); every color cue also has a word. On 1 bpp panels everything is ink on paper and
@@ -199,6 +202,7 @@ void ui_strip_set(bool filled);
 
 // Pick fonts and place the regions; call after gfx_init
 void ui_layout_init(void);
+bool ui_has_clock_strip(void);
 
 // Shared pieces for every screen. ui_draw_top draws the status strip (or the title row that carries the state pill)
 // and counts how often it ran, so tests can check every screen draws it (P2)
@@ -240,9 +244,20 @@ typedef struct {
 	ui_item_fn item;
 	const char *empty;		// shown when count is 0
 	const char *hint;
+#if CONFIG_UI_RESPONSIVE
+	bool slide;			// eligible to repaint two adjacent rows between full draws
+#endif
 } ui_list_t;
 
 void ui_draw_list(const radio_view_t *v, const ui_state_t *s, const ui_list_t *l);
+#if CONFIG_UI_RESPONSIVE
+#define UI_MENU_FRAME_MS 24u
+#define UI_MENU_SLIDE_FRAME_MS 16u
+void ui_list_slide_reset(void);
+bool ui_list_slide_start(uint16_t from, uint16_t to, ui_item_fn item, uint32_t now);
+bool ui_list_sliding(void);
+void ui_list_slide_draw(uint32_t now, bool partial);
+#endif
 // A page of text (About, a message) in the smallest font, word-wrapped, never shortened: lines from *first on (clamped
 // so the last page is full). labels: a line's "Label:" is dim (not in a message, whose sender wrote the colons). The
 // status strip only while the radio isn't idle. Returns the largest *first (0: all fits)

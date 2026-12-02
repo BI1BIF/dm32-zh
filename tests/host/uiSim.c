@@ -666,6 +666,7 @@ int main(int argc, char **argv)
 	sim_map_t map = SIM_MAP_K;
 	const char *script = "", *out = NULL;
 	int scale = 2;
+	bool panel = false;
 	for (int i = 1; i < argc; i++) {
 		const char *a = argv[i];
 		const char *v = i + 1 < argc ? argv[i + 1] : NULL;
@@ -702,8 +703,10 @@ int main(int argc, char **argv)
 		} else if (strcmp(a, "--scale") == 0 && v != NULL) {
 			scale = atoi(v);
 			i++;
+		} else if (strcmp(a, "--panel") == 0) {
+			panel = true;
 		} else {
-			fprintf(stderr, "usage: uiSim [--geom G] [--map K|M|V|F] [--script S] [--out F.png] [--scale N] | "
+			fprintf(stderr, "usage: uiSim [--geom G] [--map K|M|V|F] [--script S] [--out F.png] [--scale N] [--panel] | "
 				"--gallery DIR | --sheets DIR [GEOM]\n");
 			return 2;
 		}
@@ -714,7 +717,7 @@ int main(int argc, char **argv)
 	if (!ok)
 		printf("FAIL %s\n", err);
 	printf("presses %d\n", sim_presses());
-	if (out != NULL && !sim_save_png(out, scale)) {
+	if (out != NULL && !(panel ? sim_save_panel_png(out, scale, g) : sim_save_png(out, scale))) {
 		fprintf(stderr, "can't write %s\n", out);
 		return 2;
 	}

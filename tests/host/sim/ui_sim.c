@@ -14,6 +14,7 @@
 //   aprstx / aprsend    an APRS RF beacon keys the transmitter / returns to the selected channel
 //   dtmf:<digits>       during TX: the radio core has sent these DTMF digits (the TX screen's DTMF line)
 //   wait:<ms>           time passes
+//   tap:up|down|ok, tick:<ms>  deliver one key event now, or draw at an exact elapsed time
 //   reboot              power off and on: the screens start over, the settings stay
 //   receivers:2         a receiver per dual watch channel; rxa:/rxb:<src>,<dst>,g|p a call on A's / B's own,
 //                       rxaend / rxbend its end
@@ -423,14 +424,16 @@ static const struct {
 	{ map_s, sizeof map_s / sizeof map_s[0], 0, side_m, 2, side_names },
 };
 
+static unsigned flushed_rows;
 static void d_init(void) {}
-static void d_flush(const void *fb, uint16_t y0, uint16_t y1) { (void)fb; (void)y0; (void)y1; }
+static void d_flush(const void *fb, uint16_t y0, uint16_t y1) { (void)fb; flushed_rows += y1 - y0; }
 static void d_flush_indexed(const void *fb, const uint16_t *pal, uint16_t y0, uint16_t y1)
 {
-	(void)fb; (void)pal; (void)y0; (void)y1;
+	(void)pal;
+	d_flush(fb, y0, y1);
 }
 static void d_backlight(uint8_t p) { (void)p; }
-static void d_fill_insets(uint16_t c) { (void)c; }
+static void d_fill_insets(uint16_t c, uint16_t strip, uint16_t rows) { (void)c; (void)strip; (void)rows; }
 // The backlight tests' raw hooks (CONFIG_BACKLIGHT_TEST): a 4096-count period at 7324 Hz, three rates
 static uint16_t bl_raw;
 static void d_backlight_raw(uint16_t v) { bl_raw = v; }
@@ -473,6 +476,10 @@ static const hal_vocoder_t vocoder = { .options = v_options };
 // A receiver that does AM (the "am" token): radio_am_channel() reads only that rx_am is there
 static bool r_rx_am(uint32_t hz, radio_bw_t bw) { (void)hz; (void)bw; return true; }
 static const hal_radio_t am_radio = { .rx_am = r_rx_am };
+#if CONFIG_FM_RX_PROFILE
+static void r_fm_rx_profile(fm_rx_profile_t profile) { (void)profile; }
+static const hal_radio_t fm_profile_radio = { .fm_rx_profile = r_fm_rx_profile };
+#endif
 
 // The support info on About (docs/spec/support-info.md): an STM32F4, a small image to hash, a DMR and an RF chip
 static bool s_chip(hal_chip_t *c)
@@ -2270,6 +2277,8 @@ static const ui_gps_sat_t sim_sats[] = {
 // none, but the Position screens still read the fix below
 enum { SIM_GPS_NONE, SIM_GPS_SEARCH, SIM_GPS_FIX };
 static uint8_t sim_gps;
+static uint32_t sim_utc;
+uint32_t ui_svc_utc_hms(void) { return sim_utc; }
 static const hal_gps_t sim_gps_hal;	// every hook NULL: fitted, always on
 
 bool ui_svc_position(ui_position_t *out)
@@ -2563,13 +2572,14 @@ int sim_presses(void) { return presses; }
 void sim_count_reset(void) { presses = 0; }
 void sim_set_shot_dir(const char *dir, const char *prefix) { shot_dir = dir; shot_prefix = prefix; }
 static void (*tick_hook)(uint32_t now_ms);
+static bool next_frame;
 void sim_set_tick_hook(void (*hook)(uint32_t now_ms)) { tick_hook = hook; }
 
-static void step(void)
+static void step_ms(uint32_t elapsed)
 {
-	now_ms += TICK_MS;
+	now_ms += elapsed;
 	if (view.state == RS_TX)
-		view.tx_elapsed_ms += TICK_MS;
+		view.tx_elapsed_ms += elapsed;
 	if (ptt_up_at && now_ms >= ptt_up_at) {
 		ptt_up_at = 0;
 		input_event_t ev = { ACT_PTT, GESTURE_UP, 0 };
@@ -2603,11 +2613,21 @@ static void step(void)
 	}
 	view.hotspot = hotspot_on;
 	view.hs_power = view.power;	// as the radio core with the host's RF level at its default (FF)
-	if (ui_app_tick(&view, now_ms))
-		ui_app_draw();
+	flushed_rows = 0;
+	if (ui_app_tick(&view, now_ms)) {
+#if CONFIG_UI_RESPONSIVE
+		gfx_frame_begin();
+#endif
+		next_frame = ui_app_draw();
+#if CONFIG_UI_RESPONSIVE
+		gfx_flush();
+#endif
+	}
 	if (tick_hook != NULL)
 		tick_hook(now_ms);
 }
+
+static void step(void) { step_ms(TICK_MS); }
 
 static void advance(uint32_t ms)
 {
@@ -2644,6 +2664,7 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	emergency_on = false;
 	sim_foreign = sim_held = false;
 	disp.width = g->w;
+	disp.set_key_backlight = NULL;
 	disp.height = g->h;
 	disp.bpp = g->bpp;
 	disp.inset_left = disp.inset_right = g->inset;
@@ -2664,6 +2685,7 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	board.caps = maps[map].caps;
 	board.gps = NULL;
 	sim_gps = SIM_GPS_NONE;
+	sim_utc = UINT32_MAX;
 	board.bands = bands;
 	board.band_count = sizeof bands / sizeof bands[0];
 	power.supply_mv = NULL;
@@ -2751,6 +2773,11 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	view.p25.talk = 1;
 #endif
 	board.radio = NULL;
+#if CONFIG_FM_RX_PROFILE
+	if (g->w == 240 && g->h == 320 && g->inset)
+		board.radio = &fm_profile_radio;
+	ui_svc_setting_set(UI_SET_FM_RX_PROFILE, FM_RX_ORIGINAL);
+#endif
 	ref_trim = false;
 	knob_radio = false;
 	vol_held = false;
@@ -2763,6 +2790,8 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	ui_svc_setting_set(UI_SET_HINTS, 1);
 	ui_svc_setting_set(UI_SET_LARGE_TEXT, 0);
 	ui_svc_setting_set(UI_SET_BRIGHTNESS, 100);
+	ui_svc_setting_set(UI_SET_KEY_BRIGHTNESS, 0);
+	ui_svc_setting_set(UI_SET_TIME_ZONE, 0);
 	ui_svc_setting_set(UI_SET_TOT_S, 180);
 	ui_svc_setting_set(UI_SET_BACKLIGHT_S, 30);
 	ui_svc_setting_set(UI_SET_REF_TRIM, 0);
@@ -2947,6 +2976,15 @@ static bool check(const char *kv, char *err, size_t len)
 	ui_app_status(&s);
 	bool prefix = false;
 	if (strcmp(key, "screen") == 0) snprintf(got, sizeof got, "%s", s.screen);
+	else if (strcmp(key, "next-frame") == 0) snprintf(got, sizeof got, "%u", next_frame);
+#if CONFIG_UI_RESPONSIVE
+	else if (strcmp(key, "sliding") == 0) snprintf(got, sizeof got, "%u", ui_list_sliding());
+#endif
+	else if (strcmp(key, "rows-max") == 0) {
+		if (flushed_rows <= strtoul(want, NULL, 10))
+			return true;
+		snprintf(got, sizeof got, "%u", flushed_rows);
+	}
 	else if (strcmp(key, "focus") == 0) { snprintf(got, sizeof got, "%s", ui_app_focus_label()); prefix = true; }
 	else if (strcmp(key, "zone") == 0) snprintf(got, sizeof got, "%u", view.zone_index);
 	else if (strcmp(key, "pos") == 0) snprintf(got, sizeof got, "%u", view.zone_pos + 1u);
@@ -3067,6 +3105,7 @@ static bool check(const char *kv, char *err, size_t len)
 	else if (strcmp(key, "pttblock") == 0) snprintf(got, sizeof got, "%u", ptt_blocked);
 	else if (strcmp(key, "poweroff") == 0) snprintf(got, sizeof got, "%u", ui_app_power_off_due());
 	else if (strcmp(key, "wake") == 0) snprintf(got, sizeof got, "%u", ui_app_take_wake());	// the backlight asked for
+	else if (strcmp(key, "key-light") == 0) snprintf(got, sizeof got, "%u", ui_app_key_brightness());
 	else if (strncmp(key, "set", 3) == 0 && key[3] >= '0' && key[3] <= '9')	// set<N>: ui_setting_t N's value
 		snprintf(got, sizeof got, "%d", (int)ui_svc_setting_get((uint8_t)atoi(key + 3)));
 	else if (strcmp(key, "radio_tot") == 0) snprintf(got, sizeof got, "%u", (unsigned)sim_rec.tot_s);
@@ -3239,6 +3278,23 @@ static bool run_token(char *t, char *err, size_t len)
 	}
 	if (strcmp(t, "wait") == 0) {
 		advance(arg != NULL ? (uint32_t)atoi(arg) : 1000u);
+		return true;
+	}
+	if (strcmp(t, "tick") == 0 && arg != NULL) {
+		step_ms((uint32_t)strtoul(arg, NULL, 10));
+		return true;
+	}
+	if (strcmp(t, "tap") == 0 && arg != NULL) {
+		uint8_t action = strcmp(arg, "up") == 0 ? ACT_NAV_UP : strcmp(arg, "down") == 0 ? ACT_NAV_DOWN :
+			strcmp(arg, "ok") == 0 ? ACT_SELECT : ACT_NONE;
+		if (action == ACT_NONE || !on_map(action, false)) {
+			snprintf(err, len, "unsupported tap %s", arg);
+			return false;
+		}
+		input_event_t ev = { action, GESTURE_PRESS, 0 };
+		presses++;
+		ui_app_key(&ev);
+		step_ms(0);
 		return true;
 	}
 	if (strcmp(t, "rx") == 0 || strcmp(t, "call") == 0) {
@@ -3435,7 +3491,10 @@ static bool run_token(char *t, char *err, size_t len)
 	}
 	if (strcmp(t, "tune") == 0 && arg != NULL && (arg[0] == 'a' || arg[0] == 'b')) {	// dual watch: the receiver
 		sim_tune(arg[0] == 'b');							// on A or B
-		advance(100);
+		if (arg[1] == ',')
+			step_ms((uint32_t)strtoul(arg + 2, NULL, 10));
+		else
+			advance(100);
 		return true;
 	}
 	if (strcmp(t, "hop") == 0 && arg != NULL && (arg[0] == 'a' || arg[0] == 'b')) {	// the same, just before the
@@ -3800,20 +3859,29 @@ static bool run_token(char *t, char *err, size_t len)
 	}
 	if (strcmp(t, "battery") == 0 && arg != NULL) {
 		battery = (uint8_t)atoi(arg);
-		advance(1100);
+		const char *delay = strchr(arg, ',');
+		if (delay != NULL)
+			step_ms((uint32_t)strtoul(delay + 1, NULL, 10));
+		else
+			advance(1100);
 		return true;
 	}
 	if (strcmp(t, "shot") == 0 && arg != NULL) {
 		if (shot_dir != NULL) {
 			char path[512];
 			advance(TICK_MS);
-			ui_app_draw();
+			next_frame = ui_app_draw();
 			snprintf(path, sizeof path, "%s/%s%s.png", shot_dir, shot_prefix ? shot_prefix : "", arg);
 			if (!sim_save_png(path, 1)) {
 				snprintf(err, len, "can't write %s", path);
 				return false;
 			}
 		}
+		return true;
+	}
+	if (strcmp(t, "utc") == 0 && arg != NULL) {
+		sim_utc = strcmp(arg, "none") == 0 ? UINT32_MAX : (uint32_t)strtoul(arg, NULL, 10);
+		advance(1100);
 		return true;
 	}
 	if (strcmp(t, "gps") == 0 && arg != NULL) {	// gps:none, gps:off, gps:search, gps:fix (above ui_svc_position)
@@ -3863,6 +3931,10 @@ static bool run_token(char *t, char *err, size_t len)
 	if (strcmp(t, "am") == 0) {		// this radio receives air band AM (CAP_AM_RX), until the next reset
 		board.caps |= CAP_AM_RX;
 		board.radio = &am_radio;
+		return true;
+	}
+	if (strcmp(t, "keypad-light") == 0) {	// a display with an independent keypad light
+		disp.set_key_backlight = d_backlight;
 		return true;
 	}
 	if (strcmp(t, "bcast") == 0) {		// this radio has a broadcast FM receiver

@@ -16,6 +16,7 @@
 #include "radio/vibe.h"
 #include "usbaudio/audio_mux.h"
 #include "radio/battery.h"
+#include "ui/backlight_fade.h"
 #include "dmr/call/dmr_call.h"
 #include "dmr/call/dmr_lc.h"
 #include "dmr/ambe/ambeVoice.h"
@@ -728,9 +729,50 @@ static void test_battery_module(void)
 	CHECK(batt_backlight_pct(80, 30, 120, 0, BATT_OK) == 80);
 	CHECK(batt_backlight_pct(80, 30, 120, 30000, BATT_OK) == 16);
 	CHECK(batt_backlight_pct(10, 30, 120, 30000, BATT_OK) == 5);
+	CHECK(batt_backlight_pct(2, 30, 120, 30000, BATT_OK) == 1);
+	CHECK(batt_backlight_pct(1, 30, 120, 30000, BATT_OK) == 1);
 	CHECK(batt_backlight_pct(80, 30, 120, 120000, BATT_OK) == 0);
 	CHECK(batt_backlight_pct(80, 0, 0, 999999, BATT_OK) == 80);
 	CHECK(batt_backlight_pct(80, 30, 120, 0, BATT_LOW) == BATT_DIM_PCT);
+}
+
+static void test_backlight_fade(void)
+{
+	ui_backlight_fade_t fade = { .from = 80, .target = 80 };
+	CHECK(ui_backlight_step(&fade, 30000, 16, 80) == 80);
+	CHECK(ui_backlight_step(&fade, 30100, 16, 80) == 48);
+	CHECK(ui_backlight_step(&fade, 30200, 16, 48) == 16);
+	CHECK(ui_backlight_step(&fade, 120000, 0, 16) == 16);
+	CHECK(ui_backlight_step(&fade, 120100, 0, 16) == 8);
+	CHECK(ui_backlight_step(&fade, 120120, 80, 8) == 8);
+	CHECK(ui_backlight_step(&fade, 120220, 80, 8) == 44);
+	CHECK(ui_backlight_step(&fade, 120320, 80, 44) == 80);
+	CHECK(ui_backlight_step(&fade, UINT32_MAX - 99, 0, 80) == 80);
+	CHECK(ui_backlight_step(&fade, 100, 0, 80) == 0);
+	// The timer-driven fade uses native half-percent PWM counts while the UI task writes to the LCD.
+	fade = (ui_backlight_fade_t){ .from = 32, .target = 32 };
+	uint8_t duty = 32;
+	unsigned steps = 0;
+	for (uint32_t t = 0; t <= UI_LCD_FADE_DOWN_MS + 8u; t += 8u) {
+		uint8_t next = ui_backlight_eased_step(&fade, t, 0, duty);
+		CHECK(next <= duty && duty - next <= 2);
+		steps += duty != next;
+		duty = next;
+	}
+	CHECK(duty == 0 && steps >= 24);
+	CHECK(ui_backlight_eased_step(&fade, 500, 200, 0) == 0);
+	CHECK(ui_backlight_eased_step(&fade, 500 + UI_LCD_FADE_UP_MS / 2u, 200, 0) == 100);
+	CHECK(ui_backlight_eased_step(&fade, 500 + UI_LCD_FADE_UP_MS, 200, 100) == 200);
+	CHECK(ui_backlight_eased_step(&fade, 900, 40, 200) == 200);
+	duty = ui_backlight_eased_step(&fade, 1050, 40, 200);
+	CHECK(duty < 200 && duty > 40);
+	CHECK(ui_backlight_eased_step(&fade, 1051, 200, duty) == duty);
+	CHECK(ui_backlight_eased_step(&fade, 1051 + UI_LCD_FADE_UP_MS, 200, duty) == 200);
+	CHECK(ui_keylight_target(80, 80, 16, 80, 299) == 80);
+	CHECK(ui_keylight_target(80, 80, 16, 80, 300) == 40);
+	CHECK(ui_keylight_target(80, 40, 0, 80, 299) == 40);
+	CHECK(ui_keylight_target(80, 40, 0, 80, 300) == 0);
+	CHECK(ui_keylight_target(80, 0, 80, 80, 0) == 80);
 }
 
 // ---- the beep engine on its own ----
@@ -4917,6 +4959,7 @@ int main(void)
 	test_vox();
 	test_vox_burst();
 	test_battery();
+	test_backlight_fade();
 	test_no_battery();
 	test_supply_voltage();
 	test_battery_save();

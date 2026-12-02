@@ -15,6 +15,7 @@
 #include "platform.h"
 #include "hal_time.h"
 #include "display/st7789/st7789.h"
+#include "ui/backlight_fade.h"
 
 #define LCDC_CMD		REG32(LCDC_BASE + 0x00)	// write: command byte (RS low)
 #define LCDC_DATA		REG32(LCDC_BASE + 0x04)	// write: data byte (RS high)
@@ -27,6 +28,7 @@
 #define PANEL_H			320u
 #define SAFE_W			(PANEL_W - CONFIG_DISPLAY_INSET_LEFT - CONFIG_DISPLAY_INSET_RIGHT)
 #define SAFE_H			(PANEL_H - CONFIG_DISPLAY_INSET_TOP - CONFIG_DISPLAY_INSET_BOTTOM)
+#define LCD_BURST_ROWS		8u	// let the higher-priority key scanner take the shared bus between windows
 #if GFX_FB_SAFE_AREA
 // config.mk sizes the frame buffer from the same insets; this catches the two drifting apart
 _Static_assert((SAFE_W + 1u) / 2u * SAFE_H <= GFX_FB_BYTES, "the safe area's frame buffer exceeds GFX_FB_BYTES");
@@ -119,9 +121,42 @@ static void lcdc_init(void)
 	}
 }
 
+static volatile uint8_t lcd_target, lcd_counts;
+static ui_backlight_fade_t lcd_fade;
+
 static void set_backlight(uint8_t percent)
 {
-	hrc_backlight(percent);
+	uint8_t counts = (uint8_t)(percent * (HRC_BACKLIGHT_COUNTS / 100u));
+	uint32_t irq = hrc_irq_save();
+	lcd_target = lcd_counts = counts;
+	lcd_fade = (ui_backlight_fade_t){ .from = counts, .target = counts };
+	hrc_backlight_counts(counts);
+	hrc_irq_restore(irq);
+}
+
+static uint8_t fade_backlight(uint8_t target)
+{
+	lcd_target = (uint8_t)(target * (HRC_BACKLIGHT_COUNTS / 100u));
+	return (uint8_t)((lcd_counts + 1u) / (HRC_BACKLIGHT_COUNTS / 100u));
+}
+
+void hrc_board_tick(void)
+{
+	// A full LCD transfer can occupy the UI task for most of a short fade. Advance PWM from the timer instead.
+	static uint8_t lcd_tick;
+	if (++lcd_tick == 8u) {
+		lcd_tick = 0;
+		uint8_t target = lcd_target;
+		if (target != lcd_counts) {
+			uint8_t next = ui_backlight_eased_step(&lcd_fade, hal_millis(), target, lcd_counts);
+			if (next != lcd_counts) {
+				hrc_backlight_counts(next);
+				lcd_counts = next;
+			}
+		} else {
+			lcd_fade.target = target;
+		}
+	}
 }
 
 static void init(void)
@@ -136,27 +171,33 @@ static void flush(const void *fb, const uint16_t *palette, uint16_t y0, uint16_t
 	if (!ready || fb == NULL) {
 		return;
 	}
+	while (y0 < y1) {
+		uint16_t end = CONFIG_UI_RESPONSIVE && y1 - y0 > (int)LCD_BURST_ROWS ? (uint16_t)(y0 + LCD_BURST_ROWS) : y1;
 #if GFX_FB_SAFE_AREA
-	st7789_write_window_indexed(&panel, (const uint8_t *)fb, palette, CONFIG_DISPLAY_INSET_LEFT,
-				    CONFIG_DISPLAY_INSET_TOP, SAFE_W, y0, y1);
+		st7789_write_window_indexed(&panel, (const uint8_t *)fb, palette, CONFIG_DISPLAY_INSET_LEFT,
+					    CONFIG_DISPLAY_INSET_TOP, SAFE_W, y0, end);
 #else
-	st7789_write_rows_indexed(&panel, (const uint8_t *)fb, palette, y0, y1);
+		st7789_write_rows_indexed(&panel, (const uint8_t *)fb, palette, y0, end);
 #endif
+		y0 = end;
+	}
 }
 
 #if GFX_FB_SAFE_AREA
-// The four insets in the background color: the strips above and below the safe area across the whole width, then the
-// two beside it (st7789_fill skips an empty one)
-static void fill_insets(uint16_t color)
+// Extend the status strip to the physical top and sides. Other insets follow the screen background.
+static void fill_insets(uint16_t color, uint16_t strip, uint16_t strip_rows)
 {
 	if (!ready) {
 		return;
 	}
 	const uint16_t l = CONFIG_DISPLAY_INSET_LEFT, t = CONFIG_DISPLAY_INSET_TOP;
-	st7789_fill(&panel, 0, 0, PANEL_W, t, color);
+	const uint16_t strip_end = t + strip_rows, r = l + SAFE_W;
+	st7789_fill(&panel, 0, 0, PANEL_W, t, strip_rows ? strip : color);
 	st7789_fill(&panel, 0, (uint16_t)(t + SAFE_H), PANEL_W, PANEL_H, color);
-	st7789_fill(&panel, 0, t, l, (uint16_t)(t + SAFE_H), color);
-	st7789_fill(&panel, (uint16_t)(l + SAFE_W), t, PANEL_W, (uint16_t)(t + SAFE_H), color);
+	st7789_fill(&panel, 0, t, l, strip_end, strip);
+	st7789_fill(&panel, r, t, PANEL_W, strip_end, strip);
+	st7789_fill(&panel, 0, strip_end, l, (uint16_t)(t + SAFE_H), color);
+	st7789_fill(&panel, r, strip_end, PANEL_W, (uint16_t)(t + SAFE_H), color);
 }
 #endif
 
@@ -173,4 +214,5 @@ const hal_display_t dm32_display = {
 	.init = init,
 	.flush_indexed = flush,
 	.set_backlight = set_backlight,
+	.fade_backlight = fade_backlight,
 };

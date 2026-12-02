@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// The CJK face (CONFIG_LANG_ZH): a 16x16 one-bit glyph for every character core/ui/lang/zh.po uses, which
+// The CJK face (CONFIG_LANG_ZH): a 16x16 glyph for every character core/ui/lang/zh.po uses, which
 // tools/cjkfont.py rasterizes from an outline font into cjk_font_data.c. The Latin fonts have no glyph for Chinese, so
 // text is UTF-8 and the text layer (gfx.c) looks each character up here. The cell is 16 pixels square, the height of
 // the 8x16 font, so a line with Chinese keeps that height (docs/spec/ui.md 2.5).
@@ -13,11 +13,16 @@
 
 #define CJK_FONT_W		16
 #define CJK_FONT_H		16
-#define CJK_FONT_ROW_BYTES	2
-#define CJK_FONT_BYTES		(CJK_FONT_H * CJK_FONT_ROW_BYTES)
+#define CJK_MENU_FONT_SIZE	18
+#define CJK_MENU_FONT_BYTES	(CJK_MENU_FONT_SIZE * ((CJK_MENU_FONT_SIZE * 2 + 7) / 8))
+#define CJK_STRIP_SIZE		13
 
-// The glyph of a code point: CJK_FONT_H rows of CJK_FONT_ROW_BYTES bytes, MSB the left of the 16, or NULL when the
-// font has none (the text layer draws a box). Built only with CONFIG_CJK_GLYPHS; without it the call returns NULL
-const uint8_t *cjk_font_glyph(uint32_t cp);
+// Rows of one- or two-bit pixels, most significant pixel first. Sets bpp on success, NULL for an unknown character.
+// Builds with the menu face decode either size into the caller's CJK_MENU_FONT_BYTES scratch buffer.
+const uint8_t *cjk_font_glyph(uint32_t cp, int *bpp, bool menu, uint8_t *scratch);
+#if CONFIG_LANG_ZH
+// Native status-strip glyph, one bit per pixel, or NULL when only the general face has the character.
+const uint8_t *cjk_strip_glyph(uint32_t cp);
+#endif
 
 #endif

@@ -6,6 +6,7 @@
 // A DTMF key (input_dtmf_digit) goes to the DTMF callback first; a hold it takes gives no gestures (radio-features.md
 // 3.7).
 #include <string.h>
+#include "config.h"
 #include "input/input_engine.h"
 
 void input_engine_init(input_engine_t *e, const keymap_entry_t *keymap, uint8_t keymap_len, uint32_t now_ms)
@@ -61,6 +62,8 @@ void input_engine_step(input_engine_t *e, uint32_t raw, int8_t enc, uint32_t now
 		const keymap_entry_t *m = &e->keymap[i];
 		input_key_t *k = &e->keys[i];
 		bool down = m->bit < 32 && (held & (1u << m->bit)) != 0;
+		bool nav_press = CONFIG_UI_RESPONSIVE && !m->raw_edges && m->repeat && m->short_action == m->long_action &&
+			(m->short_action == ACT_NAV_UP || m->short_action == ACT_NAV_DOWN);
 
 		if (down && !k->down) {
 			k->down = true;
@@ -70,7 +73,8 @@ void input_engine_step(input_engine_t *e, uint32_t raw, int8_t enc, uint32_t now
 			k->dtmf = digit != 0 && e->dtmf(digit, true, e->dtmf_ctx);
 			if (m->raw_edges) {
 				send(emit, ctx, m->short_action, GESTURE_DOWN, 0);
-			}
+			} else if (nav_press)
+				send(emit, ctx, m->short_action, GESTURE_PRESS, 0);
 		} else if (k->dtmf) {
 			// A DTMF hold: only its end, to the same callback (it took the down, so it is still set)
 			if (!down) {
@@ -85,7 +89,7 @@ void input_engine_step(input_engine_t *e, uint32_t raw, int8_t enc, uint32_t now
 			if (m->raw_edges) {
 				// value 1: the key's long press ran before this release (a monitor key with a hold function)
 				send(emit, ctx, m->short_action, GESTURE_UP, k->long_done ? 1 : 0);
-			} else if (!k->long_done) {
+			} else if (!k->long_done && !nav_press) {
 				send(emit, ctx, m->short_action, GESTURE_PRESS, 0);
 			}
 		} else if (down && (!m->raw_edges || m->long_action != m->short_action)) {
@@ -95,7 +99,7 @@ void input_engine_step(input_engine_t *e, uint32_t raw, int8_t enc, uint32_t now
 				if (now_ms - k->t_down >= input_long_threshold(m->long_action, long_ms)) {
 					k->long_done = true;
 					k->t_next = now_ms + repeat_ms;
-					send(emit, ctx, m->long_action, GESTURE_LONG, m->raw_edges ? 1 : 0);
+					send(emit, ctx, m->long_action, nav_press ? GESTURE_REPEAT : GESTURE_LONG, m->raw_edges ? 1 : 0);
 				}
 			} else if (m->repeat && !m->raw_edges && (int32_t)(now_ms - k->t_next) >= 0) {
 				k->t_next += repeat_ms;

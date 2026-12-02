@@ -4380,8 +4380,8 @@ static void chz_select(uint16_t i, bool hold)
 }
 
 static const ui_scr_def_t chz_screen = {
-	.name = "chzones", .flags = SF_LIST, .prefix = TRX(ZONE_TITLE_IN_ZONES, "In Zones"),
-	.hint = TRX(ZONE_HINT_IN_ZONES, "OK in/out  Back"),
+	.name = "chzones", .flags = SF_LIST, .prefix = TRN(ZONE_TITLE_IN_ZONES, "In Zones"),
+	.hint = TRN(ZONE_HINT_IN_ZONES, "OK in/out  Back"),
 	.empty = TRN(ZONE_EMPTY_NO_ZONES, "No zones"),
 	.count = chz_count, .item = chz_item, .select = chz_select,
 };
@@ -5559,7 +5559,11 @@ static const char *about_text(void)
 	// wider than the display and the release wrapped without its label. A release: its name, then the commit it was
 	// built from; any other build: the commit alone
 	sb_str(&b, TR(ABOUT_BODY_FIRMWARE, "Firmware: "));
+#ifdef RFOUNDRY_DISPLAY_NAME
+	sb_str(&b, RFOUNDRY_DISPLAY_NAME "\n");
+#else
 	sb_str(&b, "RadioFoundry\n");
+#endif
 	if (RFOUNDRY_RELEASE[0] != '\0') {
 		sb_str(&b, TR(ABOUT_BODY_RELEASE, "Release: "));
 		sb_str(&b, RFOUNDRY_RELEASE);
@@ -5645,7 +5649,7 @@ static const ui_scr_def_t about_screen = {
 // 1, the board's raw duty setting (its raw hooks), 0 off to backlight_raw_max full: the knob steps 1; Up / Down 1 on a knob with end stops, else 50;
 //    digits type a value, applied at as many digits as the maximum has (# applies fewer, BACK takes one back); * the
 //    rate; OK held flips to full and back. Shows the duty and the on and off time a period.
-// 2, the brightness, 0-100 % in 10 % steps: kept as the setting on leaving it (10 % for 0).
+// 2, the brightness, 0-100 % in 10 % steps: kept as the setting on leaving it (1 % for 0).
 // 3, the PWM rate at that brightness (the board's rates): the standard one again on leaving it.
 enum { BT_RAW, BT_LEVEL, BT_RATE, BT_COUNT };
 static uint8_t bt_page, bt_pct, bt_rate, bt_ndig;
@@ -5712,7 +5716,7 @@ static void bt_end(void)
 	bt_full = false;
 	if (bt_page == BT_LEVEL) {
 		if (bt_pct == 0)
-			bt_pct = 10;
+			bt_pct = 1;
 		ui_backlight_hold(bt_pct);
 		ui_st.brightness = bt_pct;
 		ui_svc_setting_set(UI_SET_BRIGHTNESS, bt_pct);
@@ -6809,6 +6813,21 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
 #define LIST(nm, syn_, sid, v, nms) { nm, syn_, ST_LIST, sid, sizeof v / sizeof v[0], { .values = v, .names = nms } }
 #define ACTION(nm, syn_, a) { nm, syn_, ST_ACTION, a, 0, { { 0, 0, 0, NULL } } }
 
+#if CONFIG_FM_RX_PROFILE
+static const int16_t v_fm_rx_profile[] = { FM_RX_ORIGINAL, FM_RX_LOW_CUT_OFF, FM_RX_VOICE,
+#if CONFIG_DMR
+	FM_RX_BOOST,
+#endif
+};
+static const tr_id_t n_fm_rx_profile[] = {
+	TRN(SET_VALUE_FM_RX_ORIGINAL, "Original"), TRN(SET_VALUE_FM_RX_LOW_CUT_OFF, "Low-cut bypass"),
+	TRN(SET_VALUE_FM_RX_VOICE, "Voice clarity"),
+#if CONFIG_DMR
+	TRN(SET_VALUE_FM_RX_BOOST, "Bass boost"),
+#endif
+};
+#endif
+
 static const set_item_t s_sound[] = {
 	NUMBER(TRN(TITLE_VOLUME, "Volume"), "speaker loudness", UI_SET_VOLUME, 0, RADIO_VOLUME_MAX, 1, NULL),
 	TOGGLE(TRN(SET_LABEL_KEY_TONES, "Key tones"), "beep", UI_SET_KEY_TONES),
@@ -6822,6 +6841,10 @@ static const set_item_t s_sound[] = {
 	TOGGLE(TRN(SET_LABEL_EMERGENCY_TONE, "Emergency tone"), "alarm", UI_SET_EMERGENCY_TONE),
 	TOGGLE(TRN(SET_LABEL_VOICE_PROMPTS, "Voice prompts"), "speech", UI_SET_VOICE_PROMPTS),
 	TOGGLE(TRN(SET_LABEL_MESSAGE_TONE, "Message tone"), NULL, UI_SET_MESSAGE_TONE),
+#if CONFIG_FM_RX_PROFILE
+	LIST(TRN(SET_LABEL_FM_RX_PROFILE, "FM RX audio"), "equalizer speaker bass SetRxA", UI_SET_FM_RX_PROFILE,
+	     v_fm_rx_profile, n_fm_rx_profile),
+#endif
 #if CONFIG_VIBRATE
 	TOGGLE(TRN(SET_LABEL_VIBRATE, "Vibrate"), "vibration motor silent", UI_SET_VIBRATE),
 #endif
@@ -6852,7 +6875,7 @@ static const set_item_t s_sigtones[] = {
 };
 #endif
 static const set_item_t s_display[] = {
-	NUMBER(TRN(SET_LABEL_BRIGHTNESS, "Brightness"), "backlight", UI_SET_BRIGHTNESS, 10, 100, 10, "%"),
+	NUMBER(TRN(SET_LABEL_BRIGHTNESS, "Brightness"), "backlight", UI_SET_BRIGHTNESS, 1, 100, 1, "%"),
 	LIST(TRN(SET_LABEL_BACKLIGHT_DIM_OFF, "Backlight Dim/Off"), "timeout", UI_SET_BACKLIGHT_S, v_backlight,
 		n_backlight),
 #if CONFIG_UI_COLOR	// a radio whose only screen is monochrome has no colors to set: no rows for them
@@ -6866,6 +6889,10 @@ static const set_item_t s_display[] = {
 	TOGGLE(TRN(SET_LABEL_TG_NAME_FIRST, "Talkgroup name first"), "talk line label TG number Home",
 		UI_SET_LABEL_FIRST),
 #endif
+	NUMBER(TRN(SET_LABEL_KEY_BRIGHTNESS, "Keypad backlight"), "keys brightness", UI_SET_KEY_BRIGHTNESS,
+	       0, 100, 10, "%"),
+	NUMBER(TRN(SET_LABEL_TIME_ZONE, "Time zone"), "clock UTC offset", UI_SET_TIME_ZONE,
+	       UI_TIME_ZONE_MIN, UI_TIME_ZONE_MAX, 1, NULL),
 	// Last, so the rows above keep their places; its search words are "language" in other languages, for a user who
 	// can't read the English
 	ACTION(TRN(SET_LABEL_LANGUAGE, "Language"), "idioma langue sprache lingua taal jezyk", SA_LANGUAGE),
@@ -7041,7 +7068,7 @@ static const set_item_t s_advanced[] = {
 #endif
 #if RFOUNDRY_HWOPTS
 	// Only on radios with hardware options (hal_hwopt.h): last, so the rows above keep their places
-	ACTION(TRX(HW_TITLE, "Hardware"), "board revision", SA_HARDWARE),
+	ACTION(TRN(HW_TITLE, "Hardware"), "board revision", SA_HARDWARE),
 #endif
 };
 
@@ -7103,6 +7130,14 @@ static bool set_hidden(const set_item_t *s)
 #endif
 	if (s->type != ST_ACTION && s->id == UI_SET_VOLUME)
 		return !(feats() & UI_FEAT_VOLUME);	// a knob sets the volume on the other radios
+#if CONFIG_FM_RX_PROFILE
+	if (s->type != ST_ACTION && s->id == UI_SET_FM_RX_PROFILE)
+		return !board.radio || !board.radio->fm_rx_profile;
+#endif
+	if (s->type != ST_ACTION && s->id == UI_SET_KEY_BRIGHTNESS)
+		return !board.display || !board.display->set_key_backlight;
+	if (s->type != ST_ACTION && s->id == UI_SET_TIME_ZONE)
+		return !ui_has_clock_strip();
 	if (s->type != ST_ACTION && s->id == UI_SET_KNOB_WHEN_LOCKED)
 		return !(feats() & UI_FEAT_VOLUME_KNOB);	// only where the MCU reads the knob
 	if (s->type != ST_ACTION && s->id == UI_SET_BCAST_STEP)
@@ -7462,6 +7497,14 @@ static void set_value_text(const set_item_t *s, int32_t v, char *out, size_t len
 		sb_i32(&b, v);
 		break;
 	case ST_NUMBER:
+		if (s->id == UI_SET_TIME_ZONE) {
+			int32_t quarters = v < 0 ? -v : v;
+			sb_str(&b, v < 0 ? "UTC-" : "UTC+");
+			sb_u32(&b, quarters / 4, 2);
+			sb_chr(&b, ':');
+			sb_u32(&b, quarters % 4 * 15, 2);
+			break;
+		}
 #if CONFIG_REF_TRIM
 		if (s->id == UI_SET_REF_TRIM) {
 			sb_ppm(&b, v);
@@ -7776,6 +7819,14 @@ static bool group_key(const input_event_t *ev)
 
 static void group_enter(void) { set_editing = false; }
 
+uint8_t ui_key_brightness_preview(uint8_t stored)
+{
+	if (!set_editing || ui_frame()->scr != SCR_GROUP)
+		return stored;
+	const set_item_t *s = set_item_at(ui_frame()->focus);
+	return s && s->id == UI_SET_KEY_BRIGHTNESS ? (uint8_t)set_value : stored;
+}
+
 static const char *group_title(void)
 {
 	uint8_t g = (uint8_t)ui_frame()->arg;
@@ -7832,7 +7883,7 @@ static void hwopt_item(uint16_t i, ui_item_t *it)
 	sb_init(&b, it->label, sizeof it->label);
 	sb_str(&b, o->name);
 	sb_init(&b, it->value, sizeof it->value);
-	sb_str(&b, c >= 0 && c < o->count ? o->choices[c] : "Not set");
+	sb_str(&b, c >= 0 && c < o->count ? o->choices[c] : TR(VALUE_NOT_SET, "Not set"));
 	if (c != stored)
 		sb_chr(&b, '*');	// shown, not stored yet
 	if (hwopt_state(o) == HWOPT_ST_ASK)
@@ -7849,22 +7900,22 @@ static void hwopt_select(uint16_t i, bool hold)
 		return;
 	}
 	if (c < 0) {
-		ui_toast("Press OK to choose first");
+		ui_toast(TR(HW_TOAST_CHOOSE_FIRST, "Press OK to choose first"));
 	} else if (c == stored) {
-		ui_toast("Already stored");
+		ui_toast(TR(HW_TOAST_ALREADY_STORED, "Already stored"));
 	} else if (!o->set((uint8_t)c)) {
-		ui_toast("Not stored");
+		ui_toast(TR(HW_TOAST_NOT_STORED, "Not stored"));
 	} else {
 		ui_frame()->arg = 0;
 		// A board that reports the state says whether a restart is still due (none when the choice is what runs)
 		bool restart = o->state != NULL ? hwopt_state(o) == HWOPT_ST_RESTART : o->restart;
-		ui_toast(restart ? "Stored: restart to apply" : "Stored");
+		ui_toast(restart ? TR(HW_TOAST_STORED_RESTART, "Stored: restart to apply") : TR(HW_TOAST_STORED, "Stored"));
 	}
 }
 
 static const ui_scr_def_t hwopt_screen = {
-	.name = "hwopt", .flags = SF_LIST, .prefix = TRX(HW_TITLE, "Hardware"),
-	.hint = TRX(HW_HINT, "OK next  Hold OK store"),
+	.name = "hwopt", .flags = SF_LIST, .prefix = TRN(HW_TITLE, "Hardware"),
+	.hint = TRN(HW_HINT, "OK next  Hold OK store"),
 	.count = hwopt_count, .item = hwopt_item, .select = hwopt_select, .enter = hwopt_enter,
 };
 #endif
@@ -7907,6 +7958,7 @@ static const ui_scr_def_t confirm_screen = {
 #else
 uint8_t ui_set_group_count(void) { return 0; }
 tr_id_t ui_set_group_name(uint8_t g) { (void)g; return TR_NONE; }
+uint8_t ui_key_brightness_preview(uint8_t stored) { return stored; }
 uint8_t ui_set_item_count(uint8_t g) { (void)g; return 0; }
 const char *ui_set_item_name(uint8_t g, uint8_t i, bool english, const char **synonyms)
 {

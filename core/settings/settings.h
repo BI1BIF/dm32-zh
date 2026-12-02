@@ -58,7 +58,7 @@ typedef struct {
 	uint16_t vfo_rx_tone;		// subtone value
 	uint16_t vfo_tx_tone;
 	// Preferences (independent of the volume knob)
-	uint8_t brightness;		// backlight percent, 10-100
+	uint8_t brightness;		// backlight percent, 1–100
 	uint8_t backlight_s;		// backlight time-out in s, 0 = always on, SETTINGS_UNSET8 = the UI's default
 	uint8_t beeps;			// key and status beeps: 0 off, 1 on
 	uint8_t hotspot_allowed;	// the host may make the radio an MMDVM hotspot
@@ -260,6 +260,9 @@ typedef struct {
 	// DMR AES: the end of the MI positions reserved for our overs (dmrAesSeq_t, dmr-voice.md 5.1; appended: an older
 	// record reads 0, no position yet). A restart starts here, past every position sent
 	uint32_t aes_mi_res;
+	int8_t time_zone_quarters;	// UTC offset in 15-minute steps, 0 = UTC (also in older records)
+	uint8_t key_brightness;		// keypad backlight percent, 0 = off
+	uint8_t fm_rx_profile;		// fm_rx_profile_t, 0 = original (also in older records)
 } settings_t;
 
 // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size

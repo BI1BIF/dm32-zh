@@ -27,6 +27,7 @@
 #include "hal_baseband.h"
 #include "hal_rx2.h"
 #include "hal_hwopt.h"
+#include "hal_time.h"
 
 typedef struct {
 	uint32_t lo_hz;
@@ -87,6 +88,7 @@ typedef struct {
 	uint8_t power_band_count;
 	uint8_t power_default;
 	const hal_display_t *display;
+	const hal_rtc_t *rtc;		// NULL on boards without a battery-backed clock
 	const hal_input_t *input;
 	const keymap_entry_t *keymap;
 	uint8_t keymap_len;

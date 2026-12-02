@@ -31,11 +31,13 @@
 // RGB565. On a 1 bpp panel any nonzero color is ink (pixel set), zero is paper
 typedef uint16_t color_t;
 #define RGB565(r, g, b)	((color_t)((((r) & 0xF8u) << 8) | (((g) & 0xFCu) << 3) | ((b) >> 3)))
+color_t gfx_blend(color_t fg, color_t bg, unsigned a);	// a/3 foreground (0..3)
 
 // Take over the display. False if its frame buffer doesn't fit (then nothing is drawn)
 bool gfx_init(const hal_display_t *disp);
 int gfx_width(void);
 int gfx_height(void);
+int gfx_inset_top(void);
 int gfx_bpp(void);
 const void *gfx_framebuffer(void);
 
@@ -47,11 +49,11 @@ void gfx_pixel(int x, int y, color_t c);
 color_t gfx_get_pixel(int x, int y);	// RGB565, or 0 / 1 on a 1 bpp panel
 // n bytes of the frame as RGB565 (little endian, rows of width * 2 bytes) from byte off: screen captures of a bpp 4
 // panel. At bpp 16 the frame buffer itself. Always the whole panel: a safe-area frame buffer (hal_display_t
-// fb_safe_area) has its insets filled in with the background
+// fb_safe_area) reconstructs its insets from the background and top strip.
 void gfx_read_rgb565(uint32_t off, uint8_t *out, size_t n);
 // The same at the panel's own depth: n bytes of the whole panel as a frame buffer of it would hold them (rows of
 // (width * bpp + 7) / 8 bytes, the leftmost pixel in the high bits), from byte off. A safe-area frame buffer's insets
-// are palette entry 0, the background
+// use the palette entries for the background and top strip.
 void gfx_read_packed(uint32_t off, uint8_t *out, size_t n);
 // Where the frame buffer lies on the panel: the whole panel (x = y = 0), or with fb_safe_area its safe area. stride:
 // bytes a row. For a capture that sends the frame buffer as it is (the debug link's packed screenshot)
@@ -82,7 +84,12 @@ void gfx_rows_take(int from, int to);	// rows from..to (inclusive) sent: unmarke
 void gfx_rows_mark_all(void);		// a new reader: every row
 #endif
 void gfx_fill(int x, int y, int w, int h, color_t c);
+void gfx_fill_top_strip(int h, color_t c);	// From the top of the safe area, edge to edge across the panel.
 void gfx_clear(color_t c);
+#if CONFIG_UI_ARTWORK
+// Center a two-bit packed bitmap at 2x on the indexed viewport.
+bool gfx_artwork_2x(const uint8_t *bits, int w, int h, const color_t shades[4]);
+#endif
 void gfx_hline(int x, int y, int w, color_t c);
 void gfx_vline(int x, int y, int h, color_t c);
 void gfx_rect(int x, int y, int w, int h, color_t c);	// outline
@@ -90,9 +97,14 @@ void gfx_round_fill(int x, int y, int w, int h, color_t c);	// corners cut by on
 
 // Text with its top-left corner at x, y. Returns the x after the last glyph
 int gfx_text(const font_t *f, int x, int y, const char *s, color_t fg);
+// Center CJK cells and Latin capital letters on a common line center, at their native size.
+int gfx_text_centered_line(const font_t *f, int x, int y, const char *s, color_t fg);
 // The same with each glyph cell filled with bg first
 int gfx_text_bg(const font_t *f, int x, int y, const char *s, color_t fg, color_t bg);
 int gfx_text_width(const font_t *f, const char *s);
+// Uppercase labels and ideographs fitted to an ink height. Pass 0 to use the font's ordinary metrics.
+int gfx_text_cap(const font_t *f, int x, int y, int height, const char *s, color_t fg);
+int gfx_text_cap_width(const font_t *f, const char *s, int height);
 // Text alternates (font.h): s with every group at its alternative number level (or its last one) into out; *more says
 // whether a higher level would give something different. Returns the length
 size_t gfx_text_alt(const char *s, int level, char *out, size_t cap, bool *more);
@@ -114,6 +126,8 @@ void gfx_fit_trace(const char *src, const char *out);
 // before clipping) and the clip rectangle in force (x0, y0 inclusive, x1, y1 exclusive), for the layout check
 typedef enum { GFX_TRACE_TEXT, GFX_TRACE_FILL, GFX_TRACE_CLEAR } gfx_trace_kind_t;
 void gfx_draw_trace(gfx_trace_kind_t kind, int x, int y, int w, int h, const int clip[4], const char *s);
+// Trace a complete item once. Its second pass only recolors part of the same text or shape.
+void gfx_trace_composite(bool active);
 #endif
 
 // Icons drawn from primitives
@@ -126,6 +140,10 @@ int gfx_pill(const font_t *f, int x, int y, int h, const char *s, color_t fg, co
 
 // Send the rows that changed since the last flush (compared by a hash per row) to the display
 void gfx_flush(void);
+#if CONFIG_UI_RESPONSIVE
+// This frame changed pixels only in this viewport band. Palette changes may still force a complete flush.
+void gfx_limit_frame_rows(int y, int h);
+#endif
 // Freeze the frame buffer for a screen capture: the UI skips redraws until ms (hal_millis) or gfx_hold(0)
 void gfx_hold(uint32_t until_ms);
 bool gfx_held(uint32_t now_ms);

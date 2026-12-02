@@ -34,8 +34,8 @@ batt_event_t batt_update(batt_t *b, uint16_t mv, uint16_t low_mv, uint16_t crit_
 // How long the battery has been critical (0 = not)
 uint32_t batt_critical_for(const batt_t *b, uint32_t now_ms);
 
-// Backlight percent: brightness while active, a fifth of it (at least 5) after dim_s without activity, off after off_s
-// (0 = never dims / never goes off), capped at BATT_DIM_PCT when the battery is low or critical
+// Backlight percent: brightness while active, a fifth of it (with a floor) after dim_s without activity, off after
+// off_s (0 = never dims / never goes off), capped at BATT_DIM_PCT when the battery is low or critical.
 uint8_t batt_backlight_pct(uint8_t brightness, uint16_t dim_s, uint16_t off_s, uint32_t idle_ms, uint8_t level);
 
 #endif

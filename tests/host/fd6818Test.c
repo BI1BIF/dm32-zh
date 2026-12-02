@@ -43,7 +43,8 @@ static void fake_cs(bool level)
 			} else if (chip.n < 256) {
 				chip.log[chip.n].reg = (uint8_t)(chip.shift >> 16);
 				chip.log[chip.n].val = (uint16_t)chip.shift;
-				chip.regs[(chip.shift >> 16) & 0xFF] = (uint16_t)chip.shift;
+				uint8_t reg = chip.log[chip.n].reg;
+				chip.regs[reg == 0x7F ? reg : reg | (chip.regs[0x7F] ? 0x80 : 0)] = (uint16_t)chip.shift;
 				chip.n++;
 			}
 		}
@@ -73,7 +74,7 @@ static void fake_clk(bool level)
 				chip.protocol_errors++;
 			}
 			chip.reading = true;
-			chip.out = chip.regs[chip.shift & 0x7Fu];
+			chip.out = chip.regs[(chip.shift & 0x7Fu) | (chip.regs[0x7F] ? 0x80 : 0)];
 			if ((chip.shift & 0x7Fu) == FD6818_REG_CSS_STATUS && chip.css) {
 				chip.out = chip.css();
 			}
@@ -156,6 +157,35 @@ static int find_last(uint8_t reg)
 	}
 	return -1;
 }
+
+#if CONFIG_FM_RX_PROFILE
+static void test_rx_eq(void)
+{
+	fd6818_t dev;
+	reset_chip();
+	fd6818_attach(&dev, bus());
+	chip.regs[0x2C] = 0x002D;
+	chip.regs[0x2D] = 0x2345;
+	chip.regs[0x9B] = 0x450D;
+	chip.regs[0x21] = 0x7733;
+	chip.regs[0xA1] = 0x1032;
+	chip.regs[0xA2] = 0x3045;
+	fd6818_set_rx_eq(&dev, FD6818_RX_EQ_ORIGINAL);
+	CHECK(chip.n == 0);
+	fd6818_set_rx_eq(&dev, FD6818_RX_EQ_LOW_CUT_OFF);
+	CHECK(chip.regs[0x9B] == 0x470D && chip.regs[0x7F] == 0);
+	CHECK(chip.regs[0x2C] == 0x002D && chip.regs[0x2D] == 0x2345);
+	fd6818_set_rx_eq(&dev, FD6818_RX_EQ_LOW_CUT_OFF);
+	CHECK(chip.n == 3);
+	fd6818_set_rx_eq(&dev, FD6818_RX_EQ_VOICE);
+	CHECK(chip.regs[0x9B] == 0x450D);
+	CHECK(chip.regs[0xA1] == 0xBBC0 && chip.regs[0xA2] == 0x2616);
+	CHECK(chip.regs[0x7F] == 0 && chip.regs[0x21] == 0x7733);
+	fd6818_set_rx_eq(&dev, FD6818_RX_EQ_ORIGINAL);
+	CHECK(chip.regs[0xA1] == 0x1032 && chip.regs[0xA2] == 0x3045);
+	CHECK(chip.regs[0x7F] == 0 && chip.protocol_errors == 0);
+}
+#endif
 
 static void test_rssi_cal(void)
 {
@@ -812,6 +842,9 @@ static void test_fm_tx(void)
 
 int main(void)
 {
+#if CONFIG_FM_RX_PROFILE
+	test_rx_eq();
+#endif
 	test_fm_tx();
 	test_setup_b();
 	test_detect();

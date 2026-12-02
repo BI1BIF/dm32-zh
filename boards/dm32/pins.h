@@ -23,7 +23,6 @@
 #define PIN_UHF_LNA		0x24	// UHF RX supply, high = on
 #define PIN_ENC_B		0x26
 #define PIN_ENC_A		0x27
-#define PIN_KEY_BACKLIGHT	0x28
 #define PIN_PTT			0x2B	// low = pressed
 #define PIN_GPS_POWER		0x2C
 #define GPS_POWER_ON_LEVEL	false	// low = GPS on (hardware-dm32.md 12)

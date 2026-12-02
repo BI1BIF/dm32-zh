@@ -10,7 +10,9 @@
 #include "config.h"
 #include "modem/hrc7000/hrc7000.h"
 
-#if CONFIG_APRS_RX
+#define HRC_FM_RX_BOOST (CONFIG_FM_RX_PROFILE && CONFIG_DMR)
+
+#if CONFIG_APRS_RX || HRC_FM_RX_BOOST
 // Once, from the radio init, after the modem is attached
 void hrc_fm_rx_attach(hrc7000_t *modem);
 // Start and stop (task level). Start takes the ring from the RTOS heap and fails without it, or without the DMR
@@ -23,6 +25,13 @@ uint16_t hrc_fm_rx_read(int16_t *buf, uint16_t max);
 void hrc_fm_rx_stats(uint32_t *halves, uint32_t *dropped);
 #else
 static inline void hrc_fm_rx_attach(hrc7000_t *modem) { (void)modem; }
+#endif
+
+#if HRC_FM_RX_BOOST
+// Exclusive with APRS, controlled by the RF task. The speaker timer reads complete chunks.
+bool hrc_fm_rx_boost_start(void);
+bool hrc_fm_rx_boost_read(int16_t *buf, uint16_t samples, bool prime);
+void hrc_fm_rx_boost_skip(void);
 #endif
 
 #endif

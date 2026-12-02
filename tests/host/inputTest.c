@@ -3,6 +3,7 @@
 // The input gesture engine (core/input/input_engine.c): press, long, repeat, raw edges, encoder, held keys
 #include <stdio.h>
 #include <string.h>
+#include "config.h"
 #include "input/input_engine.h"
 
 static int failures;
@@ -138,15 +139,34 @@ static void test_repeat(void)
 	reset(0);
 	keys = 1u << K_UP;
 	run(INPUT_LONG_MS + 20, 0);	// the debounce adds one scan
-	CHECK(count(ACT_NAV_UP, GESTURE_LONG) == 1);
-	CHECK(count(ACT_NAV_UP, GESTURE_REPEAT) == 0);
+	CHECK(count(ACT_NAV_UP, GESTURE_LONG) == !CONFIG_UI_RESPONSIVE);
+	CHECK(count(ACT_NAV_UP, GESTURE_REPEAT) == CONFIG_UI_RESPONSIVE);
 	run(INPUT_REPEAT_MS * 5, 0);
-	int r = count(ACT_NAV_UP, GESTURE_REPEAT);
+	int r = count(ACT_NAV_UP, GESTURE_REPEAT) - CONFIG_UI_RESPONSIVE;
 	CHECK(r >= 4 && r <= 5);
 	keys = 0;
 	run(30, 0);
-	CHECK(count(ACT_NAV_UP, GESTURE_PRESS) == 0);
+	CHECK(count(ACT_NAV_UP, GESTURE_PRESS) == CONFIG_UI_RESPONSIVE);
 }
+
+#if CONFIG_UI_RESPONSIVE
+static void test_nav_down_edge(void)
+{
+	reset(0);
+	keys = 1u << K_UP;
+	run(INPUT_SCAN_MS, 0);
+	CHECK(nev == 0);	// a single sample can be contact bounce
+	keys = 0;
+	run(INPUT_SCAN_MS, 0);
+	CHECK(nev == 0);
+	keys = 1u << K_UP;
+	run(2 * INPUT_SCAN_MS, 0);
+	CHECK(nev == 1 && evs[0].action == ACT_NAV_UP && evs[0].gesture == GESTURE_PRESS);
+	keys = 0;
+	run(2 * INPUT_SCAN_MS, 0);
+	CHECK(nev == 1);	// the release doesn't move a second row
+}
+#endif
 
 // Settings > Keys: a longer long press and a slower repeat (input_engine_set_timing); 0 is the defaults again
 static void test_timing(void)
@@ -156,10 +176,12 @@ static void test_timing(void)
 	keys = 1u << K_UP;
 	run(INPUT_LONG_MS + 100, 0);
 	CHECK(count(ACT_NAV_UP, GESTURE_LONG) == 0);
+	CHECK(count(ACT_NAV_UP, GESTURE_REPEAT) == 0);
 	run(900 - INPUT_LONG_MS, 0);
-	CHECK(count(ACT_NAV_UP, GESTURE_LONG) == 1);
+	CHECK(count(ACT_NAV_UP, GESTURE_LONG) == !CONFIG_UI_RESPONSIVE);
+	CHECK(count(ACT_NAV_UP, GESTURE_REPEAT) == CONFIG_UI_RESPONSIVE);
 	run(200 * 5, 0);
-	int r = count(ACT_NAV_UP, GESTURE_REPEAT);
+	int r = count(ACT_NAV_UP, GESTURE_REPEAT) - CONFIG_UI_RESPONSIVE;
 	CHECK(r >= 4 && r <= 5);
 	keys = 0;
 	run(30, 0);
@@ -350,6 +372,9 @@ int main(void)
 	test_long();
 	test_emergency_hold();
 	test_repeat();
+#if CONFIG_UI_RESPONSIVE
+	test_nav_down_edge();
+#endif
 	test_timing();
 	test_raw_edges();
 	test_chord();

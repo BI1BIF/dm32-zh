@@ -3,17 +3,11 @@
 // AX.25 UI frames (ax25.h). Written from AX.25 2.2 (TAPR, 1998): 3.12 addresses, 4.3.3.6 UI frames, 3.8 FCS
 #include <string.h>
 #include "aprs/ax25.h"
+#include "fec/crc16_x25.h"
 
 uint16_t ax25_fcs(const uint8_t *p, size_t n)
 {
-	uint16_t crc = 0xFFFFu;
-	while (n--) {
-		crc ^= *p++;
-		for (int i = 0; i < 8; i++) {
-			crc = (crc & 1u) ? (uint16_t)((crc >> 1) ^ 0x8408u) : (uint16_t)(crc >> 1);
-		}
-	}
-	return (uint16_t)~crc;
+	return crc16_x25(p, n);
 }
 
 static bool call_char(char c)

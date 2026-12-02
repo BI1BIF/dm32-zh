@@ -36,6 +36,10 @@
 #if CONFIG_DMR	// the whole file: DMR only
 #include "platform.h"
 #include "dmr_glue.h"
+#include "fm_rx_audio.h"
+#if HRC_FM_RX_BOOST
+#include "audio/fm_boost.h"
+#endif
 #include "FreeRTOS.h"
 #include "task.h"
 #if CONFIG_VOX
@@ -80,6 +84,13 @@ static uint32_t gate_at;		// hrc_micros() at the last close
 // Gate closings; of those, with loud audio still queued or playing; checks that found ring play on while gated
 static volatile uint32_t gates, loud_at_gate, ring_on_air;
 static bool isr_registered;
+#if HRC_FM_RX_BOOST
+static volatile bool fm_monitor;
+static volatile bool fm_pending;
+static bool fm_primed;
+static volatile uint32_t fm_last_at;
+static fm_boost_t fm_filter;
+#endif
 
 #if CONFIG_VOX
 #define METER_IDLE_BLOCKS	100u	// halves (1 s) without a mic_level() call: the meter stops
@@ -134,20 +145,27 @@ static void gate_check(void);
 // longer than the FIFO's 8 ms capacity, but neither phase waits with all other interrupts masked.
 static uint32_t fifo_feed(void)
 {
-	if (!spk_routed || fifo_held || tx_gated) {
+#if HRC_FM_RX_BOOST
+	bool fm = fm_monitor && (!running || !spk_routed);
+	if (fm_monitor && !fm)
+		hrc_fm_rx_boost_skip();
+#else
+	const bool fm = false;
+#endif
+	if ((!fm && !spk_routed) || fifo_held || tx_gated) {
 		fifo_settling = false;
 		return SPK_POLL_US;
 	}
 	if (fifo_settling && fifo_gen != spk_gen) {
 		fifo_settling = false;
 	}
-	if (!spk_primed) {
+	if (!fm && !spk_primed) {
 		if ((uint8_t)((spk_head + SPK_BLOCKS - spk_tail) % SPK_BLOCKS) < SPK_PRIME_BLOCKS) {
 			return SPK_POLL_US;
 		}
 		spk_primed = true;
 	}
-	if (spk_tail == spk_head) {
+	if (!fm && spk_tail == spk_head) {
 		fifo_settling = false;
 		return SPK_POLL_US;
 	}
@@ -167,6 +185,21 @@ static uint32_t fifo_feed(void)
 		return (uint32_t)wait;
 	}
 	fifo_settling = false;
+#if HRC_FM_RX_BOOST
+	if (fm) {
+		int16_t chunk[C7_PROMPT_CHUNK];
+		if (hrc_fm_rx_boost_read(chunk, C7_PROMPT_CHUNK, !fm_primed)) {
+			for (unsigned i = 0; i < C7_PROMPT_CHUNK; i++)
+				chunk[i] = fm_boost_sample(&fm_filter, chunk[i]);
+			if (hrc7000_prompt_push(modem, chunk)) {
+				fm_primed = true;
+				fm_pending = true;
+				fm_last_at = hrc_micros();
+			}
+		}
+		return SPK_POLL_US;
+	}
+#endif
 	// Lifecycle changes cannot interleave with this non-nested interrupt. The raw push rechecks FIFO space and
 	// writes at most one chunk; the next interrupt must make a fresh room observation before another write.
 	if (!hrc7000_prompt_push(modem, &spk_q[spk_tail][spk_pos])) {
@@ -191,7 +224,11 @@ static uint32_t fifo_feed(void)
 static void fifo_tick(void)
 {
 	hrc_timer_stop(TIMER_PCM);	// one-shot timers stop and acknowledge at entry
-	if (running) {
+	if (running
+#if HRC_FM_RX_BOOST
+	    || fm_monitor
+#endif
+	   ) {
 		hrc_timer_oneshot(TIMER_PCM, fifo_feed());
 	}
 }
@@ -381,6 +418,43 @@ static void isr_register(void)
 	hrc_irq_restore(s);
 }
 
+#if HRC_FM_RX_BOOST
+bool hrc_audio_pcm_fm_enable(bool on)
+{
+	if (on)
+		isr_register();
+	uint32_t irq = hrc_irq_save();
+	uint32_t now = hrc_micros();
+	bool pending = !on && fm_pending && now - fm_last_at < 8000u;
+	if (on != fm_monitor) {
+		fm_monitor = on;
+		fm_pending = false;
+		fm_primed = false;
+		fifo_settling = false;
+		if (on) {
+			fm_filter = (fm_boost_t){ 0 };
+			fm_last_at = now;
+		}
+		if (!running) {
+			if (on)
+				hrc_timer_oneshot(TIMER_PCM, SPK_POLL_US);
+			else
+				hrc_timer_stop(TIMER_PCM);
+		}
+	}
+	hrc_irq_restore(irq);
+	return pending;
+}
+
+bool hrc_audio_pcm_fm_stalled(void)
+{
+	uint32_t last = fm_last_at;
+	return fm_monitor && !spk_routed && hrc_micros() - last >= 160000u;
+}
+
+bool hrc_audio_pcm_fm_playing(void) { return fm_pending; }
+#endif
+
 bool hrc_audio_pcm_start(audio_block_cb_t cb, void *ctx)
 {
 	if (task == NULL) {
@@ -414,7 +488,10 @@ void hrc_audio_pcm_stop(void)
 	uint32_t s = hrc_irq_save();	// the meter's interrupt decides on the same state
 	running = false;
 	fifo_settling = false;
-	hrc_timer_stop(TIMER_PCM);
+#if HRC_FM_RX_BOOST
+	if (!fm_monitor)
+#endif
+		hrc_timer_stop(TIMER_PCM);
 	block_cb = NULL;
 #if CONFIG_VOX
 	bool keep = meter_on;
@@ -436,6 +513,14 @@ void hrc_audio_pcm_speaker(bool on)
 	uint32_t irq = hrc_irq_save();
 	if (on != spk_routed) {
 		spk_drop();
+#if HRC_FM_RX_BOOST
+		if (fm_monitor) {
+			hrc_fm_rx_boost_skip();
+			fm_primed = false;
+			fm_filter = (fm_boost_t){ 0 };
+			fm_last_at = hrc_micros();
+		}
+#endif
 	}
 	spk_routed = on;
 	hrc_irq_restore(irq);

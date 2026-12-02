@@ -30,7 +30,7 @@ static uint16_t last_pal[16];
 
 static void d_init(void) {}
 static void d_backlight(uint8_t p) { (void)p; }
-static void d_fill_insets(uint16_t c) { (void)c; }
+static void d_fill_insets(uint16_t c, uint16_t strip, uint16_t rows) { (void)c; (void)strip; (void)rows; }
 static void d_flush_indexed(const void *fb, const uint16_t *pal, uint16_t y0, uint16_t y1)
 {
 	if (y1 == SAFE_H) {
@@ -68,6 +68,20 @@ int main(void)
 	CHECK(last_row_sent == 1);
 	CHECK(last_pal[last_row[STRIDE - 1] >> 4] == red && last_pal[last_row[STRIDE - 2] & 15] == red);
 	CHECK(last_pal[last_row[STRIDE - 2] >> 4] == bg);
+
+	hal_display_t even = disp;
+	even.inset_right++;
+	CHECK(gfx_init(&even));
+	static uint8_t art[120 * 160 / 4];
+	memset(art, 0x1B, sizeof(art));
+	const color_t shades[] = { bg, RGB565(0, 255, 0), RGB565(0, 128, 255), RGB565(255, 255, 255) };
+	gfx_clear(bg);
+	CHECK(gfx_artwork_2x(art, 120, 160, shades));
+	CHECK(gfx_get_pixel(0, 0) == shades[1] && gfx_get_pixel(1, 0) == shades[1]);
+	CHECK(gfx_get_pixel(2, 0) == shades[2] && gfx_get_pixel(2, 1) == shades[2]);
+	CHECK(gfx_get_pixel(219, 309) == shades[2]);
+	gfx_pixel(0, 0, red);
+	CHECK(gfx_get_pixel(0, 0) == red && gfx_get_pixel(1, 0) == shades[1]);
 
 	if (fails) {
 		printf("gfxFbEdgeTest: %d failed\n", fails);

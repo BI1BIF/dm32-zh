@@ -103,6 +103,20 @@ uint32_t fec_golay24_encode(uint16_t data12)
 	return ((uint32_t)data12 << 12) | parity12(data12);
 }
 
+void fec_golay24_encode_packed(const uint8_t *in, size_t pairs, uint8_t *out)
+{
+	for (size_t i = 0; i < pairs; i++, in += 3, out += 6) {
+		uint32_t first = fec_golay24_encode((uint16_t)((in[0] << 4) | (in[1] >> 4)));
+		uint32_t second = fec_golay24_encode((uint16_t)(((in[1] & 0x0Fu) << 8) | in[2]));
+		out[0] = (uint8_t)(first >> 16);
+		out[1] = (uint8_t)(first >> 8);
+		out[2] = (uint8_t)first;
+		out[3] = (uint8_t)(second >> 16);
+		out[4] = (uint8_t)(second >> 8);
+		out[5] = (uint8_t)second;
+	}
+}
+
 int fec_golay24_decode(uint32_t cw, uint16_t *data12)
 {
 	uint32_t fixed;

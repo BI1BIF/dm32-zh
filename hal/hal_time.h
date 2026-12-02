@@ -4,6 +4,7 @@
 #ifndef HAL_TIME_H
 #define HAL_TIME_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 uint32_t hal_millis(void);
@@ -13,5 +14,11 @@ uint32_t hal_micros(void);
 void hal_delay_ms(uint32_t ms);
 // Always a busy wait
 void hal_delay_us(uint32_t us);
+
+// Optional battery-backed clock. A read only returns time saved in UTC by the firmware.
+typedef struct {
+	bool (*read)(uint32_t *utc_hms);
+	bool (*sync)(uint32_t date_ddmmyy, uint32_t utc_hms);
+} hal_rtc_t;
 
 #endif
