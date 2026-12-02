@@ -6,9 +6,9 @@
 // wire (site/tests/bfloader.test.mjs compares the two). The loader erases the whole application area, the codec slot
 // included, before it takes the first block, and never writes itself, so update mode stays whatever is written.
 
-import { sleep } from "./bytes.js?v=fff4c4ce93";
-import { crc16 } from "./link.js?v=fff4c4ce93";
-import * as protect from "./protect.js?v=fff4c4ce93";
+import { sleep } from "./bytes.js?v=700fbf7db7";
+import { crc16 } from "./link.js?v=700fbf7db7";
+import * as protect from "./protect.js?v=700fbf7db7";
 
 export class BfError extends Error {}
 

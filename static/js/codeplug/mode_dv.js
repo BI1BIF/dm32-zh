@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-// Transmit-only digital voice channel tags (docs/spec/digital-voice-tx.md).
-import { grow } from "./modebytes.js?v=fff4c4ce93";
+// Digital voice channel tags (docs/spec/digital-voice-tx.md).
+import { grow } from "./modebytes.js?v=700fbf7db7";
 
 const WIDTH = 10, BYTES = 2 + 2 * WIDTH;
 const field = (p, key) => String(p?.[key] ?? "").trim().toUpperCase();

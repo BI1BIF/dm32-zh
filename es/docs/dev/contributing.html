@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/dev/contributing.html">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=fff4c4ce93">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=700fbf7db7">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/contributing.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/contributing.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/contributing.html">
-<link rel="icon" href="../../../static/img/icon.svg?v=fff4c4ce93" type="image/svg+xml">
-<link rel="icon" href="../../../static/img/icon-32.png?v=fff4c4ce93" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=fff4c4ce93">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=fff4c4ce93">
-<link rel="stylesheet" href="../../../static/css/site.css?v=fff4c4ce93">
+<link rel="icon" href="../../../static/img/icon.svg?v=700fbf7db7" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=700fbf7db7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=700fbf7db7">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=700fbf7db7">
+<link rel="stylesheet" href="../../../static/css/site.css?v=700fbf7db7">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
@@ -58,7 +58,7 @@
 <p>Issues and pull requests are welcome. Read this page and <a href="../CLEANROOM.html">docs/CLEANROOM.md</a> first. New issues use
 the forms in <code>.github/ISSUE_TEMPLATE/</code> (bug, feature, new radio), and pull requests open with the checklist in
 <code>.github/PULL_REQUEST_TEMPLATE.md</code>. To use RadioFoundry in another project instead, read
-<a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/FORKING.md">FORKING.md</a>.</p>
+<a href="https://github.com/BI1BIF/dm32-zh/blob/main/FORKING.md">FORKING.md</a>.</p>
 <h2 id="branches-and-pull-requests">Branches and pull requests</h2>
 <p>All changes reach <code>main</code> through a pull request. Nobody pushes to <code>main</code> directly. For now every pull request goes
 from a feature branch into <code>main</code>; there are no release or develop branches.</p>
@@ -156,12 +156,12 @@ documentation are the only exception.</li>
 <p>RadioFoundry has no contributor license agreement, and you keep the copyright in what you write. By submitting a
 contribution (a pull request, a patch, or text or code that ends up in the tree), you:</p>
 <ul>
-<li>license it irrevocably under the project's MIT license (<a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/LICENSE">LICENSE</a>), the same terms everyone
+<li>license it irrevocably under the project's MIT license (<a href="https://github.com/BI1BIF/dm32-zh/blob/main/LICENSE">LICENSE</a>), the same terms everyone
 <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receives</abbr> it under;</li>
 <li>confirm that you wrote it, or otherwise have the right to submit it under that license (with your employer's
 permission, if your employer owns your work), and that it meets the clean-room rules below;</li>
 <li>agree that it is credited to &quot;The RadioFoundry Authors&quot;. Your name is in the git history at once and in
-<a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/CONTRIBUTORS">CONTRIBUTORS</a> from the next release. <a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/AUTHORS">AUTHORS</a> lists the maintainers only.
+<a href="https://github.com/BI1BIF/dm32-zh/blob/main/CONTRIBUTORS">CONTRIBUTORS</a> from the next release. <a href="https://github.com/BI1BIF/dm32-zh/blob/main/AUTHORS">AUTHORS</a> lists the maintainers only.
 To change how your name appears, add a line to <code>.mailmap</code>.</li>
 </ul>
 <p>Your copyright covers the code you wrote. It doesn't extend to the rest of the project, to other contributors' work
@@ -213,12 +213,12 @@ the design. <a href="architecture.html">Architecture</a> shows where each servic
 <li>A parser of outside input gets a fuzz loop (<code>tests/host/fuzz.h</code>); run it under <code>SANITIZE=1</code> (<a href="testing.html">Testing</a>).</li>
 <li>A change that touches hardware gets a <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="testing.html">HIL</abbr> test when it can be scripted (<a href="testing.html">Testing</a>).</li>
 <li>A HIL test skips with <code>rfoundry_hil.skip(kind, reason)</code>, never <code>pytest.skip</code>. The kind says why (<code>not_built</code>, <code>no_hw</code>,
-<code>state</code>, <code>opt_in</code>, <code>bench</code>, <code>other_board</code>; <a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/tests/hil/README.md#skip-kinds">tests/hil/README.md</a>), and
+<code>state</code>, <code>opt_in</code>, <code>bench</code>, <code>other_board</code>; <a href="https://github.com/BI1BIF/dm32-zh/blob/main/tests/hil/README.md#skip-kinds">tests/hil/README.md</a>), and
 <code>tools/check_hil_skips.py</code> fails on a skip without one.</li>
 </ul>
 <h3 id="the-feature-checklist">The feature checklist</h3>
 <p><code>tests/hil/features.toml</code> has one entry per feature, no radio columns and no test lists: each HIL test names its
-feature with <code>@pytest.mark.feature(&quot;&lt;id&gt;&quot;)</code> (<a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/tests/hil/README.md#bring-up-mode">tests/hil/README.md</a>).
+feature with <code>@pytest.mark.feature(&quot;&lt;id&gt;&quot;)</code> (<a href="https://github.com/BI1BIF/dm32-zh/blob/main/tests/hil/README.md#bring-up-mode">tests/hil/README.md</a>).
 <code>tools/bringup.py check</code> (in <code>tools/ci.sh</code>) fails when an entry is missing or a test marks a feature that has none.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -281,7 +281,7 @@ open the pull request. Commit in small steps with messages that say what changed
 into <code>main</code> as <a href="#branches-and-pull-requests">Branches and pull requests</a> describes.</p>
 </div>
 		<nav class="prev-next"></nav>
-		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/docs/dev/contributing.md">Ver el código fuente de esta página</a></p>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/main/docs/dev/contributing.md">Ver el código fuente de esta página</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="En esta página">
 		<p class="eyebrow">En esta página</p>
@@ -295,10 +295,10 @@ into <code>main</code> as <a href="#branches-and-pull-requests">Branches and pul
 	<div class="wrap footer-row">
 		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.6 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T15:19Z">2026-12-02 15:19 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.8 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T17:08Z">2026-12-02 17:08 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=fff4c4ce93"></script>
+<script type="module" src="../../../static/js/site.js?v=700fbf7db7"></script>
 
 </body>
 </html>

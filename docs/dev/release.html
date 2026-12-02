@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/dev/release.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=fff4c4ce93">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=700fbf7db7">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/release.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/release.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/release.html">
-<link rel="icon" href="../../static/img/icon.svg?v=fff4c4ce93" type="image/svg+xml">
-<link rel="icon" href="../../static/img/icon-32.png?v=fff4c4ce93" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=fff4c4ce93">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=fff4c4ce93">
-<link rel="stylesheet" href="../../static/css/site.css?v=fff4c4ce93">
+<link rel="icon" href="../../static/img/icon.svg?v=700fbf7db7" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=700fbf7db7" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=700fbf7db7">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=700fbf7db7">
+<link rel="stylesheet" href="../../static/css/site.css?v=700fbf7db7">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
@@ -59,7 +59,7 @@
 for each releasable radio, the firmware image <strong>without the <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="codec.html">AMBE</abbr> codec</strong>, its manifest, <code>SHA256SUMS</code>, the <code>rfoundry</code>
 flashing tool as single-file executables for Linux, macOS and Windows, and the user manual as a PDF. Users never
 build firmware: <code>rfoundry</code> downloads the image, checks it, and either keeps the codec already in the radio or writes
-the codec from the user's own stock firmware file (<a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/tools/rfoundry/README.md">tools/rfoundry/README.md</a>).</p>
+the codec from the user's own stock firmware file (<a href="https://github.com/BI1BIF/dm32-zh/blob/main/tools/rfoundry/README.md">tools/rfoundry/README.md</a>).</p>
 <h2 id="release-names">Release names</h2>
 <p>A release is named for the year and month it comes out, so a user sees at a glance how old the firmware is.
 <code>tools/release_version.py</code> holds the rule; the Makefile, <code>tools/release_build.sh</code>, the release workflow and the site
@@ -109,7 +109,7 @@ edit them into a short list of what changed for users.</p>
 <li>A comprehensive legal scan of what the release ships, reviewed by the project lead: the license and notices of
 every file and dependency (<code>reuse lint</code>, <code>third_party/</code>, the rfoundry executables' bundled packages), the names
 and marks used in the docs, the site and the images, and nothing in the tree, the release or the site that the
-clean-room rules (<a href="../CLEANROOM.html">CLEANROOM.md</a>) or &quot;Never commit&quot; (<a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/AGENTS.md">AGENTS.md</a>) forbid.</li>
+clean-room rules (<a href="../CLEANROOM.html">CLEANROOM.md</a>) or &quot;Never commit&quot; (<a href="https://github.com/BI1BIF/dm32-zh/blob/main/AGENTS.md">AGENTS.md</a>) forbid.</li>
 <li>The <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="testing.html">HIL</abbr> tests pass on each radio the release claims, with the flags its features need.</li>
 <li>rfoundry has flashed the release candidate on each radio the release claims, in both codec modes (below, &quot;Testing
 rfoundry on a radio&quot;).</li>
@@ -343,7 +343,7 @@ tests):</p>
 <p>The executables are not code-signed. macOS marks downloads as quarantined: <code>xattr -d com.apple.quarantine rfoundry-*</code> (or right-click, Open). Windows SmartScreen asks once.</p>
 <h2 id="the-serial-route-hr_c7000-radios">The serial route (HR_C7000 radios)</h2>
 <p>Radios on the serial-loader and serial-iap families are flashed over the programming cable, not <abbr class="gl" tabindex="0" title="Device Firmware Upgrade: the USB protocol of the radio&#x27;s bootloader." data-more="../user/22-glossary.html#t-dfu">DFU</abbr>. rfoundry
-(<code>rfoundry/serialflash.py</code>, <a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/tools/rfoundry/README.md">tools/rfoundry/README.md</a>) doesn't speak either protocol
+(<code>rfoundry/serialflash.py</code>, <a href="https://github.com/BI1BIF/dm32-zh/blob/main/tools/rfoundry/README.md">tools/rfoundry/README.md</a>) doesn't speak either protocol
 itself; it calls the tools that do:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -393,7 +393,7 @@ asked: keep must be disabled for that board (<code>keep_codec_supported=False</c
 </ol>
 
 		<nav class="prev-next"></nav>
-		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/dm32-zh-ui/docs/dev/release.md">View the source of this page</a></p>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/main/docs/dev/release.md">View the source of this page</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="On this page">
 		<p class="eyebrow">On this page</p>
@@ -407,10 +407,10 @@ asked: keep must be disabled for that board (<code>keep_codec_supported=False</c
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.6 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T15:19Z">2026-12-02 15:19 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.8 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T17:08Z">2026-12-02 17:08 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=fff4c4ce93"></script>
+<script type="module" src="../../static/js/site.js?v=700fbf7db7"></script>
 
 </body>
 </html>

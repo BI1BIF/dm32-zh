@@ -3,10 +3,10 @@
 // CHIRP CSV in the Codeplug Editor: Open File takes a channel list CHIRP saved (CSV, or an image of a supported radio), replaces the codeplug's channels and
 // zones with its FM channels, and Save offers the FM channels as a CHIRP CSV. Both list what it left out. One undoable change.
 
-import { register } from "./extensions.js?v=fff4c4ce93";
-import { importChirp, exportChirp, ChirpError } from "../codeplug/chirp.js?v=fff4c4ce93";
-import { importChirpImg } from "../codeplug/chirp_img.js?v=fff4c4ce93";
-import { datedName } from "./files.js?v=fff4c4ce93";
+import { register } from "./extensions.js?v=700fbf7db7";
+import { importChirp, exportChirp, ChirpError } from "../codeplug/chirp.js?v=700fbf7db7";
+import { importChirpImg } from "../codeplug/chirp_img.js?v=700fbf7db7";
+import { datedName } from "./files.js?v=700fbf7db7";
 
 register({
 	saveItems(api) {

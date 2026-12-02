@@ -5,17 +5,17 @@
 // stock TYT-family codeplug, docs/spec/codeplug-stock-tyt.md, or a stock DM-32UV one, dm32-stock-codeplug.md) is
 // converted, or reported as foreign.
 
-import { CodeplugImage, CODEPLUG_SPAN, TFTP_SIZE } from "../codeplug/image.js?v=fff4c4ce93";
-import { recordSize, extent, convert, readHeader } from "../codeplug/iddb.js?v=fff4c4ce93";
-import { openBundle, bundleFolder } from "../flasher/backup.js?v=fff4c4ce93";
-import { unzip } from "../flasher/zip.js?v=fff4c4ce93";
-import { startsWith, toHex } from "../flasher/bytes.js?v=fff4c4ce93";
-import { classify } from "../codeplug/detect.js?v=fff4c4ce93";
-import { importStock, STOCK, RDT_MD380 } from "../codeplug/stock_tyt.js?v=fff4c4ce93";
-import { DM32_STOCK, importStock as importDm32 } from "../codeplug/stock_baofeng.js?v=fff4c4ce93";
-import { empty, encode } from "../codeplug/model.js?v=fff4c4ce93";
-import { isChirp } from "../codeplug/chirp.js?v=fff4c4ce93";
-import { isChirpImg } from "../codeplug/chirp_img.js?v=fff4c4ce93";
+import { CodeplugImage, CODEPLUG_SPAN, TFTP_SIZE } from "../codeplug/image.js?v=700fbf7db7";
+import { recordSize, extent, convert, readHeader } from "../codeplug/iddb.js?v=700fbf7db7";
+import { openBundle, bundleFolder } from "../flasher/backup.js?v=700fbf7db7";
+import { unzip } from "../flasher/zip.js?v=700fbf7db7";
+import { startsWith, toHex } from "../flasher/bytes.js?v=700fbf7db7";
+import { classify } from "../codeplug/detect.js?v=700fbf7db7";
+import { importStock, STOCK, RDT_MD380 } from "../codeplug/stock_tyt.js?v=700fbf7db7";
+import { DM32_STOCK, importStock as importDm32 } from "../codeplug/stock_baofeng.js?v=700fbf7db7";
+import { empty, encode } from "../codeplug/model.js?v=700fbf7db7";
+import { isChirp } from "../codeplug/chirp.js?v=700fbf7db7";
+import { isChirpImg } from "../codeplug/chirp_img.js?v=700fbf7db7";
 
 // code: the editor.err.* text; params: what the file was, for the error report (never its contents)
 export class FileError extends Error {
