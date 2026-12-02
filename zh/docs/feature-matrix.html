@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/feature-matrix.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=8723ed4ca7">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=fff4c4ce93">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/feature-matrix.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/feature-matrix.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/feature-matrix.html">
-<link rel="icon" href="../../static/img/icon.svg?v=8723ed4ca7" type="image/svg+xml">
-<link rel="icon" href="../../static/img/icon-32.png?v=8723ed4ca7" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=8723ed4ca7">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=8723ed4ca7">
-<link rel="stylesheet" href="../../static/css/site.css?v=8723ed4ca7">
+<link rel="icon" href="../../static/img/icon.svg?v=fff4c4ce93" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=fff4c4ce93" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=fff4c4ce93">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=fff4c4ce93">
+<link rel="stylesheet" href="../../static/css/site.css?v=fff4c4ce93">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../zh/" data-gl-more="更多">
@@ -2242,7 +2242,7 @@ switches. Voltage reading: what the radio measures, its battery, its DC input (S
 </tr>
 <tr>
 <td><code>LANG_ES</code></td>
-<td style="text-align:center">●</td>
+<td style="text-align:center">○</td>
 <td style="text-align:center">●</td>
 <td style="text-align:center">●</td>
 <td style="text-align:center">●</td>
@@ -2373,8 +2373,30 @@ switches. Voltage reading: what the radio measures, its battery, its DC input (S
 <td style="text-align:center">○</td>
 </tr>
 <tr>
-<td><code>UI_ARTWORK</code></td>
+<td><code>UI_HOME_IDENTITY</code></td>
+<td style="text-align:center">●</td>
 <td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+</tr>
+<tr>
+<td><code>UI_S_METER</code></td>
+<td style="text-align:center">●</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+<td style="text-align:center">○</td>
+</tr>
+<tr>
+<td><code>UI_ARTWORK</code></td>
+<td style="text-align:center">●</td>
 <td style="text-align:center">○</td>
 <td style="text-align:center">○</td>
 <td style="text-align:center">○</td>
@@ -3651,11 +3673,25 @@ switches. Voltage reading: what the radio measures, its battery, its DC input (S
 <td>Up and Down act on the debounced press. Color menu lists repaint the two affected rows during a slide</td>
 </tr>
 <tr>
+<td>Configurable Home S-meter</td>
+<td><code>UI_S_METER</code></td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td>Wide color Home screens show S units, dB above S9, and an <abbr class="gl" tabindex="0" title="Received signal strength indicator: how strong the received signal is, in dBm." data-more="user/22-glossary.html#t-rssi">RSSI</abbr> estimate in dBm. Four styles and an on/off setting.</td>
+</tr>
+<tr>
+<td>Home call history and radio name</td>
+<td><code>UI_HOME_IDENTITY</code></td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td>Adds a display setting for Home call history. With it off, Home shows the radio's <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="dev/cps-and-codeplug.html">codeplug</abbr> name in the activity area.</td>
+</tr>
+<tr>
 <td>Custom boot image and dimmed Home wallpaper</td>
 <td><code>UI_ARTWORK</code></td>
 <td style="text-align:right">—</td>
 <td style="text-align:right">—</td>
-<td>Off by default. Adds two 2-bit image records to compatible indexed application builds. The browser can customize them locally.</td>
+<td>The browser reads and updates the two images on a compatible radio over the wired host link. Requires a dedicated board data flash area.</td>
 </tr>
 <tr>
 <td>Local clock and time zone</td>
@@ -3976,24 +4012,14 @@ of RAM (TCP, HTTP, rigctld).</p>
 
 </main>
 <footer class="site-footer">
-	<div class="wrap footer-help">
-		<a class="help-card" href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">
-			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
-			<span><strong>加入 RadioFoundry 社区</strong><span class="small muted">在 Facebook 上提问、获取电台使用帮助和最新消息。</span></span>
-		</a>
-		<a class="help-card" href="https://github.com/BI1BIF/dm32-zh/issues/new/choose" target="_blank" rel="noopener">
-			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
-			<span><strong>发现了错误？希望支持您的电台？</strong><span class="small muted">在 GitHub 上提交问题。</span></span>
-		</a>
-	</div>
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">社区</a> · <a href="../../zh/docs/index.html">文档</a></p>
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../zh/docs/index.html">文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp"><a href="https://github.com/BI1BIF/dm32-zh/commits/main">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db</a> · <time datetime="2026-12-02T06:37Z">2026-12-02 06:37 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.0.5 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T14:51Z">2026-12-02 14:51 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=8723ed4ca7"></script>
+<script type="module" src="../../static/js/site.js?v=fff4c4ce93"></script>
 
 </body>
 </html>

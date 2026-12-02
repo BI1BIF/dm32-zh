@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/hardware-dm32.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=8723ed4ca7">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=fff4c4ce93">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/hardware-dm32.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/hardware-dm32.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/hardware-dm32.html">
-<link rel="icon" href="../../../static/img/icon.svg?v=8723ed4ca7" type="image/svg+xml">
-<link rel="icon" href="../../../static/img/icon-32.png?v=8723ed4ca7" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=8723ed4ca7">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=8723ed4ca7">
-<link rel="stylesheet" href="../../../static/css/site.css?v=8723ed4ca7">
+<link rel="icon" href="../../../static/img/icon.svg?v=fff4c4ce93" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=fff4c4ce93" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=fff4c4ce93">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=fff4c4ce93">
+<link rel="stylesheet" href="../../../static/css/site.css?v=fff4c4ce93">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
@@ -38,7 +38,7 @@
 			<span>DM32 <b>ZH</b></span>
 		</a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
-		<nav id="site-nav" class="site-nav" aria-label="Principale"><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/codeplug/index.html">Codeplug</a><a href="../../../it/artwork/index.html">Radio artwork</a><a href="../../../it/features/index.html">Funzioni</a><a href="../../../it/docs/index.html" aria-current="page">Documenti</a><a href="../../../it/tools/index.html">Strumenti</a><a href="../../../it/support/index.html">Supporto</a></nav>
+		<nav id="site-nav" class="site-nav" aria-label="Principale"><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/codeplug/index.html">Codeplug</a><a href="../../../it/artwork/index.html">Immagini della radio</a><a href="../../../it/features/index.html">Funzioni</a><a href="../../../it/docs/index.html" aria-current="page">Documenti</a><a href="../../../it/tools/index.html">Strumenti</a><a href="../../../it/support/index.html">Supporto</a></nav>
 		<div class="header-tools">
 			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/spec/hardware-dm32.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/hardware-dm32.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/hardware-dm32.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/hardware-dm32.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
 			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro">◐</button>
@@ -568,13 +568,14 @@ was still sending, the divisor write was dropped while the <abbr class="gl" tabi
 busy), read DR. SER is 1 during the transfer and 0 after it. Chip select is also driven by hand on GPIO 18 (see 8.1).</p>
 <h3 id="33-i2c2-and-the-internal-rtc">3.3 I2C2 and the internal RTC</h3>
 <p>The RTC hangs off the internal I2C2 at 7-bit address 0x70 (datasheet: device address 1110000b; TAR = 0x70).</p>
-<p>I2C2 set-up: ENABLE = 0; CON = 0x65; INTR_MASK = 0x40; FS_SCL_HCNT = 0x61; FS_SCL_LCNT = 0x68; TX_TL = RX_TL = 6.
-Registers at base +: CON 0x00, TAR 0x04, DATA_CMD 0x10, FS_SCL_HCNT 0x1C, FS_SCL_LCNT 0x20, INTR_MASK 0x30, RX_TL 0x38,
-TX_TL 0x3C, CLR_INTR 0x40, ENABLE 0x6C, STATUS 0x70, ENABLE_STATUS 0x9C, and a non-standard START at 0xA0.</p>
+<p>Driver setup: ENABLE = 0, CON = 0x65, INTR_MASK = 0, FS_SCL_HCNT = 0x61, FS_SCL_LCNT = 0x68.
+Register offsets: CON 0x00, TAR 0x04, DATA_CMD 0x10, FS_SCL_HCNT 0x1C, FS_SCL_LCNT 0x20, INTR_MASK 0x30,
+RAW_INTR_STAT 0x34, CLR_INTR 0x40, ENABLE 0x6C, STATUS 0x70, ENABLE_STATUS 0x9C and START 0xA0.</p>
 <p>Write of one RTC register: ENABLE = 0, read CLR_INTR, TAR = 0x70, ENABLE = 1, DATA_CMD = register, DATA_CMD = value,
-START = 1, wait STATUS &amp; 0x05 == 0x04, START = 0, ENABLE = 0, wait ENABLE_STATUS bit 0 clear. Read: drain RX FIFO
-(STATUS bit 3), same opening, DATA_CMD = register, DATA_CMD = 0x100 (read), START = 1, wait STATUS bit 3, read
-DATA_CMD.</p>
+START = 1. Read: drain the RX FIFO (STATUS bit 3), use the same opening, queue the register and command 0x100, then
+set START = 1. Both wait for STOP_DET (RAW_INTR_STAT bit 9) and confirm there was no TX_ABRT (bit 6). A read
+consumes the RX byte. Wait for STATUS bit 0 to clear before setting START = 0 and ENABLE = 0, then wait for
+ENABLE_STATUS bit 0 to clear.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -601,7 +602,7 @@ DATA_CMD.</p>
 </tr>
 <tr>
 <td>0x11</td>
-<td>RTC_CCR: bit 0 interrupt enable, bit 1 run, bit 2 load (self clearing). The status clock sets run and load</td>
+<td>RTC_CCR: bit 0 interrupt enable, bit 1 run, bit 2 load (self clearing)</td>
 </tr>
 <tr>
 <td>0x12</td>
@@ -612,9 +613,11 @@ DATA_CMD.</p>
 <p>Datasheet first-power-up order: reset the RTC I2C interface, soft-reset the RTC (RTC_SOFT_RST_N = 0, wait 25 ms, = 1),
 optionally set the match (alarm) registers, load time, CCR.</p>
 <p><code>CONFIG_RTC_CLOCK</code> uses bounded transactions on the internal I2C2 and leaves the backup domain intact at boot. The
-RTC day count stores days since 2000 with bit 15 set for UTC written by RadioFoundry. The status clock accepts only
-running, valid samples with that marker and keeps using <abbr class="gl" tabindex="0" title="The text format GPS receivers use to report position and time." data-more="../user/22-glossary.html#t-nmea">NMEA</abbr> when an RTC operation fails. Cold power-cycle retention
-still needs a hardware check.</p>
+RTC preload day stores days since 2000 when known, with bit 15 set for UTC written by RadioFoundry. With a fresh UTC
+sample or manual time, the driver initializes a stopped, invalid clock once, waits for the load command to complete,
+marks the sample valid, and verifies the running time against the requested value. A boot read checks the running
+and valid bits and the UTC marker in the preload register. The <code>rtc sync … read …</code> diagnostic reports the last
+write step and read result. Cold power-cycle retention still needs a hardware check.</p>
 <h3 id="34-timers">3.4 Timers</h3>
 <p>DesignWare-style, clocked from APB 84 MHz. Per timer: LOADCOUNT +0x00, CURRENTVALUE +0x04, CONTROLREG +0x08, EOI
 +0x0C (read to clear), INTSTATUS +0x10.</p>
@@ -681,8 +684,10 @@ rest are in <a href="watchdog.html">watchdog.md</a>.</p>
 when IO_DIPLEX0 bit 17 = 0. Dimmed mode: IO_DIPLEX0 bit 17 = 0, CFG = 0x328, PER = 0xC8
 (200), FP = percentage, CFG = 0x32C, CFG = 0x32D. Full on or off: IO_DIPLEX0 bit 17 = 1 and drive GPIO 0x0F as an
 output. With PER = 200 and FP = 0..100 the duty only reaches about 50 % (unverified). See 6.4 for keypad lighting.</p>
-<p>RadioFoundry sets FP in the full 0–200 range. The LCD fade advances from the 1 kHz tick every 8 ms, so LCD transfers
-do not delay its steps. The eased ramp takes 420 ms when dimming and 320 ms when waking.</p>
+<p>RadioFoundry maps 1–100% brightness to 12–200 counts. On the tested LCD, the old 6% setting (12 counts) was the
+first visible level. At 100% the backlight pin is held high. The LCD fade still crosses the full 0–200 range and
+advances from the 1 kHz tick every 8 ms, so LCD transfers do not delay its steps. The eased ramp takes 420 ms when
+dimming and 320 ms when waking.</p>
 <h3 id="37-adc-0x140d0000">3.7 ADC (0x140D0000)</h3>
 <p>10-bit, 8 channels A–H wired to ADC0_IN..ADC7_IN on PTC15..PTC22 when the IO mux selects them.</p>
 <p>Registers: CTRL 0x00 (bit 3 soft reset, bit 2 continuous scan, bit 1 glitch filter, bit 0 low power), INTR_DELTA
@@ -1677,13 +1682,11 @@ the microphone, and no drive pin is known. RadioFoundry has no vibration support
 <p>The case's bezel hides the panel's edges: RadioFoundry's safe-area insets are 10 px left and right and 5 px top and bottom
 (<code>CONFIG_DISPLAY_INSET_*</code> in <code>boards/dm32/config.mk</code>, <code>ui.md</code> 1). At bring-up text 6 px from the left or right edge
 was still clipped (measured in a half-resolution frame: 5 px left, 4 px right, 3 px top and 2 px bottom there).</p>
-<p>RadioFoundry drives the panel at full resolution in 16 colors: the core's frame buffer holds a 4-bit palette index per pixel
-of the safe area inside the insets only (220 x 310, 34,100 B, where the whole panel would take 37.5 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr> and RGB565 150 KB;
-<code>GFX_FB_SAFE_AREA</code> in <code>board.mk</code>, <code>hal_display_t.fb_safe_area</code>). Each changed row goes out as RGB565 through the
-palette into that window of the panel (<code>gfx.c</code>, <code>st7789_write_window_indexed</code>), and the insets are filled with the
-background and status strip colors (<code>st7789_fill</code>). The strip background reaches the panel's top edge and both sides;
-its text stays inside the safe area. Screen captures (<abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>, web page, screenshots) reconstruct the same area.</p>
-<p>With <code>CONFIG_UI_RESPONSIVE</code>, <abbr class="gl" tabindex="0" title="Liquid crystal display: the radio&#x27;s screen." data-more="../user/22-glossary.html#t-lcd">LCD</abbr> updates release the shared keypad bus between windows of at most eight scan lines.
+<p>RadioFoundry drives the panel at full resolution in 16 colors. Each changed row is expanded through the palette to
+RGB565 on the <abbr class="gl" tabindex="0" title="Liquid crystal display: the radio&#x27;s screen." data-more="../user/22-glossary.html#t-lcd">LCD</abbr> bus. Builds with artwork hold a 38,400 B framebuffer for the full panel so both images can reach
+its physical edges. Builds without artwork keep the 220 × 310 safe area in 34,100 B and fill the insets separately.
+Text and icons use the safe area in both builds. The strip background reaches the top and both sides.</p>
+<p>With <code>CONFIG_UI_RESPONSIVE</code>, LCD updates release the shared keypad bus between windows of at most eight scan lines.
 Up and Down use the common input engine's two-sample debounce. Other keys retain the board's input filtering.</p>
 <p>Reset: NRESET high, wait 120 ms, low, 120 ms, high, 120 ms. Then:</p>
 <div class="table-wrap"><table>
@@ -4144,7 +4147,7 @@ no reply, still answering afterwards).</p>
 </tr>
 <tr>
 <td>Data flash</td>
-<td>SPI0 + manual CS; any JEDEC ID with a known capacity (GD25Q128, Puya, Boya); writes and erases below 0x700000 refused. The core's areas (<code>hal_flash_map_t</code>): open-firmware <abbr class="gl" tabindex="0" title="Electrically erasable programmable read-only memory: a small chip that keeps settings." data-more="../dev/glossary.html#t-eeprom">EEPROM</abbr> image 0x700000, settings ring 0x711000 (8 sectors), journal 0x719000 (2 sectors), satellite snapshots 0x71B000 (3 sectors, when <code>CONFIG_SATELLITE_TLE=y</code>), open-firmware flash image 0x720000 to 0xF00000, native <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> 0xF00000 (1 MB); no calibration window, no <abbr class="gl" tabindex="0" title="Trivial File Transfer Protocol: a minimal way to copy files to and from a device." data-more="tftp.html">TFTP</abbr> staging area. The last two gap sectors, 0x71E000-0x71FFFF, are the <abbr class="gl" tabindex="0" title="A small program that runs on the radio in place of the firmware so the computer can read or write flash without the stock bootloader." data-more="../dev/glossary.html#t-stub">stub</abbr>'s 8 KB data-flash write-test range</td>
+<td>SPI0 + manual CS; any JEDEC ID with a known capacity (GD25Q128, Puya, Boya); writes and erases below 0x700000 refused. The core's areas (<code>hal_flash_map_t</code>): open-firmware <abbr class="gl" tabindex="0" title="Electrically erasable programmable read-only memory: a small chip that keeps settings." data-more="../dev/glossary.html#t-eeprom">EEPROM</abbr> image 0x700000, settings ring 0x711000 (8 sectors), journal 0x719000 (2 sectors), satellite snapshots 0x71B000 (3 sectors, when <code>CONFIG_SATELLITE_TLE=y</code>), open-firmware flash image 0x720000–0xEFFFFF, reserved native <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> 0xF00000–0xFEFFFF, and <a href="debuglink.html#331-artwork">display artwork</a> 0xFF0000–0xFFFFFF. The first 32 KiB of the artwork area are spare banks, and the original banks remain at 0xFF8000–0xFFFFFF. No calibration window or <abbr class="gl" tabindex="0" title="Trivial File Transfer Protocol: a minimal way to copy files to and from a device." data-more="tftp.html">TFTP</abbr> staging area. The gap at 0x71E000–0x71FFFF is the <abbr class="gl" tabindex="0" title="A small program that runs on the radio in place of the firmware so the computer can read or write flash without the stock bootloader." data-more="../dev/glossary.html#t-stub">stub</abbr>'s 8 KB data-flash write-test range</td>
 <td><code>flash_dm32.c</code></td>
 </tr>
 <tr>
@@ -4299,24 +4302,14 @@ calibration (modem-hrc7000.md 10.4).</p>
 
 </main>
 <footer class="site-footer">
-	<div class="wrap footer-help">
-		<a class="help-card" href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">
-			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
-			<span><strong>Unisciti alla comunità RadioFoundry</strong><span class="small muted">Domande, aiuto con la tua radio e novità, su Facebook.</span></span>
-		</a>
-		<a class="help-card" href="https://github.com/BI1BIF/dm32-zh/issues/new/choose" target="_blank" rel="noopener">
-			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
-			<span><strong>Hai trovato un bug? Vuoi che la tua radio sia supportata?</strong><span class="small muted">Apri una segnalazione su GitHub.</span></span>
-		</a>
-	</div>
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">Comunità</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp"><a href="https://github.com/BI1BIF/dm32-zh/commits/main">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db</a> · <time datetime="2026-12-02T06:37Z">2026-12-02 06:37 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.5 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T14:51Z">2026-12-02 14:51 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=8723ed4ca7"></script>
+<script type="module" src="../../../static/js/site.js?v=fff4c4ce93"></script>
 
 </body>
 </html>

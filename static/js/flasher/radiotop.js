@@ -8,14 +8,18 @@
 // second while data moves, three green flashes when done), and a caption that says the same in words, so nobody has to
 // read the animation.
 
-import { h, svg, t, ROOT } from "./dom.js?v=8723ed4ca7";
+import { h, svg, t, ROOT } from "./dom.js?v=fff4c4ce93";
 
 // The picture's address in the site, or null when the data has none
-export const pictureSrc = (radio) => radio?.frame_image || null;
+export const pictureSrc = (radio) => radio?.installer_visual?.image || radio?.frame_image || null;
+const pictureGeometry = (radio) => radio?.installer_visual?.geometry || radio?.frame_geometry;
 
 // The picture's shape for the stylesheet (width / height, frame_geometry.aspect), which keeps a tall radio's picture
 // from pushing the step's buttons off the screen (site.css .rt-pic); "" when the data has none
-export const shapeStyle = (radio) => (radio?.frame_geometry?.aspect > 0 ? `--rt-aspect:${radio.frame_geometry.aspect}` : "");
+export const shapeStyle = (radio) => {
+	const aspect = pictureGeometry(radio)?.aspect;
+	return aspect > 0 ? `--rt-aspect:${aspect}` : "";
+};
 
 // The keys held to enter update mode, by key name (board.toml [flash.bootloader] hold): [] when the data has none
 export const holdKeys = (radio) => radio?.flash?.bootloader_hold || [];
@@ -39,7 +43,7 @@ export function holdCaption(names, tr = t, lang = globalThis.document?.documentE
 // Where each of those keys is on the picture, as percentages of it (the site build's frame_geometry.keys from the
 // drawing's key-<name> shapes): only the keys the picture shows
 export function keyMarks(radio, names) {
-	const boxes = radio?.frame_geometry?.keys || {};
+	const boxes = pictureGeometry(radio)?.keys || {};
 	return names.filter((n) => boxes[n]).map((n) => ({ name: n, ...boxes[n] }));
 }
 
@@ -62,7 +66,11 @@ export function radioPicture(radio, { keys = [] } = {}) {
 // serves it: static/img/screens/, scaled up, site/rfoundrysite/shots.py), so the picture shows the radio's real boot
 // screen and the stub entry's splash, at any display size
 const SCREEN_SHOTS = { rfoundry: "boot", loader: "stub_entry" };
-const screenShot = (radio, sc) => (radio?.gallery && SCREEN_SHOTS[sc] ? `${ROOT}static/img/screens/${radio.gallery}/${SCREEN_SHOTS[sc]}.png` : null);
+const screenShot = (radio, sc) => {
+	const override = radio?.installer_visual?.screens?.[sc];
+	if (override) return ROOT + override;
+	return radio?.gallery && SCREEN_SHOTS[sc] ? `${ROOT}static/img/screens/${radio.gallery}/${SCREEN_SHOTS[sc]}.png` : null;
+};
 
 // led: off | wait (slow yellow) | busy (fast yellow) | done (three green flashes) | green (steady)
 // screen: off (dark: a power-on stub load or the factory loader) | loader (RadioFoundry handed over to the stub: its
@@ -72,7 +80,7 @@ const screenShot = (radio, sc) => (radio?.gallery && SCREEN_SHOTS[sc] ? `${ROOT}
 // note: a line for the caption in place of the LED's, while the LED says nothing
 export function radioTop(radio, initial = {}) {
 	const src = pictureSrc(radio);
-	const pct = radio?.frame_geometry?.screen_pct;
+	const pct = pictureGeometry(radio)?.screen_pct;
 	// no screen line in the caption, no shot over the picture
 	const noScreen = hasNoScreen(radio);
 	const shot = h("img", { alt: "", class: "rt-shot", hidden: true });

@@ -1,103 +1,173 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { ART_WIDTH, ART_HEIGHT, artworkOffset, packArtwork, packGrayscale } from "./flasher/artwork.js?v=8723ed4ca7";
+import { ART_BOOT_BYTES, ART_BYTES, ART_COLOR_BYTES, ArtworkError, ArtworkLink, drawArtworkPixels, loadArtworkPixels } from "./flasher/artwork.js?v=fff4c4ce93";
+import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=fff4c4ce93";
 
 const root = document.querySelector("[data-artwork]");
-const source = root.querySelector("[data-firmware]");
-const output = root.querySelector("[data-download]");
 const status = root.querySelector("[role=status]");
-const flash = root.querySelector("[data-flash]");
-const slots = Array.from(root.querySelectorAll("[data-slot]"));
-const selections = [undefined, undefined];
-let firmware;
-let filename;
+const connect = root.querySelector("[data-connect]");
+const disconnect = root.querySelector("[data-disconnect]");
+const read = root.querySelector("[data-read]");
+const legacyWallpaper = root.querySelector("[data-wallpaper-legacy]");
+const legacyBoot = root.querySelector("[data-boot-legacy]");
+const cards = Array.from(root.querySelectorAll("[data-slot]"), (section) => ({
+	file: section.querySelector("input"),
+	canvas: section.querySelector("canvas"),
+	empty: section.querySelector("[data-empty]"),
+	state: section.querySelector("[data-state]"),
+	write: section.querySelector("[data-write]"),
+	clear: section.querySelector("[data-clear]"),
+	current: undefined,
+	draft: null,
+}));
+let stream, artwork, busy = false, connectionLost = false;
+const supported = serialSupported();
 
-function announce(key) {
+function announce(key, error = false) {
 	status.textContent = root.dataset[key] || "";
+	status.classList.toggle("artwork-error", error);
 }
 
 function refresh() {
-	output.disabled = !firmware || selections.every((item) => item === undefined);
+	connect.hidden = !!artwork;
+	connect.disabled = busy || !supported;
+	disconnect.hidden = !artwork;
+	disconnect.disabled = busy;
+	read.disabled = busy || !artwork;
+	legacyWallpaper.hidden = !artwork || artwork.colorWallpaper;
+	legacyBoot.hidden = !artwork || artwork.colorBoot;
+	for (const card of cards) {
+		card.file.disabled = busy || !artwork;
+		card.write.disabled = busy || !artwork || !card.draft;
+		card.clear.disabled = busy || !artwork || !card.current;
+	}
 }
 
-source.addEventListener("change", async () => {
-	const file = source.files[0];
-	firmware = undefined;
-	refresh();
-	if (!file) return;
-	try {
-		const bytes = new Uint8Array(await file.arrayBuffer());
-		if (source.files[0] !== file) return;
-		artworkOffset(bytes);
-		firmware = bytes;
-		filename = file.name.replace(/\.bin$/i, "");
-		announce("ready");
-	} catch {
-		if (source.files[0] === file) announce("badFirmware");
-	}
-	refresh();
-});
+function preview(slot) {
+	const card = cards[slot];
+	const pixels = card.draft || card.current;
+	card.canvas.hidden = !pixels;
+	card.empty.hidden = !!pixels;
+	const label = card.draft ? "pending" : card.current ? "onRadio" :
+		card.current === null ? "defaultImage" : "unread";
+	card.state.textContent = root.dataset[label];
+	if (!pixels) return;
+	drawArtworkPixels(card.canvas, pixels, slot !== 0);
+}
 
-for (const [slot, section] of slots.entries()) {
-	const fileField = section.querySelector("input");
-	const canvas = section.querySelector("canvas");
-	const ctx = canvas.getContext("2d", { willReadFrequently: true });
-	section.querySelector("button").addEventListener("click", () => {
-		fileField.value = "";
-		canvas.hidden = true;
-		selections[slot] = null;
-		announce("removed");
-		refresh();
-	});
-	fileField.addEventListener("change", async () => {
-		const file = fileField.files[0];
-		if (!file) return;
-		try {
-			if (file.size > 20 * 1024 * 1024) throw new Error("artwork");
-			const image = await createImageBitmap(file);
-			try {
-				if (fileField.files[0] !== file) return;
-				const scale = Math.max(ART_WIDTH / image.width, ART_HEIGHT / image.height);
-				const w = image.width * scale;
-				const h = image.height * scale;
-				ctx.fillStyle = "#000";
-				ctx.fillRect(0, 0, ART_WIDTH, ART_HEIGHT);
-				ctx.drawImage(image, (ART_WIDTH - w) / 2, (ART_HEIGHT - h) / 2, w, h);
-				const rgba = ctx.getImageData(0, 0, ART_WIDTH, ART_HEIGHT);
-				const packed = packGrayscale(rgba.data);
-				for (let i = 0; i < rgba.data.length; i += 4) {
-					const pixel = i / 4;
-					const level = (packed[pixel >> 2] >> (6 - (pixel & 3) * 2)) & 3;
-					const value = slot === 0 ? level * 85 : 16 + level * 13;
-					rgba.data[i] = rgba.data[i + 1] = rgba.data[i + 2] = value;
-				}
-				ctx.putImageData(rgba, 0, 0);
-				selections[slot] = packed;
-				canvas.hidden = false;
-				announce("ready");
-			} finally {
-				image.close();
-			}
-		} catch {
-			if (fileField.files[0] === file) announce("badArtwork");
+async function close() {
+	const previous = stream;
+	stream = artwork = null;
+	for (const [slot, card] of cards.entries()) {
+		card.current = undefined;
+		preview(slot);
+	}
+	if (!previous) return;
+	previous.port?.removeEventListener?.("disconnect", unplugged);
+	await previous.close();
+}
+
+async function unplugged() {
+	connectionLost = true;
+	try { await close(); } catch { /* port already removed */ }
+	announce("disconnected");
+	refresh();
+}
+
+async function run(work, working, success, fallback) {
+	if (busy) return;
+	busy = true;
+	connectionLost = false;
+	refresh();
+	announce(working);
+	try {
+		await work();
+		announce(connectionLost ? "disconnected" : success);
+	} catch (error) {
+		if (connectionLost || stream?.lost) {
+			try { await close(); } catch { /* port already removed */ }
+			announce("disconnected", true);
+		} else if (noDeviceChosen(error)) {
+			announce("idle");
+		} else {
+			announce(error instanceof ArtworkError ? error.code : fallback, true);
 		}
+	} finally {
+		busy = false;
 		refresh();
-	});
+	}
 }
 
-output.addEventListener("click", () => {
-	if (!firmware) return;
-	try {
-		const data = packArtwork(firmware, selections);
-		const url = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }));
-		const download = document.createElement("a");
-		download.href = url;
-		download.download = `${filename}-artwork.bin`;
-		download.click();
-		setTimeout(() => URL.revokeObjectURL(url), 30000);
-		flash.hidden = false;
-		announce("packed");
-	} catch {
-		announce("badFirmware");
+async function readAll(link) {
+	// Update the preview only after both slots were successfully read.
+	const images = [await link.read(0), await link.read(1)];
+	if (connectionLost) return;
+	for (const [slot, card] of cards.entries()) {
+		card.current = images[slot];
+		preview(slot);
 	}
-});
+}
+
+connect.addEventListener("click", () => run(async () => {
+	const port = await serialApi().requestPort({ filters: [RFOUNDRY_USB, ...CABLES] });
+	stream = await SerialStream.open(port);
+	try {
+		const link = new Link(stream, { timeout: 2500 });
+		const version = await link.version();
+		const names = root.dataset.boardNames.split("|").map((name) => name.toLowerCase());
+		if (!names.includes(version.board?.toLowerCase())) throw new ArtworkError("wrongRadio");
+		if (!["1", "2", "3"].includes(version.artwork_api)) throw new ArtworkError("oldFirmware");
+		const connected = new ArtworkLink(link, { colorWallpaper: version.artwork_api !== "1", colorBoot: version.artwork_api === "3" });
+		const draftSizes = [connected.colorBoot ? ART_BOOT_BYTES : ART_BYTES, connected.colorWallpaper ? ART_COLOR_BYTES : ART_BYTES];
+		for (const [slot, card] of cards.entries()) {
+			if (card.draft && card.draft.length !== draftSizes[slot]) card.draft = null;
+		}
+		try {
+			await readAll(connected);
+		} catch (error) {
+			if (error.status === 4) throw new ArtworkError("storageUnavailable");
+			throw error;
+		}
+		artwork = connected;
+		port.addEventListener?.("disconnect", unplugged);
+	} catch (error) {
+		try { await close(); } catch { /* preserve cause */ }
+		throw error;
+	}
+}, "connecting", "connected", "connectFailed"));
+
+disconnect.addEventListener("click", () => run(close, "disconnecting", "disconnected", "disconnectFailed"));
+read.addEventListener("click", () => run(() => readAll(artwork), "reading", "readDone", "readFailed"));
+
+for (const [slot, card] of cards.entries()) {
+	card.file.addEventListener("change", () => {
+		const file = card.file.files[0];
+		if (!file) return;
+		run(async () => {
+			try {
+				card.draft = await loadArtworkPixels(file, {
+					wallpaper: slot === 1 && artwork.colorWallpaper, colorBoot: slot === 0 && artwork.colorBoot,
+				});
+				preview(slot);
+			} finally {
+				card.file.value = "";
+			}
+		}, "preparing", "ready", "badArtwork");
+	});
+	card.write.addEventListener("click", () => run(async () => {
+		const pixels = await artwork.write(slot, card.draft);
+		if (connectionLost) return;
+		card.current = pixels;
+		card.draft = null;
+		preview(slot);
+	}, "writing", slot === 0 ? "bootSaved" : "wallSaved", "writeFailed"));
+	card.clear.addEventListener("click", () => run(async () => {
+		await artwork.clear(slot);
+		if (connectionLost) return;
+		card.current = card.draft = null;
+		preview(slot);
+	}, "writing", "removed", "writeFailed"));
+	preview(slot);
+}
+announce(supported ? "idle" : "noSerial");
+refresh();

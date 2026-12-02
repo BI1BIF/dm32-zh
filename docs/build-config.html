@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/build-config.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=8723ed4ca7">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=fff4c4ce93">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/build-config.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/build-config.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/build-config.html">
-<link rel="icon" href="../static/img/icon.svg?v=8723ed4ca7" type="image/svg+xml">
-<link rel="icon" href="../static/img/icon-32.png?v=8723ed4ca7" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../static/img/apple-touch-icon.png?v=8723ed4ca7">
-<link rel="stylesheet" href="../static/css/tokens.css?v=8723ed4ca7">
-<link rel="stylesheet" href="../static/css/site.css?v=8723ed4ca7">
+<link rel="icon" href="../static/img/icon.svg?v=fff4c4ce93" type="image/svg+xml">
+<link rel="icon" href="../static/img/icon-32.png?v=fff4c4ce93" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../static/img/apple-touch-icon.png?v=fff4c4ce93">
+<link rel="stylesheet" href="../static/css/tokens.css?v=fff4c4ce93">
+<link rel="stylesheet" href="../static/css/site.css?v=fff4c4ce93">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../" data-home="../" data-gl-more="More">
@@ -455,6 +455,16 @@ below are for an <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; f
 <td>diagnostics: debug link commands that open an air interface session and move raw symbols and tap samples, for bench tests (<code>docs/spec/debuglink.md</code>). Needs P25 or NXDN (an air-framed mode) and DEBUGLINK</td>
 </tr>
 <tr>
+<td><code>CONFIG_DV_TX</code></td>
+<td>n</td>
+<td>Experimental transmit-only YSF DN, D-STAR DV and M17 channels. Needs DMR, MBE2400, and a target C2FX archive. See <a href="spec/digital-voice-tx.html#channel-and-build-setup">digital voice transmit</a></td>
+</tr>
+<tr>
+<td><code>CONFIG_DV_TX_APPROX</code></td>
+<td>n</td>
+<td>Allow a provider's approximate waveform in a bench build with DV_TX</td>
+</tr>
+<tr>
 <td><code>CONFIG_SFR</code></td>
 <td>= DMR (n where the modem can't)</td>
 <td>single frequency repeater: MMDVM <abbr class="gl" tabindex="0" title="Single frequency repeater. It repeats a call from one timeslot on the other timeslot of the same frequency. In MMDVM SFR the hotspot repeats, turned on by its host. In standalone SFR a channel set up in the codeplug repeats on its own, or talks through one." data-more="spec/sfr.html">SFR</abbr> (the <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="user/14-hotspot.html">hotspot</abbr>, duplex with RX = TX) and Standalone SFR (the repeater and user roles of a channel, <code>docs/spec/sfr.md</code>)</td>
@@ -685,6 +695,11 @@ below are for an <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; f
 <td>Uses 18 px Chinese glyphs and 10x20 Latin glyphs in 26 px list rows while Chinese is selected. Needs <code>CJK_GLYPHS</code> and <code>FONT_BIG</code></td>
 </tr>
 <tr>
+<td><code>CONFIG_UI_ARTWORK</code></td>
+<td>n</td>
+<td>Adds online boot image and Home wallpaper transfer to indexed displays with a dedicated artwork area. Browser transfer needs <code>DEBUGLINK</code>. See <a href="user/17-settings.html#boot-image-and-home-wallpaper">the user guide</a></td>
+</tr>
+<tr>
 <td><code>CONFIG_LANG_ES</code></td>
 <td>y</td>
 <td>Spanish on the radio: Settings &gt; Display &gt; Language (<code>docs/spec/ui.md</code> 2.5, <code>core/ui/lang/es.po</code>). The first language also brings the accented letters of every font (<code>CONFIG_LANG_ANY</code>); each further language adds only its text. Off: Spanish is listed but dimmed. One switch per language, <a href="dev/translating.html">translating.md</a></td>
@@ -743,6 +758,11 @@ below are for an <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; f
 <td><code>CONFIG_RTC_CLOCK</code></td>
 <td>n</td>
 <td>Keep UTC in the board's battery-backed RTC when it provides one, for the status clock (<a href="spec/ui.html">UI</a>)</td>
+</tr>
+<tr>
+<td><code>CONFIG_UI_S_METER</code></td>
+<td>n</td>
+<td>Configurable S-meter with dBm and S9 excess on wide color Home screens (<a href="spec/ui.html">UI</a>)</td>
 </tr>
 <tr>
 <td><code>CONFIG_AUDIO_PROBE</code></td>
@@ -906,24 +926,14 @@ name until the set passes them (<abbr class="gl" tabindex="0" title="Digital Mob
 
 </main>
 <footer class="site-footer">
-	<div class="wrap footer-help">
-		<a class="help-card" href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">
-			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
-			<span><strong>Join the RadioFoundry community</strong><span class="small muted">Questions, help with your radio and news, on Facebook.</span></span>
-		</a>
-		<a class="help-card" href="https://github.com/BI1BIF/dm32-zh/issues/new/choose" target="_blank" rel="noopener">
-			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
-			<span><strong>Found a bug? Want your radio supported?</strong><span class="small muted">Open an issue on GitHub.</span></span>
-		</a>
-	</div>
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">Community</a> · <a href="../docs/index.html">Docs</a></p>
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../docs/index.html">Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp"><a href="https://github.com/BI1BIF/dm32-zh/commits/main">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db</a> · <time datetime="2026-12-02T06:37Z">2026-12-02 06:37 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.5 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T14:51Z">2026-12-02 14:51 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../static/js/site.js?v=8723ed4ca7"></script>
+<script type="module" src="../static/js/site.js?v=fff4c4ce93"></script>
 
 </body>
 </html>

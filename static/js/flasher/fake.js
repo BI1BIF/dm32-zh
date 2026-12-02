@@ -7,13 +7,13 @@
 // running RadioFoundry also hands over to the STM32F4 stub (debug link STUB, then the stub's protocol, its board record
 // (CONFIG) and its interlock as stub/f4stub.py's FakeF4 and docs/spec/stub-stm32f4.md 5.2 have them).
 
-import { BLOCK, FIRST_BLOCK } from "./plan.js?v=8723ed4ca7";
-import { concat, crc32, equal, fromHex, le32, sha256, u16be, u32le } from "./bytes.js?v=8723ed4ca7";
-import { frame, parseFrames } from "./link.js?v=8723ed4ca7";
-import { STUB_MAGIC } from "./stub.js?v=8723ed4ca7";
-import { APP_BASE, F4_MAGIC, f405Sectors } from "./f4stub.js?v=8723ed4ca7";
-import { moveCode, moveBranches, putBl, relocate } from "./codecmap.js?v=8723ed4ca7";
-import { carve, descriptor, forms, place, placedWindows } from "./stockfw.js?v=8723ed4ca7";
+import { BLOCK, FIRST_BLOCK } from "./plan.js?v=fff4c4ce93";
+import { concat, crc32, equal, fromHex, le32, sha256, u16be, u32le } from "./bytes.js?v=fff4c4ce93";
+import { frame, parseFrames } from "./link.js?v=fff4c4ce93";
+import { STUB_MAGIC } from "./stub.js?v=fff4c4ce93";
+import { APP_BASE, F4_MAGIC, f405Sectors } from "./f4stub.js?v=fff4c4ce93";
+import { moveCode, moveBranches, putBl, relocate } from "./codecmap.js?v=fff4c4ce93";
+import { carve, descriptor, forms, place, placedWindows } from "./stockfw.js?v=fff4c4ce93";
 
 const FLASH_BASE = 0x08000000, FLASH_SIZE = 0x100000;
 const sum8 = (b) => b.reduce((a, x) => (a + x) & 0xFF, 0);

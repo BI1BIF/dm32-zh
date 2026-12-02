@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/spec/ui.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=8723ed4ca7">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=fff4c4ce93">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/ui.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/ui.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/ui.html">
-<link rel="icon" href="../../../static/img/icon.svg?v=8723ed4ca7" type="image/svg+xml">
-<link rel="icon" href="../../../static/img/icon-32.png?v=8723ed4ca7" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=8723ed4ca7">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=8723ed4ca7">
-<link rel="stylesheet" href="../../../static/css/site.css?v=8723ed4ca7">
+<link rel="icon" href="../../../static/img/icon.svg?v=fff4c4ce93" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=fff4c4ce93" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=fff4c4ce93">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=fff4c4ce93">
+<link rel="stylesheet" href="../../../static/css/site.css?v=fff4c4ce93">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -129,15 +129,22 @@ the code is laid out, who owns the data behind each screen, and how the UI is te
 </table></div>
 <p><code>ui_app.c</code> and <code>ui_menus.c</code> never call the RTOS. The firmware drives them from <code>ui.c</code>; the host simulator
 (section 7) drives the same files.</p>
-<p>Indexed builds with <code>CONFIG_UI_ARTWORK</code> reserve two image records in the application image for the local
-web packer. A record is enabled only when its CRC-32 matches. Each image is 120 × 160 at two bits per pixel
-and is drawn at twice its size. Only a valid first record replaces the boot splash. The second is blended
-toward the theme's background and drawn before Home labels on a single channel and during <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr>.</p>
+<p>Indexed builds with <code>CONFIG_UI_ARTWORK</code> can read two images from a dedicated board data flash area, updated
+through <a href="debuglink.html#331-artwork">the debug link</a>. Each image is 120 × 160 and is drawn at twice its size across
+the framebuffer, including the panel insets when it covers the full panel. The first replaces the boot splash with
+up to eight colors at full brightness. The second supports three image colors and the theme
+background. The UI reduces the chroma and blends those colors toward the background before drawing Home labels
+on a single channel and during <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr>. A color wallpaper is blended at 25 percent over the selected theme's
+background, so the Light theme shows a pale version with dark text. Night mode uses its red tones. The UI caches one packed image at a
+time and redraws after a wallpaper change. A missing or invalid image falls back to the default.
+The installer may set a default boot style and startup language in a reserved application record. A boot image
+committed over the wired artwork link takes precedence over that boot default. Loader status uses the firmware
+identity and its own connection text, and never draws the boot image.</p>
 <p>Spacing on the displays under 200 px high (<code>UI_TALL_PX</code>): the status strip and, from 100 px high, each list row take
 one pixel more than the text cell, so lines never touch (easy to read comes before one more row; principles.md 5).
 The board's safe-area insets (<code>hal_display_t.inset_*</code>) are outside the drawing area (<code>gfx_width</code> / <code>gfx_height</code>),
 for panel edges hidden by the case (for example 5 px left and right under a lens). They show the last <code>gfx_clear</code>
-color, with the wide status strip extending its background through the side insets. A 16-color board may keep only
+color or the artwork layer, with the wide status strip extending its background through the side insets. A 16-color board may keep only
 the safe area in <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> (<code>hal_display_t.fb_safe_area</code>). The board paints the insets when their colors or strip height
 change. Captures (<code>gfx_read_rgb565</code>, <code>gfx_read_packed</code>, the debug link's screenshot) give the whole panel.
 At 160x120i5 a list shows 7 rows, at 160x128 7, at
@@ -943,15 +950,17 @@ roaming, monitor and, on builds with a USB network adapter, IP share one slot af
 local time (<code>--:--</code> until UTC is available) with the idle, receive, transmit or transmit-denied pill color. GPS and
 battery stay at right, with room for the lock and an envelope with its unread count. The rounded battery's charge
 gauge is tinted against the current strip color, with a solid red fill at the low-battery threshold. The digits use
-one foreground color across the fill boundary, with room for <code>100</code>. The outline of the GPS dish flashes on and off every
-500 ms while searching. The dish and two
-signal arcs stay visible when there is a fix. A 14 × 13 pixel mask keeps the dish at the same size in both phases.
+one foreground color across the fill boundary, with room for <code>100</code>. With GPS off, the strip omits the dish. The dish
+flashes on and off every 500 ms while searching. The dish and two signal arcs stay visible when there is a fix.
+A 14 × 13 pixel mask keeps the dish at the same size in both phases.
 The 17 px clock pill, 15 px battery and 13 px icons share a vertical centerline that includes the filled top inset.
 At the left, the text ink matches the tallest signal bar's 13 px height and bottom edge. Chinese activity labels use
 native one-bit glyphs for clear strokes on colored strips.
 Time zone is a stored UTC offset in
-15-minute steps. The clock accepts UTC from <abbr class="gl" tabindex="0" title="The text format GPS receivers use to report position and time." data-more="../user/22-glossary.html#t-nmea">NMEA</abbr> without requiring a position fix. A board with a battery-backed
-clock can synchronize it from NMEA and use it immediately after a restart. Otherwise the UI keeps time until power off.</p>
+15-minute steps. The clock accepts UTC from <abbr class="gl" tabindex="0" title="The text format GPS receivers use to report position and time." data-more="../user/22-glossary.html#t-nmea">NMEA</abbr> without requiring a position fix. On boards with a battery-backed
+clock, Display &gt; Local time accepts 24-hour time and writes UTC using the stored offset. NMEA can synchronize the
+clock when it supplies a fresh time. A valid RTC is used on restart, including with GPS off. If a manual write fails,
+the display keeps the set time for the power session and tells the user.</p>
 <p>On smaller displays the status strip's GPS icon is left of the signal bars, as tall as the bars.
 Hollow while Settings &gt; Location &gt; GPS is off; solid while it is on without a fix (silent included); with a fix (one
 under a minute old, position.md) its feed arm and two waves join it. The shape, not a color, tells them apart. None
@@ -967,6 +976,19 @@ and the unread count stay. Home shows the battery, and the low battery banner wa
 a battery, <code>CAP_NO_BATTERY</code>, the battery is drawn nowhere, and Settings &gt; Power saving &gt; Battery saver and Low battery
 warning are left out of their lists. The Battery tool is not present; tools retain their assigned numbers. Only the name part of the title is
 shortened with a middle ellipsis (the prefix stays whole: &quot;Quick COUNTY DMR&quot;, not &quot;Quick ..tions&quot;).</p>
+<p>On wide color Home screens built with <code>CONFIG_UI_S_METER</code>, the S-meter has its own line in standby and during a
+reception, including in large-text mode. When the large meter has room to draw, the small signal bars give their
+place in the status strip to the mode label. The scale spans the content width in all four styles. It shows S1–S9 and
+extends to S9 +60 dB. The left value below the scale shows the S reading and the actual dB excess above S9. The right
+value shows the receiver's <abbr class="gl" tabindex="0" title="Received signal strength indicator: how strong the received signal is, in dBm." data-more="../user/22-glossary.html#t-rssi">RSSI</abbr> estimate in dBm. S9 is −93 dBm at 30 MHz and above and −73 dBm below 30 MHz. Each S unit
+is 6 dB. Dual watch uses the selected channel in standby, retaining its last sample for up to two seconds between
+visits. The meter switches to the receiving channel when squelch opens and returns to the selection when it closes.
+For digital reception the call must pass the voice filters. The footer identifies the source as A or B. A wide
+status strip reserves at least six pixels below it before either channel pane. While the meter is visible and the
+backlight is on, the UI reads the radio snapshot about every 25 ms and fills each scale segment in proportion to the
+signal. An unavailable reading or transmit displays <code>--</code>
+and keeps the scale. Display settings stores the on/off switch
+and style independently. New and older settings records without a choice start with segmented bars enabled.</p>
 <h3 id="31-key-assignment">3.1 Key assignment</h3>
 <p>Switch: <code>CONFIG_KEY_ASSIGN</code>. The board lists the keys a user may reassign (<code>board.side_keys</code>, <code>side_key_count</code> of them,
 up to 9) and their names (<code>board.side_key_names</code>, as printed on the radio; without it the rows say &quot;Key 1&quot;, &quot;Key 2&quot;,
@@ -1541,24 +1563,14 @@ the window, Reply cancel or a new manual target end it.</li>
 
 </main>
 <footer class="site-footer">
-	<div class="wrap footer-help">
-		<a class="help-card" href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">
-			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
-			<span><strong>加入 RadioFoundry 社区</strong><span class="small muted">在 Facebook 上提问、获取电台使用帮助和最新消息。</span></span>
-		</a>
-		<a class="help-card" href="https://github.com/BI1BIF/dm32-zh/issues/new/choose" target="_blank" rel="noopener">
-			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
-			<span><strong>发现了错误？希望支持您的电台？</strong><span class="small muted">在 GitHub 上提交问题。</span></span>
-		</a>
-	</div>
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">社区</a> · <a href="../../../zh/docs/index.html">文档</a></p>
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp"><a href="https://github.com/BI1BIF/dm32-zh/commits/main">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db</a> · <time datetime="2026-12-02T06:37Z">2026-12-02 06:37 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.0.5 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T14:51Z">2026-12-02 14:51 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=8723ed4ca7"></script>
+<script type="module" src="../../../static/js/site.js?v=fff4c4ce93"></script>
 
 </body>
 </html>

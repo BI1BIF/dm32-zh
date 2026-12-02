@@ -7,10 +7,11 @@
 // mode is offered for a new channel only when the radio reports it or the codeplug already holds it; with none, every
 // mode is offered (validation warns once a radio that lacks one connects).
 
-import { t3Kind, t3System } from "./mode_t3.js?v=8723ed4ca7";
-import { p25Kind, p25TrunkKind, p25System } from "./mode_p25.js?v=8723ed4ca7";
-import { aesKind, aesSystem } from "./mode_aes.js?v=8723ed4ca7";
-import { nxdnKind, nxdnSystem } from "./mode_nxdn.js?v=8723ed4ca7";
+import { t3Kind, t3System } from "./mode_t3.js?v=fff4c4ce93";
+import { p25Kind, p25TrunkKind, p25System } from "./mode_p25.js?v=fff4c4ce93";
+import { aesKind, aesSystem } from "./mode_aes.js?v=fff4c4ce93";
+import { nxdnKind, nxdnSystem } from "./mode_nxdn.js?v=fff4c4ce93";
+import { ysfKind, dstarKind, m17Kind } from "./mode_dv.js?v=fff4c4ce93";
 
 // id, the C token, the short name the radio shows, the feature that runs it, its module
 export const KINDS = [
@@ -19,6 +20,9 @@ export const KINDS = [
 	{ id: 3, token: "P25_TRUNK", short: "P25T", feature: "P25_TRUNK", module: p25TrunkKind },
 	{ id: 4, token: "NXDN", short: "NXDN", feature: "NXDN", module: nxdnKind },
 	{ id: 5, token: "DMR_AES", short: "AES", feature: "DMR_AES", module: aesKind },
+	{ id: 6, token: "YSF_DN", short: "YSF", feature: "DV_TX", module: ysfKind },
+	{ id: 7, token: "DSTAR", short: "D-STAR", feature: "DV_TX", module: dstarKind },
+	{ id: 8, token: "M17", short: "M17", feature: "DV_TX", module: m17Kind },
 ];
 
 export const SYSTEM_TYPES = [

@@ -17,50 +17,51 @@
 // on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already runs RadioFoundry, #sim for the
 // first radio on stock firmware. The fake is built from the board's data.
 
-import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js?v=8723ed4ca7";
-import { unzip } from "./zip.js?v=8723ed4ca7";
-import * as stockfw from "./stockfw.js?v=8723ed4ca7";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=8723ed4ca7";
-import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=8723ed4ca7";
-import { confirmNoCodec } from "./nocodec.js?v=8723ed4ca7";
-import { makePlan, KEEP, MERGE } from "./plan.js?v=8723ed4ca7";
-import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=8723ed4ca7";
-import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=8723ed4ca7";
-import { verify, segments, forDevBuild } from "./manifest.js?v=8723ed4ca7";
-import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=8723ed4ca7";
-import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=8723ed4ca7";
-import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=8723ed4ca7";
-import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=8723ed4ca7";
-import { Selection } from "./select.js?v=8723ed4ca7";
-import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=8723ed4ca7";
-import { tooBig } from "./buildfit.js?v=8723ed4ca7";
-import { suggestPack, packCode, startCode, startLanguages, startLanguage, setStartLanguage } from "./langsuggest.js?v=8723ed4ca7";
-import { readBootKey } from "./bootkey.js?v=8723ed4ca7";
-import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=8723ed4ca7";
-import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=8723ed4ca7";
-import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=8723ed4ca7";
-import { stepHistory } from "./stephistory.js?v=8723ed4ca7";
-import * as c7ui from "./c7000ui.js?v=8723ed4ca7";
-import { variantWarning, variantVerdict } from "./iapui.js?v=8723ed4ca7";
-import { groups as variantGroups } from "./variant.js?v=8723ed4ca7";
-import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=8723ed4ca7";
-import { APP_ENTRY } from "./iap.js?v=8723ed4ca7";
-import { slotBytes, locateCodec } from "./c7000.js?v=8723ed4ca7";
-import { Stub, StubError } from "./stub.js?v=8723ed4ca7";
-import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=8723ed4ca7";
-import { f4LoaderReader } from "./readers.js?v=8723ed4ca7";
-import * as openfw from "./openfw.js?v=8723ed4ca7";
-import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=8723ed4ca7";
-import * as diag from "../diag.js?v=8723ed4ca7";
-import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=8723ed4ca7";
-import * as adapter from "./adapter.js?v=8723ed4ca7";
-import * as crumbs from "./trail.js?v=8723ed4ca7";
-import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=8723ed4ca7";
-import { showBetaNotice } from "./beta.js?v=8723ed4ca7";
-import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=8723ed4ca7";
-import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=8723ed4ca7";
-import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=8723ed4ca7";
-import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=8723ed4ca7";
+import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js?v=fff4c4ce93";
+import { unzip } from "./zip.js?v=fff4c4ce93";
+import * as stockfw from "./stockfw.js?v=fff4c4ce93";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=fff4c4ce93";
+import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=fff4c4ce93";
+import { confirmNoCodec } from "./nocodec.js?v=fff4c4ce93";
+import { makePlan, KEEP, MERGE } from "./plan.js?v=fff4c4ce93";
+import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=fff4c4ce93";
+import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=fff4c4ce93";
+import { verify, segments, forDevBuild } from "./manifest.js?v=fff4c4ce93";
+import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=fff4c4ce93";
+import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=fff4c4ce93";
+import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=fff4c4ce93";
+import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=fff4c4ce93";
+import { Selection } from "./select.js?v=fff4c4ce93";
+import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=fff4c4ce93";
+import { tooBig } from "./buildfit.js?v=fff4c4ce93";
+import { packCode, startCode, startLanguage, setStartLanguage } from "./langsuggest.js?v=fff4c4ce93";
+import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=fff4c4ce93";
+import { readBootKey } from "./bootkey.js?v=fff4c4ce93";
+import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=fff4c4ce93";
+import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=fff4c4ce93";
+import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=fff4c4ce93";
+import { stepHistory } from "./stephistory.js?v=fff4c4ce93";
+import * as c7ui from "./c7000ui.js?v=fff4c4ce93";
+import { variantWarning, variantVerdict } from "./iapui.js?v=fff4c4ce93";
+import { groups as variantGroups } from "./variant.js?v=fff4c4ce93";
+import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=fff4c4ce93";
+import { APP_ENTRY } from "./iap.js?v=fff4c4ce93";
+import { slotBytes, locateCodec } from "./c7000.js?v=fff4c4ce93";
+import { Stub, StubError } from "./stub.js?v=fff4c4ce93";
+import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=fff4c4ce93";
+import { f4LoaderReader } from "./readers.js?v=fff4c4ce93";
+import * as openfw from "./openfw.js?v=fff4c4ce93";
+import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=fff4c4ce93";
+import * as diag from "../diag.js?v=fff4c4ce93";
+import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=fff4c4ce93";
+import * as adapter from "./adapter.js?v=fff4c4ce93";
+import * as crumbs from "./trail.js?v=fff4c4ce93";
+import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=fff4c4ce93";
+import { showBetaNotice } from "./beta.js?v=fff4c4ce93";
+import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=fff4c4ce93";
+import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=fff4c4ce93";
+import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=fff4c4ce93";
+import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=fff4c4ce93";
 
 // ---------------------------------------------------------------------------------------------------------------
 // strings and DOM
@@ -136,8 +137,8 @@ const initialState = () => ({
 	backupParts: [], backupDone: false,
 	bundle: null, restoreTarget: null,
 	link: null,
-	packsDismissed: new Set(),	// language packs the user said no to on the build step (langsuggest.js)
-	startLang: null,	// the Radio language picked on the build step; null: on an installation the page's (langsuggest.js)
+	startLang: null,
+	bootProfile: { mode: "fork", pixels: null, name: "" },
 	langAdded: null,	// the language pack that pick put in the build, taken out again when the pick changes
 	customPicked: false,	// the Custom card picked before any feature changed
 	build: null,		// a custom build in progress: {selection, text, error}
@@ -886,7 +887,8 @@ function startView() {
 	const support = supportNotices({ usb, serial }).map(([key, level]) => notice(t(key), level));
 	if (support.length) support.push(notice(t("flash.kit.start"), "info"));
 	const choice = (task, icon) => h("button", { class: "choice", type: "button", onclick: () => { S.task = task; S.step = 0; render(); } },
-		h("strong", {}, `${icon} ${t(`flash.task.${task}`)}`), h("span", { class: "small muted" }, t(`flash.task.${task}.text`)));
+		h("strong", {}, `${icon} ${t(`flash.task.${task}`)}`), h("span", { class: "small muted" },
+			t(task === "update" && preparedUpdate() ? "flash.update.dm32_lead" : `flash.task.${task}.text`)));
 	return h("div", { class: "flasher" },
 		...support,
 		panel(t("flash.start.title"),
@@ -900,9 +902,10 @@ function startView() {
 // The practice links: the first radio, and the first one flashed through the C7 stub on stock firmware and on RadioFoundry
 function simLinks() {
 	const link = (hash, text) => h("a", { href: hash, onclick: () => setTimeout(() => location.reload(), 0) }, text);
-	const c7 = S.data.radios.find((r) => r.flash.backend === "c7000-stub");
+	const radios = installRadios();
+	const c7 = radios.find((r) => r.flash.backend === "c7000-stub");
 	// a radio the page can take over from another open firmware (openfw.js)
-	const open = S.data.radios.find((r) => openfw.supported(S.data.fb.boards[r.flash.board]));
+	const open = radios.find((r) => openfw.supported(S.data.fb.boards[r.flash.board]));
 	return [link("#sim", t("flash.sim.try")), ...(open ? [" · ", link(`#sim=${open.id}-openfw`, t("flash.sim.try_openfw"))] : []),
 		...(c7 ? [" · ", link(`#sim=${c7.id}-stock`, t("flash.sim.try_c7000", { name: c7.model })),
 			" · ", link(`#sim=${c7.id}`, t("flash.sim.try_c7000_rfoundry"))] : [])];
@@ -911,9 +914,12 @@ function simLinks() {
 // ---------------------------------------------------------------------------------------------------------------
 // update: a radio that runs RadioFoundry, reached once, its build kept
 
+const preparedUpdate = () => !S.sim && S.data.site.build_service === false && S.data.site.dm32_release;
 // The newest release of the radio (or the version link's): what the update installs
 const updateVersion = () => VERSION_REF ? versionShort()
 	: S.data.releases.filter((x) => x.board === S.radio.id).at(-1)?.version || defaultRef(S.data.site.branch);
+const installRadios = () => S.data.radios.filter((r) => S.data.site.install_boards.includes(r.id));
+const installedRadio = (board) => installRadios().find((r) => fb().boards[r.flash.board]?.debuglink_names.includes(board));
 
 // One port chooser for every radio: RadioFoundry's USB port or a programming cable. Whatever answers names the radio, and
 // the radio's backend takes the connection from there (c7000ui.js adoptCable: no second chooser)
@@ -934,7 +940,7 @@ async function connectForUpdate(status) {
 	try {
 		p = await probe(link);
 		if (!p) throw await noAnswer(link);
-		r = S.data.radios.find((x) => S.data.fb.boards[x.flash.board]?.debuglink_names.includes(p.board));
+		r = installedRadio(p.board);
 		if (!r) throw new Error(t("flash.err.unknown_board", { board: p.board }));
 	} catch (e) {
 		// the port isn't S.link's or the cable session's yet, so dropSerial and dropC7 can't close it: the next Connect
@@ -955,6 +961,10 @@ async function connectForUpdate(status) {
 		S.now = await rfoundryNow(S.link, p);
 		await keyFromRadio(S.link);
 		await codecFromRadio(S.link, p, status);
+	}
+	if (r.id === "dm32" && preparedUpdate()) {
+		S.editBuild = false;
+		return;
 	}
 	const record = await buildRecord(p, r);
 	S.current = currentBuild(p, r, S.data.releases.filter((x) => x.board === r.id), S.data.reported, record);
@@ -988,6 +998,8 @@ async function buildRecord(p, r) {
 function updateView() {
 	const out = h("div", { class: "flasher" });
 	const status = h("div");
+	const release = preparedUpdate();
+	const heading = t(release ? "flash.update.dm32_title" : "flash.update.title");
 	const draw = () => {
 		if (!S.now?.probe) {
 			S.forward(button(t("flash.update.connect"), async () => {
@@ -1003,7 +1015,7 @@ function updateView() {
 					status.replaceChildren(connectError(e), connectHelp(e, "flash.update.not_rfoundry"));
 				}
 			}, { primary: true }));
-			out.replaceChildren(panel(t("flash.update.title"), h("p", {}, t("flash.update.lead")),
+			out.replaceChildren(panel(heading, h("p", {}, t(release ? "flash.update.dm32_lead" : "flash.update.lead")),
 				h("ol", { class: "steps" }, h("li", {}, t("flash.update.step_on")), h("li", {}, t("flash.update.step_cable")),
 					h("li", {}, t("flash.update.step_choose"))),
 				h("p", { class: "small muted" }, t("flash.update.first_install"), " ",
@@ -1012,6 +1024,22 @@ function updateView() {
 			return;
 		}
 		const p = S.now.probe, cur = S.current;
+		const backup = h("label", { class: "toggle" },
+			h("input", { type: "checkbox", checked: !!S.updateBackup, onchange: (e) => { S.updateBackup = e.target.checked; S.c7want = null; draw(); } }),
+			h("span", {}, h("b", {}, t("flash.update.backup")), h("span", { class: "why" }, t("flash.update.backup_text"))), h("span"));
+		// The HR_C7000 radios make their backup in the check step.
+		const backupPanel = S.updateBackup && !c7ui.isC7000(S.radio, fb()) && !S.backupDone ? backupNow({ when: "before", onDone: draw }) : null;
+		if (release && S.radio.id === "dm32") {
+			const image = S.firmware?.prepared ? notice(t("flash.build.image_ready", { what: S.firmware.source }), "ok")
+				: dm32PreparedImage(draw);
+			out.replaceChildren(panel(heading,
+				h("dl", { class: "kv-list" },
+					h("dt", {}, t("flash.update.radio")), h("dd", {}, S.radio.name),
+					h("dt", {}, t("flash.update.version")), h("dd", {}, t("flash.update.from_to", { from: firmwareName(p.version), to: release.version }))),
+				backup, backupPanel, image, status));
+			S.forward(button(t("flash.update.go"), next, { primary: true, disabled: !S.firmware?.prepared || !!backupPanel }));
+			return;
+		}
 		// the radio's own build, unless the build step has the selection (edits kept when the user comes back)
 		const plan = S.editBuild ? { preset: S.selection.matches(startCode), added: [], needed: [], dropped: [], ask: [], startAsk: [], ready: true }
 			: planUpdate(cur, S.selection, S.decided);
@@ -1079,11 +1107,6 @@ function updateView() {
 		const localFiles = offline && !S.firmware && !S.editBuild
 			? h("div", { class: "actions" }, dm32PreparedImage(draw),
 				filePicker(t("flash.build.own_image"), ".bin", (f) => loadOwnImage(f, draw))) : null;
-		const backup = h("label", { class: "toggle" },
-			h("input", { type: "checkbox", checked: !!S.updateBackup, onchange: (e) => { S.updateBackup = e.target.checked; S.c7want = null; draw(); } }),
-			h("span", {}, h("b", {}, t("flash.update.backup")), h("span", { class: "why" }, t("flash.update.backup_text"))), h("span"));
-		// the STM32 radios' backup is the one before an install; the HR_C7000 radios' comes in their check step
-		const backupPanel = S.updateBackup && !c7ui.isC7000(S.radio, fb()) && !S.backupDone ? backupNow({ when: "before", onDone: draw }) : null;
 		out.replaceChildren(panel(t("flash.update.title"),
 			h("dl", { class: "kv-list" },
 				h("dt", {}, t("flash.update.radio")), h("dd", {}, S.radio.name),
@@ -1111,11 +1134,11 @@ function updateView() {
 // install and backup: the radio
 
 function radioView() {
-	const list = h("div", { class: "choice-grid" }, S.data.radios.map((r) => {
+	const list = h("div", { class: "choice-grid" }, installRadios().map((r) => {
 		const ok = available(r, S.task === "backup" ? "backup" : "install");
 		return h("button", { class: "choice", type: "button", "aria-pressed": String(S.radio?.id === r.id), disabled: !ok,
 			onclick: () => { selectRadio(r); next(); } },
-		h("img", { src: ROOT + r.image, alt: "" }), h("strong", {}, r.name),
+		h("img", { src: ROOT + (r.installer_visual?.image || r.image), alt: "" }), h("strong", {}, r.name),
 		h("span", { class: "small muted" }, r.also.join(", ")),
 		h("span", { class: "small" }, ok ? t(`status.${r.status}`) : t("flash.radio.not_yet")),
 		...variantLines(r));
@@ -1126,7 +1149,7 @@ function radioView() {
 			const link = await connectSerial();
 			const p = await probe(link);
 			if (!p) throw await noAnswer(link);
-			const r = S.data.radios.find((x) => S.data.fb.boards[x.flash.board]?.debuglink_names.includes(p.board));
+			const r = installedRadio(p.board);
 			if (!r) throw new Error(t("flash.err.unknown_board", { board: p.board }));
 			selectRadio(r);
 			optionsFromProbe(p);
@@ -1165,6 +1188,8 @@ function selectRadio(r) {
 	S.selection = new Selection(r, S.data.features, S.data.variants);
 	S.selection.useVariant("full");
 	S.langAdded = null;
+	S.customPicked = false;
+	S.bootProfile = { mode: "fork", pixels: null, name: "" };
 	S.firmware = null;
 	S.buildOptions = {};
 	S.variant = null;	// the hardware variant is read from the radio again
@@ -1173,6 +1198,62 @@ function selectRadio(r) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // install: the build (variant, a la carte)
+
+const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "UI_RESPONSIVE", "RTC_CLOCK",
+	"UI_HOME_IDENTITY", "UI_S_METER", "UI_ARTWORK", "FM_RX_PROFILE"];
+
+function bootChoiceView(available, redraw) {
+	const profile = S.bootProfile;
+	const choose = h("select", { onchange: (e) => {
+		S.bootProfile = { ...profile, mode: e.target.value };
+		redraw();
+	} }, ["fork", "upstream", "custom"].map((mode) => h("option", {
+		value: mode, selected: profile.mode === mode, disabled: mode !== "fork" && !available,
+	}, t(`flash.boot_choice.${mode}`))));
+	const canvas = profile.mode === "custom" && profile.pixels ? h("canvas", {
+		width: ART_WIDTH, height: ART_HEIGHT, "aria-label": t("flash.boot_choice.custom"),
+	}) : null;
+	if (canvas) drawArtworkPixels(canvas, profile.pixels);
+	const art = profile.mode === "fork" ? S.radio.installer_visual?.screens?.rfoundry :
+		profile.mode === "upstream" ? `static/img/screens/${S.radio.gallery}/boot.png` : null;
+	return h("div", { class: "boot-options" },
+		h("label", {}, h("b", {}, t("flash.boot_choice.title")), " ", choose),
+		h("p", { class: "small muted" }, t(available ? "flash.boot_choice.help" : "flash.boot_choice.needs")),
+		profile.mode === "custom" ? h("label", {}, t("flash.boot_choice.upload"), " ",
+			h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", "aria-describedby": "boot-input-hint", onchange: async (e) => {
+				const file = e.target.files[0];
+				if (!file) return;
+				e.target.disabled = true;
+				try {
+					const pixels = await loadArtworkPixels(file, { colorBoot: true });
+					if (S.bootProfile !== profile || !choose.isConnected) return;
+					S.bootProfile = { ...profile, pixels, name: file.name };
+				} catch {
+					if (S.bootProfile === profile) alert(t("flash.boot_choice.bad_image"));
+				} finally {
+					if (choose.isConnected) redraw();
+				}
+			} }), profile.name ? h("span", { class: "small" }, " ", profile.name) : null) : null,
+		available ? h("p", { id: "boot-input-hint", class: "small muted" }, t("artwork.input_hint")) : null,
+		art ? h("img", { class: "boot-preview", src: ROOT + art, alt: t(`flash.boot_choice.${profile.mode}`) }) :
+			canvas ? h("div", { class: "boot-preview" }, canvas) : null);
+}
+
+async function applyBootDefaults(fw) {
+	const source = fw.defaultsSource || { image: fw.image, manifest: fw.manifest };
+	const language = startLanguage(S.data.features, S.selection) === "zh" ? "zh" : "en";
+	const image = withBootDefaults(source.image, { ...S.bootProfile, language });
+	if (!image) {
+		if (S.bootProfile.mode !== "fork" || fw.prepared || S.selection.on.has("UI_ARTWORK"))
+			throw new Error(t("flash.boot_choice.incompatible"));
+		return;
+	}
+	const manifest = { ...source.manifest, image: { ...source.manifest.image, sha256: await sha256(image) } };
+	await verify(manifest, image, fb(), S.board.id);
+	fw.defaultsSource = source;
+	fw.image = image;
+	fw.manifest = manifest;
+}
 
 function buildView() {
 	const sel = S.selection;
@@ -1186,7 +1267,7 @@ function buildView() {
 		sel.set(name, value);
 		if (!value && name === S.langAdded) S.langAdded = null;
 		if (!value && packCode(name) && packCode(name) === S.startLang) S.startLang = "en";	// its language left out by hand
-		S.customPicked = false;
+		S.customPicked = true;
 		draw();
 	};
 	// Continue gets the image first: built on request, then on to the next step
@@ -1198,52 +1279,37 @@ function buildView() {
 		}
 		if (!S.firmware && S.sim) await ensureFirmware();
 		if (!S.firmware && !S.sim) await requestBuild(draw);
+		if (S.firmware && !S.sim) {
+			try {
+				await applyBootDefaults(S.firmware);
+			} catch (error) {
+				alert(errorText(error));
+				return;
+			}
+		}
 		if (S.firmware || S.sim) next();
 	};
 	const forward = S.forward;
-	// the browser asks for a language the radio has a pack for and the build leaves it out: offer it (langsuggest.js)
-	const packNotice = () => {
-		const pack = suggestPack(S.data.features, globalThis.navigator?.languages, sel, S.packsDismissed);
-		if (!pack) return null;
-		const title = sel.byName[pack.name]?.title || pack.name;
-		return h("div", { class: "notice pack-suggest", role: "status" },
-			h("p", {}, t("flash.build.pack_text", { language: languageName(pack.code), feature: title })),
-			h("div", { class: "actions" },
-				button(t("flash.build.pack_on", { language: languageName(pack.code) }), () => change(pack.name, true), { primary: true }),
-				button(t("flash.build.pack_no"), () => { S.packsDismissed.add(pack.code); draw(); }, { quiet: true })));
-	};
-	// the language the radio starts in (LANG_DEFAULT_<CODE>): a choice of its own, not a feature in the groups. Picked,
-	// or on an installation the page's language when its pack is on; an update keeps the radio's
 	const startChoice = () => {
-		const langs = startLanguages(S.data.features, sel);
-		if (langs.length < 2) return null;
 		const cur = startLanguage(S.data.features, sel);
 		return h("div", { class: "start-lang" },
 			h("label", {}, h("b", {}, t("flash.build.start_lang")), " ",
-				h("select", { onchange: (e) => pickStart(e.target.value) },
-					langs.map((l) => h("option", { value: l.code, selected: l.code === cur },
-						l.included ? languageName(l.code) : t("flash.build.start_lang_adds", { language: languageName(l.code) }))))),
-			h("p", { class: "small muted" }, t("flash.build.start_lang_help")));
-	};
-	// a Radio language picked by hand is built in: its pack goes in with it, and out again when the pick changes
-	const pickStart = (code) => {
-		if (S.langAdded && S.langAdded !== `LANG_${code.toUpperCase()}`) sel.set(S.langAdded, false);
-		S.langAdded = null;
-		S.startLang = code;
-		S.customPicked = false;
-		draw();
+				h("select", { onchange: (e) => { S.startLang = e.target.value; draw(); } },
+					["en", "zh"].map((code) => h("option", { value: code, selected: code === cur },
+						t(`flash.build.language_${code}`))))),
+			h("p", { class: "small muted" }, t("flash.build.language_help")));
 	};
 	const draw = () => {
-		const want = S.startLang ?? (S.task === "install" ? LANG : null);
-		if (want) {
-			const before = new Set(sel.on);
-			setStartLanguage(S.data.features, sel, want, { include: S.startLang != null });
-			S.langAdded = [...sel.on].find((n) => packCode(n) && !before.has(n)) || S.langAdded;
-		}
-		// the variant cards and the summary don't count the start language: Full in Spanish is still Full
-		const match = S.customPicked ? null : sel.matches(startCode);
+		const want = S.startLang ?? (S.task === "install" ? "zh" : startLanguage(S.data.features, sel));
+		setStartLanguage(S.data.features, sel, want === "en" ? "en" : "zh", { include: true });
+		if (want !== "en") sel.set("CJK_GLYPHS", true);
+		const full = sel.matches(startCode) === "full";
+		const match = !S.customPicked && full ? "full" : null;
+		if (!sel.on.has("UI_ARTWORK") && S.bootProfile.mode !== "fork")
+			S.bootProfile = { ...S.bootProfile, mode: "fork" };
 		// an image built for another selection no longer applies
 		if (S.firmware?.selection && S.firmware.selection !== selectionKey(sel)) S.firmware = null;
+		if (S.firmware?.localSelection && S.firmware.localSelection !== localSelectionKey(sel)) S.firmware = null;
 		const card = (checked, onclick, ...body) => h("button", { class: "choice", type: "button", role: "radio",
 			"aria-checked": String(checked), onclick }, ...body);
 		const options = buildOptions().map((o) => h("div", {},
@@ -1251,49 +1317,51 @@ function buildView() {
 			h("div", { class: "choice-grid", role: "radiogroup" }, o.values.map((v) =>
 				card(S.buildOptions?.[o.name] === v.id, () => { S.buildOptions = { ...S.buildOptions, [o.name]: v.id }; draw(); },
 					h("strong", {}, v.title), v.text ? h("span", { class: "small muted" }, v.text) : null)))));
-		const cards = S.data.variants.map((v) => card(match === v.id, () => { sel.useVariant(v.id); S.langAdded = null; S.customPicked = false; draw(); },
-			h("strong", {}, vtitle(v)),
-			h("span", { class: "small" }, v.summary),
-			h("span", { class: "small muted" }, t("flash.build.count", { n: S.radio.config[v.id].length, total: supportedCount }))));
+		const cards = [card(match === "full", () => { sel.useVariant("full"); S.customPicked = false; draw(); },
+			h("strong", {}, t("flash.build.full_dm32")),
+			h("span", { class: "small" }, t("flash.build.full_dm32_detail")))];
 		cards.push(card(!match, () => {
 			S.customPicked = true;
-			for (const g of S.data.groups) S.openGroups.add(g);
+			S.openGroups.add("enhanced");
 			draw();
 		},
 		h("strong", {}, t("flash.build.custom")),
 		h("span", { class: "small" }, t("flash.build.custom_card_text")),
 		h("span", { class: "small muted" }, t("flash.build.count", { n: [...sel.on].filter((n) => !startCode(n)).length, total: supportedCount }))));
-		// every feature this radio supports, one collapsible group per feature-matrix group, each with its count
-		const groups = S.data.groups.map((g) => {
-			// what this radio can't run is listed too, grayed out, so nobody wonders where it went
-			const all = S.data.features.filter((f) => f.group === g && f.name !== "AUDIO_PROBE" && !startCode(f.name));
-			const items = all.filter((f) => sel.supported(f.name));
-			if (!all.length) return null;
+		const visible = S.data.features.filter((f) => sel.supported(f.name) && !startCode(f.name) && !packCode(f.name));
+		const groups = ["enhanced", ...S.data.groups].map((g) => {
+			const enhanced = g === "enhanced";
+			const items = enhanced ? enhancements.map((name) => visible.find((f) => f.name === name)).filter(Boolean) :
+				visible.filter((f) => f.group === g && !enhancements.includes(f.name));
+			if (!items.length) return null;
 			const on = items.filter((f) => sel.on.has(f.name)).length;
 			const base = S.radio.config[sel.base];
 			const changed = items.filter((f) => base.includes(f.name) !== sel.on.has(f.name)).length;
 			const details = h("details", { class: "feature-group", open: S.openGroups.has(g),
 				ontoggle: (e) => { if (e.target.open) S.openGroups.add(g); else S.openGroups.delete(g); } },
-			h("summary", {}, h("span", { class: "group-name" }, gtitle(g)),
+			h("summary", {}, h("span", { class: "group-name" }, enhanced ? t("flash.enhanced.title") : gtitle(g)),
 				h("span", { class: "group-count" }, t("flash.build.group_count", { on, total: items.length }),
 					changed ? h("span", { class: "muted" }, " · ", t("flash.build.group_changed", { n: changed })) : null)),
-			nest(all).map(({ f, depth }) => {
-				const na = !sel.supported(f.name);
+			enhanced ? h("p", { class: "small muted" }, t("flash.enhanced.base")) : null,
+			nest(items).map(({ f, depth }) => {
 				const isOn = sel.on.has(f.name);
 				const off = S.data.variants.find((v) => v.id === sel.base)?.off.find((o) => o.name === f.name);
 				// a needed feature outside this group that is off: turning this on turns it on too
 				const away = (f.needs?.all || []).filter((n) => !items.some((i) => i.name === n) && sel.supported(n) && !sel.on.has(n));
 				// one line per feature; the help (written for developers) is the tooltip, the board's or the build's reason
 				// for leaving a feature out and a needed feature that's off show inline
-				const note = na ? [naNote(f.name)] : [sel.defaultOffWhy(f.name), off && !isOn ? off.why : null,
+				const note = [sel.defaultOffWhy(f.name), off && !isOn ? off.why : null,
 					away.length ? t("flash.build.needs", { names: away.map((n) => sel.byName[n]?.title || n).join(", ") }) : null].filter(Boolean);
 				const tipId = `tip-${f.name}`;
 				const tipOpen = S.openTip === f.name;
-				return h("div", { class: `toggle${na ? " unsupported" : base.includes(f.name) !== isOn ? " changed" : ""}`, style: `--depth: ${depth}` },
-					h("input", { type: "checkbox", id: `f-${f.name}`, checked: isOn && !na, disabled: na || sel.required(f.name),
+				const title = enhanced ? t(`flash.enhanced.${f.name}`) : f.title;
+				return h("div", { class: `toggle${base.includes(f.name) !== isOn ? " changed" : ""}`, style: `--depth: ${depth}` },
+					h("input", { type: "checkbox", id: `f-${f.name}`, checked: isOn,
+						disabled: sel.required(f.name) || (want !== "en" && f.name === "CJK_GLYPHS"),
 						onchange: (e) => change(f.name, e.target.checked) }),
 					h("div", { class: "feature" },
-						h("label", { for: `f-${f.name}` }, f.title),
+						h("label", { for: `f-${f.name}` }, title),
+						enhanced ? h("span", { class: "why" }, t(`flash.enhanced.${f.name}_help`)) :
 						h("button", { class: "info", type: "button", "aria-expanded": String(tipOpen), "aria-controls": tipId,
 							"aria-label": t("flash.build.info", { name: f.title }),
 							onclick: (e) => { e.stopPropagation(); S.openTip = tipOpen ? null : f.name; draw(); focusInfo(f.name); } }, "i"),
@@ -1319,7 +1387,8 @@ function buildView() {
 			? ' LTO=1 LTO_EXCLUDE="platform/stm32f4/codec_call.c core/ui/ui.c core/ui/gfx.c"' : "");
 		forward(button(busy ? [spinner(), t("flash.nav.building")] : t(missing ? "flash.nav.choose" : S.firmware || S.sim ? `flash.nav.to_${stepsFor()[S.step + 1]}`
 			: VERSION_REF ? "flash.nav.build_version" : "flash.nav.build", { what: missing?.title.toLowerCase(), ref: VERSION_REF && versionShort() }), go,
-			{ primary: true, disabled: busy || !!missing || (offline && !S.firmware) }), summary);
+			{ primary: true, disabled: busy || !!missing || (offline && !S.firmware) ||
+				(S.bootProfile.mode === "custom" && !S.bootProfile.pixels) }), summary);
 		// every image, prebuilt choice or not, comes from the build service (or is the user's own)
 		// the image's state, then building it yourself: one line and a fold under the features, not a card of its own
 		const image = h("div", { class: "build-image" },
@@ -1329,7 +1398,7 @@ function buildView() {
 				: h("p", { class: "small muted" }, t(offline ? "flash.build.local_only" : S.sim ? "flash.sim.image"
 					: VERSION_REF ? "flash.build.version_on_request" : "flash.build.on_request", { ref: versionShort() })),
 			offline && S.board.id === "dm32" ? h("div", { class: "actions" },
-				dm32PreparedImage(draw),
+				full ? dm32PreparedImage(draw) : null,
 				h("a", { href: HOME + "artwork/index.html" }, t("flash.build.edit_dm32_artwork"))) : null,
 			h("details", { class: "small", open: offline && !S.firmware }, h("summary", {}, t("flash.build.self_title")),
 				h("p", {}, t("flash.build.self_text")), h("pre", {}, h("code", {}, recipe)),
@@ -1344,10 +1413,10 @@ function buildView() {
 				...options,
 				h("p", {}, t("flash.build.lead")),
 				h("div", { class: "choice-grid", role: "radiogroup" }, cards),
-				packNotice(),
 				startChoice(),
-				h("h3", {}, t("flash.build.features_title")),
-				h("div", { class: "feature-groups" }, groups),
+				bootChoiceView(sel.on.has("UI_ARTWORK"), draw),
+				match ? null : h("h3", {}, t("flash.build.features_title")),
+				match ? null : h("div", { class: "feature-groups" }, groups),
 				image));
 	};
 	draw();
@@ -1431,6 +1500,7 @@ function nest(items) {
 }
 
 const selectionKey = (sel) => `${VERSION_REF || ""}:${sel.radio.id}:${JSON.stringify(S.buildOptions || {})}:${[...sel.on].sort().join(",")}`;
+const localSelectionKey = (sel) => `${sel.radio.id}:${JSON.stringify(S.buildOptions || {})}:${[...sel.on].filter((n) => !startCode(n)).sort().join(",")}`;
 
 // Ask the build API for the current selection, wait for it, and take the image like a release's
 async function requestBuild(redraw) {
@@ -1491,11 +1561,19 @@ const buildErrorNotice = (err) => (err.el ||= err.fit ? notice(err.text, "bad") 
 function dm32PreparedImage(redraw) {
 	const path = S.board.id === "dm32" && S.data.site.artwork_base;
 	if (!path) return null;
-	return button(t("flash.build.use_dm32_base"), async () => {
+	const release = S.data.site.dm32_release;
+	const label = release ? t("flash.build.use_dm32_release", { version: release.version }) : t("flash.build.use_dm32_base");
+	return button(label, async () => {
 		try {
-			const response = await fetch(ROOT + path);
+			const selection = localSelectionKey(S.selection);
+			const response = await fetch(ROOT + path + (release ? "?sha=" + release.sha256 : ""));
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			await loadOwnImage({ name: "dm32-zh-artwork.bin", data: new Uint8Array(await response.arrayBuffer()) }, redraw);
+			const data = new Uint8Array(await response.arrayBuffer());
+			if (release && (data.length !== release.size || await sha256(data) !== release.sha256))
+				throw new Error(t("flash.build.dm32_release_checksum"));
+			if (S.selection && selection === localSelectionKey(S.selection))
+				await loadOwnImage({ name: release ? label : "dm32-zh-artwork.bin", data,
+					prepared: true, version: release?.version }, redraw);
 		} catch (error) {
 			alert(errorText(error));
 		}
@@ -1503,6 +1581,7 @@ function dm32PreparedImage(redraw) {
 }
 
 async function loadOwnImage(f, redraw) {
+	const localSelection = localSelectionKey(S.selection);
 	// The radio's original firmware file, picked where the RadioFoundry image goes (OPENDIGITALRADIO-15: a backup's
 	// stock-firmware.bin): not an error but the codec step's file. One for this radio is kept for that step; either way
 	// the user is told to choose a build here
@@ -1516,9 +1595,11 @@ async function loadOwnImage(f, redraw) {
 	try {
 		// an image merged with its codec (tools/hrc7000_codec.py): the backend keeps the codec, the rest is the image
 		if (backend().ownImage) f = { ...f, data: await backend().ownImage(fb(), S.radio.flash.board, f.data) };
-		const m = S.ownManifest || await forDevBuild(S.board, f.data);
+		const m = (!f.prepared && S.ownManifest) || await forDevBuild(S.board, f.data);
+		if (f.version) m.version = f.version;
 		const board = await verify(m, f.data, fb(), S.board.id);
-		S.firmware = { manifest: m, image: f.data, source: f.name, origin: "own", board };
+		if (S.selection && localSelection === localSelectionKey(S.selection))
+			S.firmware = { manifest: m, image: f.data, source: f.name, origin: "own", board, localSelection, prepared: f.prepared };
 	} catch (e) {
 		const text = errorText(e);
 		alert(reportingActive() && diag.currentError()?.eventId ? `${text}\n\n${t("report.reported_short")}` : text);
@@ -3320,7 +3401,7 @@ async function main() {
 	// -deafcable: one on a cable that carries the radio's data but none of the page's; #sim: the first
 	// radio on stock firmware
 	const simAsk = location.hash.match(/(?:^#|&)sim(?:=(\w+?)(-stock|-romfail|-slowcable|-deafcable|-openfw(?:-nocodec)?)?)?(?:&|$)/);
-	const simRadio = simAsk && (simAsk[1] ? S.data.radios.find((r) => r.id === simAsk[1]) : S.data.radios[0]);
+	const simRadio = simAsk && (simAsk[1] ? installRadios().find((r) => r.id === simAsk[1]) : installRadios()[0]);
 	const simOpen = !!simAsk?.[2]?.startsWith("-openfw") && openfw.supported(S.data.fb.boards[simRadio?.flash.board]);
 	const simStock = !!simAsk && (!simAsk[1] || (!!simAsk[2] && !simOpen));
 	if (simRadio && c7ui.isC7000(simRadio, S.data.fb)) {
@@ -3350,7 +3431,7 @@ async function main() {
 	}
 	S.backupParts = [];
 	const m = location.hash.match(/radio=(\w+)/);
-	const r = m && S.data.radios.find((x) => x.id === m[1]);
+	const r = m && installRadios().find((x) => x.id === m[1]);
 	// #update: the Update task (the Codeplug Editor's Update Firmware button)
 	if (/(?:^#|&)update(?:&|$)/.test(location.hash)) {
 		S.task = "update";

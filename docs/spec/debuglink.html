@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/spec/debuglink.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=8723ed4ca7">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=fff4c4ce93">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/debuglink.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/debuglink.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/debuglink.html">
-<link rel="icon" href="../../static/img/icon.svg?v=8723ed4ca7" type="image/svg+xml">
-<link rel="icon" href="../../static/img/icon-32.png?v=8723ed4ca7" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=8723ed4ca7">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=8723ed4ca7">
-<link rel="stylesheet" href="../../static/css/site.css?v=8723ed4ca7">
+<link rel="icon" href="../../static/img/icon.svg?v=fff4c4ce93" type="image/svg+xml">
+<link rel="icon" href="../../static/img/icon-32.png?v=fff4c4ce93" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=fff4c4ce93">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=fff4c4ce93">
+<link rel="stylesheet" href="../../static/css/site.css?v=fff4c4ce93">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
@@ -759,6 +759,8 @@ service, <code>roam</code> a roaming probe; <code>err</code> a <code>dmr_tx_erro
 off too. On a busy channel the RX trace fills the ring in minutes: read it soon after the event. The view's
 <code>last_tx_ms</code>, <code>tx_auto</code> and <code>data.tx_last_*</code> keep the last transmission when the lines are gone.</p>
 <h3 id="37-get_view">3.7 GET_VIEW</h3>
+<p>The <code>link</code> section reports <code>ui.s_meter</code> and <code>ui.s_meter_style</code> when the Home S-meter is built. They are the
+stored Display settings (<a href="ui.html">UI</a>), with style indices 0–3 for segmented, staircase, dots, and ruler.</p>
 <p>The radio's state as key=value lines, one section per request, so each fits a reply. <code>next</code> is the following
 section, <code>0xFF</code> after the last. Every section starts with <code>section=&lt;name&gt;</code>; a section cut short ends with
 <code>truncated=1</code>. Hosts ignore keys they don't know; keys may be added at any time, and <code>view=</code> in the core section
@@ -2543,6 +2545,9 @@ with <code>AIR_TX_LAST</code> (or TX_END). The core keys the transmitter at the 
 the core for TX off; the core's own time-out and max_ms end it otherwise. Nothing here keys the transmitter by itself.</p>
 <p><code>rfoundry_debug.py air status</code>, <code>air tap --seconds S --out F.raw [--bits 8]</code>, <code>air open --profile p25</code>,
 <code>air rx --seconds S --out F.jsonl</code>, <code>air tx --syms F</code>, <code>air close</code>.</p>
+<p>STATUS also reports <code>air.dstar_tx_fit</code>, <code>air.m17_tx_fit</code> and <code>air.ysf_dn_tx_fit</code> when a provider is present.
+Each value is an <code>AIR_FIT_*</code> bitmask for the transmit waveform. These checks do not open an air session or key the
+radio and report hardware fit only. Channel modes, voice encoding and reception require their own integration.</p>
 <h3 id="329-support">3.29 SUPPORT</h3>
 <p>The support info (<a href="support-info.html">support-info.md</a>): what a support request needs to tell one radio's hardware and
 firmware from another's. Read only. Each request does a bounded piece of work and returns: the radio keeps
@@ -2583,6 +2588,62 @@ requests answer at once. Bad argument (2) for any other operation or a longer pa
 board map has a dedicated satellite area. It has no raw-address access. The operation layouts, record encoding,
 capacity and atomic commit behavior are specified in <a href="satellite.html">satellite.md</a> 6. The command returns
 <code>DL_ST_UNAVAILABLE</code> when the feature or usable area is absent.</p>
+<h3 id="331-artwork">3.31 ARTWORK</h3>
+<p><code>DL_CMD_ARTWORK</code> (<code>0x29</code>) is available on the wired host link with <code>CONFIG_UI_ARTWORK</code>. VERSION advertises
+<code>artwork_api=3</code>. Requests start with operation and slot bytes. Slot 0 is the boot image and slot 1 is the Home
+wallpaper. All formats pack 120 × 160 palette indices left to right, top to bottom, most significant bit first.
+The 4,800-byte grayscale format from API 1 uses two bits per pixel and remains valid in both slots. The
+4,806-byte wallpaper format from API 2 adds three RGB565 colors for entries 1–3. Entry 0 uses the theme background.
+The 7,216-byte color boot format uses three bits per pixel, followed by eight RGB565 palette entries in index order.
+All multibyte fields below are little endian. Replies below omit the status byte.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Additional request fields</th>
+<th>Reply</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 Info</td>
+<td>None</td>
+<td>Format u8 (0 empty, 1 grayscale, 2 color wallpaper, 3 color boot), sequence u32, CRC-32 u32</td>
+</tr>
+<tr>
+<td>1 Read</td>
+<td>Sequence u32 from Info, offset u16, length u16</td>
+<td>Requested packed pixels</td>
+</tr>
+<tr>
+<td>2 Begin</td>
+<td>None</td>
+<td>Upload token u32</td>
+</tr>
+<tr>
+<td>3 Append</td>
+<td>Token u32, next offset u16, 1–56 bytes</td>
+<td>None</td>
+</tr>
+<tr>
+<td>4 Commit</td>
+<td>Token u32, CRC-32 u32 of the full payload including any palette</td>
+<td>None</td>
+</tr>
+<tr>
+<td>5 Clear</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>An upload starts at offset zero and replaces only the selected slot after all bytes are written and verified.
+Begin abandons an earlier upload. Each slot has two original eight-KiB banks of 4 KiB sectors. A board can
+allocate spare banks before the original region so that published bank addresses stay fixed. The store programs
+an inactive bank and checks the data and metadata before writing the commit word. It can reclaim a torn erase via
+the ownership marker in the other sector. It skips an unrecognized, nonblank bank and looks for a usable spare.
+Clear records a committed empty slot. Read refuses a stale sequence, and the browser can compare a full
+read-back with the uploaded bytes.</p>
 <h2 id="4-safety">4. Safety</h2>
 <ul>
 <li>PTT: a firmware time-out on every injected PTT (10 s maximum); the host tool refuses longer holds; the radio
@@ -2881,30 +2942,20 @@ pages.</p>
 	</article>
 	<aside class="doc-toc" aria-label="On this page">
 		<p class="eyebrow">On this page</p>
-		<ul><li class="l2"><a href="#1-coexistence-on-the-host-port">1. Coexistence on the host port</a></li><li class="l2"><a href="#2-framing">2. Framing</a></li><li class="l2"><a href="#3-commands">3. Commands</a></li><li class="l3"><a href="#31-version">3.1 VERSION</a></li><li class="l3"><a href="#32-get_diag">3.2 GET_DIAG</a></li><li class="l3"><a href="#33-screenshot">3.3 SCREENSHOT</a></li><li class="l3"><a href="#34-key">3.4 KEY</a></li><li class="l3"><a href="#35-ptt">3.5 PTT</a></li><li class="l3"><a href="#36-get_log">3.6 GET_LOG</a></li><li class="l3"><a href="#37-get_view">3.7 GET_VIEW</a></li><li class="l3"><a href="#38-radio">3.8 RADIO</a></li><li class="l3"><a href="#39-info_chip">3.9 INFO_CHIP</a></li><li class="l3"><a href="#310-read_mem">3.10 READ_MEM</a></li><li class="l3"><a href="#311-reboot">3.11 REBOOT</a></li><li class="l3"><a href="#312-dmr_data">3.12 DMR_DATA</a></li><li class="l3"><a href="#313-storage">3.13 STORAGE</a></li><li class="l3"><a href="#314-audio_probe">3.14 AUDIO_PROBE</a></li><li class="l3"><a href="#315-split">3.15 SPLIT</a></li><li class="l3"><a href="#316-aprs">3.16 APRS</a></li><li class="l3"><a href="#317-snmp">3.17 SNMP</a></li><li class="l3"><a href="#318-stub">3.18 STUB</a></li><li class="l3"><a href="#319-crash">3.19 CRASH</a></li><li class="l3"><a href="#320-codeplug">3.20 CODEPLUG</a></li><li class="l3"><a href="#321-watchdog">3.21 WATCHDOG</a></li><li class="l3"><a href="#322-rx2">3.22 RX2</a></li><li class="l3"><a href="#323-iddb">3.23 IDDB</a></li><li class="l3"><a href="#324-chip_reg">3.24 CHIP_REG</a></li><li class="l3"><a href="#325-hwopt">3.25 HWOPT</a></li><li class="l3"><a href="#326-t3">3.26 T3</a></li><li class="l3"><a href="#327-cpkv">3.27 CPKV</a></li><li class="l3"><a href="#328-air">3.28 AIR</a></li><li class="l3"><a href="#329-support">3.29 SUPPORT</a></li><li class="l3"><a href="#330-satellite">3.30 SATELLITE</a></li><li class="l2"><a href="#4-safety">4. Safety</a></li><li class="l2"><a href="#5-counters-and-resets">5. Counters and resets</a></li><li class="l2"><a href="#6-adding-a-command">6. Adding a command</a></li><li class="l2"><a href="#7-over-the-air">7. Over the air</a></li><li class="l3"><a href="#71-transport-and-addressing">7.1 Transport and addressing</a></li><li class="l3"><a href="#72-key">7.2 Key</a></li><li class="l3"><a href="#73-what-the-air-may-ask">7.3 What the air may ask</a></li><li class="l3"><a href="#74-detour">7.4 Detour</a></li><li class="l3"><a href="#75-dmrip">7.5 DMRIP</a></li></ul>
+		<ul><li class="l2"><a href="#1-coexistence-on-the-host-port">1. Coexistence on the host port</a></li><li class="l2"><a href="#2-framing">2. Framing</a></li><li class="l2"><a href="#3-commands">3. Commands</a></li><li class="l3"><a href="#31-version">3.1 VERSION</a></li><li class="l3"><a href="#32-get_diag">3.2 GET_DIAG</a></li><li class="l3"><a href="#33-screenshot">3.3 SCREENSHOT</a></li><li class="l3"><a href="#34-key">3.4 KEY</a></li><li class="l3"><a href="#35-ptt">3.5 PTT</a></li><li class="l3"><a href="#36-get_log">3.6 GET_LOG</a></li><li class="l3"><a href="#37-get_view">3.7 GET_VIEW</a></li><li class="l3"><a href="#38-radio">3.8 RADIO</a></li><li class="l3"><a href="#39-info_chip">3.9 INFO_CHIP</a></li><li class="l3"><a href="#310-read_mem">3.10 READ_MEM</a></li><li class="l3"><a href="#311-reboot">3.11 REBOOT</a></li><li class="l3"><a href="#312-dmr_data">3.12 DMR_DATA</a></li><li class="l3"><a href="#313-storage">3.13 STORAGE</a></li><li class="l3"><a href="#314-audio_probe">3.14 AUDIO_PROBE</a></li><li class="l3"><a href="#315-split">3.15 SPLIT</a></li><li class="l3"><a href="#316-aprs">3.16 APRS</a></li><li class="l3"><a href="#317-snmp">3.17 SNMP</a></li><li class="l3"><a href="#318-stub">3.18 STUB</a></li><li class="l3"><a href="#319-crash">3.19 CRASH</a></li><li class="l3"><a href="#320-codeplug">3.20 CODEPLUG</a></li><li class="l3"><a href="#321-watchdog">3.21 WATCHDOG</a></li><li class="l3"><a href="#322-rx2">3.22 RX2</a></li><li class="l3"><a href="#323-iddb">3.23 IDDB</a></li><li class="l3"><a href="#324-chip_reg">3.24 CHIP_REG</a></li><li class="l3"><a href="#325-hwopt">3.25 HWOPT</a></li><li class="l3"><a href="#326-t3">3.26 T3</a></li><li class="l3"><a href="#327-cpkv">3.27 CPKV</a></li><li class="l3"><a href="#328-air">3.28 AIR</a></li><li class="l3"><a href="#329-support">3.29 SUPPORT</a></li><li class="l3"><a href="#330-satellite">3.30 SATELLITE</a></li><li class="l3"><a href="#331-artwork">3.31 ARTWORK</a></li><li class="l2"><a href="#4-safety">4. Safety</a></li><li class="l2"><a href="#5-counters-and-resets">5. Counters and resets</a></li><li class="l2"><a href="#6-adding-a-command">6. Adding a command</a></li><li class="l2"><a href="#7-over-the-air">7. Over the air</a></li><li class="l3"><a href="#71-transport-and-addressing">7.1 Transport and addressing</a></li><li class="l3"><a href="#72-key">7.2 Key</a></li><li class="l3"><a href="#73-what-the-air-may-ask">7.3 What the air may ask</a></li><li class="l3"><a href="#74-detour">7.4 Detour</a></li><li class="l3"><a href="#75-dmrip">7.5 DMRIP</a></li></ul>
 	</aside>
 </div>
 
 </main>
 <footer class="site-footer">
-	<div class="wrap footer-help">
-		<a class="help-card" href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">
-			<span class="icon icon-facebook help-card-icon" aria-hidden="true"></span>
-			<span><strong>Join the RadioFoundry community</strong><span class="small muted">Questions, help with your radio and news, on Facebook.</span></span>
-		</a>
-		<a class="help-card" href="https://github.com/BI1BIF/dm32-zh/issues/new/choose" target="_blank" rel="noopener">
-			<span class="icon icon-github help-card-icon" aria-hidden="true"></span>
-			<span><strong>Found a bug? Want your radio supported?</strong><span class="small muted">Open an issue on GitHub.</span></span>
-		</a>
-	</div>
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="https://www.facebook.com/groups/radiofoundry/" target="_blank" rel="noopener">Community</a> · <a href="../../docs/index.html">Docs</a></p>
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp"><a href="https://github.com/BI1BIF/dm32-zh/commits/main">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db</a> · <time datetime="2026-12-02T06:37Z">2026-12-02 06:37 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.5 · <a href="https://github.com/BI1BIF/dm32-zh/commits/main">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-02T14:51Z">2026-12-02 14:51 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=8723ed4ca7"></script>
+<script type="module" src="../../static/js/site.js?v=fff4c4ce93"></script>
 
 </body>
 </html>
