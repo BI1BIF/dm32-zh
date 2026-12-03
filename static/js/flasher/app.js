@@ -41,7 +41,7 @@ import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v
 import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=011d05c001";
 import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=011d05c001";
 import { stepHistory } from "./stephistory.js?v=011d05c001";
-import * as c7ui from "./c7000ui.js?v=011d05c001";
+import * as c7ui from "./c7000ui.js?v=stockguide1";
 import { variantWarning, variantVerdict } from "./iapui.js?v=011d05c001";
 import { groups as variantGroups } from "./variant.js?v=011d05c001";
 import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=011d05c001";
@@ -2265,7 +2265,8 @@ function codecView() {
 			? h("details", { class: "small" }, h("summary", {}, t("flash.codec.stock_report")), h("ul", {}, S.stock.report.map((l) => h("li", {}, l)))) : null;
 		const loaded = !S.stock ? null : [problem ? problemNotice(problem, { offer: S.stock.analysis }) : h("p", {}, "✓ ", loadedText), report];
 		// a download link only where there is a known one; no vague pointers. The unmapped notice lists the files itself
-		const download = S.radio.flash.stock_download ? h("a", { href: S.radio.flash.stock_download, target: "_blank", rel: "noopener" }, t("flash.codec.stock_download")) : null;
+		const stockUrl = S.radio.flash.stock_download || (S.radio.id === "dm32" ? "https://baofeng.s3.amazonaws.com/Baofeng_DM-32UV_Firmware_v1.01.048.zip" : null);
+		const download = stockUrl ? h("a", { href: stockUrl, target: "_blank", rel: "noopener" }, t("flash.codec.stock_download")) : null;
 		const where = problem?.problem === "unmapped" ? (download ? [h("p", {}, download)] : [])
 			: [h("p", {}, t("flash.codec.stock_files", { files: stockFiles() }), download ? [" ", download] : null),
 				S.board.codec.sources.length > STOCK_NAMES_MAX ? h("details", { class: "small" }, h("summary", {}, t("flash.codec.stock_all")),
@@ -3323,7 +3324,8 @@ function stockRecovery(go) {
 	if (!stockForRadio(S.stock)) {
 		const picker = S.sim ? button(t("flash.sim.use_stock"), async () => { S.stock = { name: "simulated-stock.bin", data: S.sim.stock, info: await stockfw.identify(S.sim.stock, fb()) }; render(); })
 			: filePicker(t("flash.codec.stock_pick"), ".bin,.zip", async (f) => { S.stock = await pickedStock(f); render(); });
-		const where = S.radio.flash.stock_download ? h("a", { href: S.radio.flash.stock_download, target: "_blank", rel: "noopener" }, t("flash.codec.stock_download")) : null;
+		const stockUrl = S.radio.flash.stock_download || (S.radio.id === "dm32" ? "https://baofeng.s3.amazonaws.com/Baofeng_DM-32UV_Firmware_v1.01.048.zip" : null);
+		const where = stockUrl ? h("a", { href: stockUrl, target: "_blank", rel: "noopener" }, t("flash.codec.stock_download")) : null;
 		return panel(t("flash.help.stock_title"), h("p", {}, t("flash.help.stock_need", { radio: S.board.name, files: stockFiles() }), " ", where),
 			stockPickProblem(), picker);
 	}
