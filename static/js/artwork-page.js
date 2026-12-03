@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { ART_BOOT_BYTES, ART_BYTES, ART_COLOR_BYTES, ArtworkError, ArtworkLink, drawArtworkPixels, loadArtworkPixels } from "./flasher/artwork.js?v=54d226b4f3";
-import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=54d226b4f3";
+import { ArtworkError, ArtworkLink, drawArtworkPixels, loadArtworkPixels } from "./flasher/artwork.js?v=166873d582";
+import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=166873d582";
 
 const root = document.querySelector("[data-artwork]");
 const status = root.querySelector("[role=status]");
@@ -60,6 +60,7 @@ async function close() {
 	stream = artwork = null;
 	for (const [slot, card] of cards.entries()) {
 		card.current = undefined;
+		card.draft = null;
 		preview(slot);
 	}
 	if (!previous) return;
@@ -104,6 +105,7 @@ async function readAll(link) {
 	if (connectionLost) return;
 	for (const [slot, card] of cards.entries()) {
 		card.current = images[slot];
+		card.draft = null;
 		preview(slot);
 	}
 }
@@ -118,10 +120,6 @@ connect.addEventListener("click", () => run(async () => {
 		if (!names.includes(version.board?.toLowerCase())) throw new ArtworkError("wrongRadio");
 		if (!["1", "2", "3"].includes(version.artwork_api)) throw new ArtworkError("oldFirmware");
 		const connected = new ArtworkLink(link, { colorWallpaper: version.artwork_api !== "1", colorBoot: version.artwork_api === "3" });
-		const draftSizes = [connected.colorBoot ? ART_BOOT_BYTES : ART_BYTES, connected.colorWallpaper ? ART_COLOR_BYTES : ART_BYTES];
-		for (const [slot, card] of cards.entries()) {
-			if (card.draft && card.draft.length !== draftSizes[slot]) card.draft = null;
-		}
 		try {
 			await readAll(connected);
 		} catch (error) {
@@ -145,9 +143,11 @@ for (const [slot, card] of cards.entries()) {
 		if (!file) return;
 		run(async () => {
 			try {
-				card.draft = await loadArtworkPixels(file, {
+				const pixels = await loadArtworkPixels(file, {
 					wallpaper: slot === 1 && artwork.colorWallpaper, colorBoot: slot === 0 && artwork.colorBoot,
 				});
+				if (connectionLost) return;
+				card.draft = pixels;
 				preview(slot);
 			} finally {
 				card.file.value = "";

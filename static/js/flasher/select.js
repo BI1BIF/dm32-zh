@@ -115,10 +115,14 @@ export class Selection {
 	// For a custom selection: the make command that builds it
 	// options: build options such as the MD-380's band ({BAND: "vhf"}), radios.json build_options
 	makeCommand(options = {}) {
-		const full = new Set(this.radio.config.full);
+		const full = new Set(this.radio.make_defaults ?? this.radio.config.full);
 		const args = Object.entries(options).map(([k, v]) => `${k}=${v}`).concat(
 			this.features.filter((f) => this.supported(f.name) && full.has(f.name) !== this.on.has(f.name))
 				.map((f) => `CONFIG_${f.name}=${this.on.has(f.name) ? "y" : "n"}`));
+		if (this.radio.id === "dm32" && this.on.has("DV_TX")) {
+			args.push("CONFIG_DV_TX_APPROX=y", 'C2FX_INCLUDE="${C2FX_INCLUDE:?Set C2FX_INCLUDE to the C2FX headers directory}"',
+				'C2FX_ARCHIVE="${C2FX_ARCHIVE:?Set C2FX_ARCHIVE to the portable target encoder archive}"');
+		}
 		return `make BOARD=${this.radio.id}${args.length ? " " + args.join(" ") : ""}`;
 	}
 }

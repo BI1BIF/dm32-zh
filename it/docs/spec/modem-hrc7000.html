@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/modem-hrc7000.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=54d226b4f3">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=166873d582">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/modem-hrc7000.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/modem-hrc7000.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/modem-hrc7000.html">
-<link rel="icon" href="../../../static/img/icon.svg?v=54d226b4f3" type="image/svg+xml">
-<link rel="icon" href="../../../static/img/icon-32.png?v=54d226b4f3" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=54d226b4f3">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=54d226b4f3">
-<link rel="stylesheet" href="../../../static/css/site.css?v=54d226b4f3">
+<link rel="icon" href="../../../static/img/icon.svg?v=166873d582" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=166873d582" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=166873d582">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=166873d582">
+<link rel="stylesheet" href="../../../static/css/site.css?v=166873d582">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
@@ -2651,6 +2651,13 @@ datasheet's &quot;analog receive recording&quot;, on by default in FM):</p>
 Receiver noise reaches full scale (peak 32767) with the reset AF gain (measured).</p>
 <p>RadioFoundry reads it in the system interrupt (<code>platform/hrc7000/fm_rx_audio.c</code>): the DMR glue owns that interrupt and calls
 an FM hook for bit 14, in FM too, and the hook copies each half into a 128 ms ring for the APRS demodulator.</p>
+<p>When the packet channel is audible and a board requests speaker EQ, the speaker timer takes 32-sample chunks
+from this ring with its own cursor. It never advances the decoder's tail. Initial playback uses the first 32 ms
+half and the next FIFO poll and settle (up to 2.2 ms under nominal scheduling). At 8 kHz the hardware FIFO holds
+up to another 8 ms. Late polls skip backlogs above 40 ms. A gap of 10 ms without a push restores direct FM on the
+next poll. Closing squelch, a speaker prompt or leaving FM ends monitoring. Before changing mode or keying the
+transmitter, a pending speaker FIFO drains for up to 8 ms with interrupts enabled. No second capture buffer or
+microphone task is needed. These timings describe the firmware and FIFO; end-to-end acoustic delay needs a radio measurement.</p>
 <hr />
 <h2 id="9-driver-requirements">9. Driver requirements</h2>
 <p>What a working <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> driver does that a first attempt tends to miss. Details are in the sections named.</p>
@@ -2954,10 +2961,10 @@ in the layer 2 timing (LAYER2_CONTROL b5 layer2slot), and any other register tha
 	<div class="wrap footer-row">
 		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.9 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T00:49Z">2026-12-03 00:49 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.10 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=54d226b4f3"></script>
+<script type="module" src="../../../static/js/site.js?v=166873d582"></script>
 
 </body>
 </html>

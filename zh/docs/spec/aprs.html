@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/spec/aprs.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=54d226b4f3">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=166873d582">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/aprs.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/aprs.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/aprs.html">
-<link rel="icon" href="../../../static/img/icon.svg?v=54d226b4f3" type="image/svg+xml">
-<link rel="icon" href="../../../static/img/icon-32.png?v=54d226b4f3" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=54d226b4f3">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=54d226b4f3">
-<link rel="stylesheet" href="../../../static/css/site.css?v=54d226b4f3">
+<link rel="icon" href="../../../static/img/icon.svg?v=166873d582" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=166873d582" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=166873d582">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=166873d582">
+<link rel="stylesheet" href="../../../static/css/site.css?v=166873d582">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -368,12 +368,14 @@ flag is seen. Integer arithmetic only: the float version's soft-float square roo
 <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr> of an HR_C7000 board (no FPU) at 8 kHz.</p>
 <p>Two decision paths run side by side on the same samples, each with its own correlators, clock and HDLC decoder: one
 on the audio as received, one after a high pass (two first-order stages at 700 Hz). A frame either path finds is
-delivered once: the second copy (same length and FCS within a quarter second) is dropped. The correlators span one bit,
-so their passbands are wide, and audio under the tones leaks into the mark correlator. A receiver on an HR_C7000 board getting a flat
+delivered once. The second copy must have the same length and FCS and end within one flag (6.7 ms). Two separate short
+packets can arrive within 250 ms. The correlators integrate about four thirds of a bit, capped at 48 samples. At
+8 kHz this is nine samples, bringing the first null closer to the 1 kHz tone separation. The previous seven-sample
+window let more of a distorted tone into the other detector. A receiver on an HR_C7000 board getting a flat
 transmitter at a strong level had 320-400 Hz 1-10 dB under the tones in its receive audio and decoded 50-80 % of
 the frames with one path; with both, 12 of 12 (measured). The high pass alone costs weak signals (its phase
 shift between the tones moves the tone edges), which is why the received path stays. Both paths together take about
-6 % of that CPU at 8 kHz.</p>
+6 % of that CPU at 8 kHz in the original seven-sample implementation.</p>
 <p>Host sweep (<code>aprsTest --sweep</code>, frames decoded of 100, noise over the full band):</p>
 <div class="table-wrap"><table>
 <thead>
@@ -388,27 +390,30 @@ shift between the tones moves the tone edges), which is why the received path st
 <tbody>
 <tr>
 <td>Flat</td>
-<td>96</td>
 <td>100</td>
 <td>100</td>
-<td>100 (one path: 7)</td>
+<td>100</td>
+<td>100</td>
 </tr>
 <tr>
 <td>De-emphasized (flat transmitter, 750 us receiver)</td>
-<td>98</td>
 <td>100</td>
 <td>100</td>
-<td>99 (one path: 57)</td>
+<td>100</td>
+<td>100</td>
 </tr>
 <tr>
 <td>Pre-emphasized (pre-emphasizing transmitter, flat receiver)</td>
-<td>11</td>
-<td>51</td>
-<td>76</td>
-<td>92 (one path: 0)</td>
+<td>87</td>
+<td>99</td>
+<td>100</td>
+<td>100</td>
 </tr>
 </tbody>
 </table></div>
+<p>The seeded overload regression mixes a 350 Hz tone 3 dB below the packet with 20 dB SNR noise, applies 3× gain
+and clips to signed 16-bit PCM. The original window decoded 58 of 100 packets, the longer window 100. This exercises
+the demodulator on simulated audio. RF front-end overload and on-air sensitivity need separate measurements.</p>
 <p>Squelch gated audio loses the start of a transmission until the squelch opens; the sender's TX delay (flags before
 the frame) covers that. The <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>'s <code>aprs.rx_peak</code>, <code>rx_bits</code> and HDLC counters
 tell missing audio from a demodulator that finds no frame.</p>
@@ -734,10 +739,10 @@ and an FSK modem; a tone generator path can't do it. Not planned for now.</li>
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.0.9 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T00:49Z">2026-12-03 00:49 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.0.10 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=54d226b4f3"></script>
+<script type="module" src="../../../static/js/site.js?v=166873d582"></script>
 
 </body>
 </html>

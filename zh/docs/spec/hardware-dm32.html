@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/spec/hardware-dm32.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=54d226b4f3">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=166873d582">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/hardware-dm32.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/hardware-dm32.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/hardware-dm32.html">
-<link rel="icon" href="../../../static/img/icon.svg?v=54d226b4f3" type="image/svg+xml">
-<link rel="icon" href="../../../static/img/icon-32.png?v=54d226b4f3" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=54d226b4f3">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=54d226b4f3">
-<link rel="stylesheet" href="../../../static/css/site.css?v=54d226b4f3">
+<link rel="icon" href="../../../static/img/icon.svg?v=166873d582" type="image/svg+xml">
+<link rel="icon" href="../../../static/img/icon-32.png?v=166873d582" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=166873d582">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=166873d582">
+<link rel="stylesheet" href="../../../static/css/site.css?v=166873d582">
 <script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -2212,16 +2212,20 @@ detector hears nothing. The FD6818 detects on its own demodulated audio. RadioFo
 FM TX because 0x51 b15 also enables its transmitter. Entering DMR turns the sub-audio off too (<code>fd6818_set_mode</code>), and
 on set-up B puts 0x2E / 0x2F back to the no-tone pair: an FM channel's receive tone left in 0x51 (0x9045) put the tone
 on the 4FSK, and the <abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> bench decoded none of the DMR bursts the radio sent and counted (gotchas 3.19).</p>
-<p>The FM receive audio setting selects the original response, bypasses the 300 Hz receive high-pass (0x9B bit 9), or
-uses the 3 kHz preset from page 25 of the <a href="https://www.scribd.com/document/919618380/index-php">FD6818 programming guide</a>.
-The guide's 300 Hz coefficient pair reduced bass on a DM-32UV, so that preset was retired. The replacement changes
-only the RX high-pass bit, leaving 0x2C and 0x2D untouched. The driver restores the original register values before
-leaving FM voice receive or passing audio to <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr>. The register sequence is host-tested. The acoustic response of
-the bypass still needs measurement on the radio.</p>
-<p>Bass boost combines the RX high-pass bypass and 3 kHz response preset on the FD6818. The normal receive speaker route
-stays in use, with no added capture or playback buffer. The driver restores the original filter settings before TX,
-APRS listening, or a mode change. The <code>board.fm_boost</code> debug value is 2 while these settings are applied and 0 otherwise.
-The register sequence is host-tested. The acoustic response still needs a radio bench check.</p>
+<p>Settings &gt; Sound &gt; Speaker EQ uses the FD6818 receive filters on direct analog voice. Warm bypasses the 300 Hz RX
+high-pass. Deep bass also enables both RX low-pass stages and de-emphasis. Bright applies the 3 kHz lift. Treble boost
+also enables the 300 Hz high-pass and bypasses de-emphasis. Natural restores the chip's original words. Both bass
+profiles may pass sub-audio. The filter control bits are in 0x9B and the 3 kHz coefficients in page 1 registers
+0x21/0x22. The driver leaves the TX fields intact and restores the RX words before an <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> capture, TX, or entry to
+digital mode. The host test checks these register sequences. The acoustic response of the FM and AM audio taps with
+each <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> chip revision needs a bench measurement. <a href="https://www.scribd.com/document/919618380/index-php">FD6818 programming guide, pp. 12–13 and 25–26</a></p>
+<p>Decoded digital voice, locally generated tones and voice prompts pass through a first-order shelving filter on the
+completed 8 kHz speaker mix. Its center is 800 Hz, with asymptotic low/high gains of ±4.5 dB or ±9 dB. Natural
+passes samples unchanged. The mic samples and data modulator have separate paths. The filter uses the speaker
+stream's existing blocks. The hardware-generated FM start sidetone consists of one frequency at a time. Its local
+line-out gain follows the profile at that frequency in steps, then returns to the normal value. The independent
+broadcast receiver uses its own bass switch for Deep bass and Warm. <code>board.fm_boost</code> reads 2 while the direct
+receive path has the Deep bass register settings.</p>
 <h3 id="85-txrx-switching-pa-and-lna">8.5 TX/RX switching, PA and LNA</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -2245,7 +2249,7 @@ The register sequence is host-tested. The acoustic response still needs a radio 
 </tr>
 <tr>
 <td>Each DMR burst</td>
-<td>at the modem <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> TX interrupt: FD6818 0x30 = 0000 then C1FE. A <abbr class="gl" tabindex="0" title="A talk target used for one call and its reply window." data-more="../user/22-glossary.html#t-one-shot">one-shot</abbr> timer started when the burst is armed (in the TX <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> interrupt) fires after the DMR PA delay and then raises the band's PA select and writes DAC B (section 8.6)</td>
+<td>at the modem RF TX interrupt: FD6818 0x30 = 0000 then C1FE. A <abbr class="gl" tabindex="0" title="A talk target used for one call and its reply window." data-more="../user/22-glossary.html#t-one-shot">one-shot</abbr> timer started when the burst is armed (in the TX <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> interrupt) fires after the DMR PA delay and then raises the band's PA select and writes DAC B (section 8.6)</td>
 </tr>
 <tr>
 <td>After each DMR burst</td>
@@ -3249,7 +3253,7 @@ back when AM ends.</p>
 </tr>
 <tr>
 <td>FM RX audio while APRS listens</td>
-<td>0x2F stays 0, so the C7000 hears the FD6818 with the squelch open or shut and copies its FM audio to the <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr> (<code>modem-hrc7000.md</code> 8.5). An open squelch plays FM through the C7000's FM playback (AUDIO_CONTROL bit 6) and the codec line out (<code>boards/dm32/radio_dm32.c</code>, <code>speaker_source</code>) (measured)</td>
+<td>0x2F stays 0, so the C7000 hears the FD6818 with the squelch open or shut. The Natural profile plays live FM through AUDIO_CONTROL bit 6 and the codec line out (measured). Other EQ profiles filter a separate copy of the packet audio for the speaker <abbr class="gl" tabindex="0" title="First in, first out: a queue of data between a producer and a consumer." data-more="../dev/glossary.html#t-fifo">FIFO</abbr>. The decoder keeps the original samples. The direct path plays while capture starts or stalls. The filtered path is host tested (<code>modem-hrc7000.md</code> 8.5).</td>
 </tr>
 <tr>
 <td>FM RX audio</td>
@@ -3257,11 +3261,11 @@ back when AM ends.</p>
 </tr>
 <tr>
 <td>DMR RX audio</td>
-<td>CPU writes 160 bytes of decoded 8 kHz <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> to 0x180000A0 per 10 ms and sets AUDIO_CONTROL bit 5; PCM_rd interrupt (vector 59) asks for the next block; clear with INTERP_CLEAR bit 5</td>
+<td><abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr> writes 160 bytes of decoded 8 kHz <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> to 0x180000A0 per 10 ms and sets AUDIO_CONTROL bit 5; PCM_rd interrupt (vector 59) asks for the next block; clear with INTERP_CLEAR bit 5</td>
 </tr>
 <tr>
 <td>Beeps / prompts</td>
-<td>64 bytes (32 samples, low byte first, 8 kHz) at a time to the prompt <abbr class="gl" tabindex="0" title="First in, first out: a queue of data between a producer and a consumer." data-more="../dev/glossary.html#t-fifo">FIFO</abbr> 0x16000980 while AUDIO_CONTROL bit 31 (<code>ring_full_two</code>) is 0; enable with AUDIO_CONTROL bit 7 (<code>ring_play_ctrl</code>). high byte first sounds distorted (<code>modem-hrc7000.md</code> 8.4); not yet heard on this radio</td>
+<td>64 bytes (32 samples, low byte first, 8 kHz) at a time to the prompt FIFO 0x16000980 while AUDIO_CONTROL bit 31 (<code>ring_full_two</code>) is 0; enable with AUDIO_CONTROL bit 7 (<code>ring_play_ctrl</code>). high byte first sounds distorted (<code>modem-hrc7000.md</code> 8.4); not yet heard on this radio</td>
 </tr>
 <tr>
 <td>Amplifier users</td>
@@ -4304,10 +4308,10 @@ calibration (modem-hrc7000.md 10.4).</p>
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.0.9 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T00:49Z">2026-12-03 00:49 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.0.10 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=54d226b4f3"></script>
+<script type="module" src="../../../static/js/site.js?v=166873d582"></script>
 
 </body>
 </html>

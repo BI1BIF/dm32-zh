@@ -1601,17 +1601,15 @@
   },
   {
    "name": "FM_RX_PROFILE",
-   "title": "FM receive audio profiles",
+   "title": "Speaker EQ",
    "group": "User interface",
-   "help": "Receive-only FM audio profiles on boards with a documented speaker-path equalizer.",
+   "help": "Five local speaker EQ profiles for analog receive, decoded audio and prompts.",
    "needs": {
-    "all": [
-     "FM"
-    ],
+    "all": [],
     "any": []
    },
    "bytes": {},
-   "notes": "Adds the analog receive audio presets and the optional bass processing."
+   "notes": "Five ordered speaker profiles for analog voice, decoded speaker PCM and local sounds."
   },
   {
    "name": "BCAST_FM",
@@ -1930,7 +1928,7 @@
   },
   {
    "name": "MBE2400",
-   "title": "The 2400 bit/s MBE voice codec, compatible with D-STAR's voice frames",
+   "title": "The 2400 bit/s MBE voice codec",
    "group": "Radio and voice",
    "help": "The 2400 bit/s MBE voice codec (core/mbe/mbe2400*, docs/spec/mbe-2400.md), compatible with D-STAR's voice frames: the encoder, the decoder and the frame's FEC on the MBE core. No mode uses the codec yet; the first one turns this on",
    "needs": {
@@ -1941,7 +1939,34 @@
     "DM-1701": "~0*",
     "MD-380": "~0*"
    },
-   "notes": "No mode uses the codec yet, so the link leaves the codec out; the code is about 6 KB, more without P25 (the MBE core) (mbe-2400.md)"
+   "notes": "D-STAR's voice path uses this codec. The linker can omit it when no mode uses it (mbe-2400.md)"
+  },
+  {
+   "name": "DV_TX",
+   "title": "Direct digital voice channels",
+   "group": "Radio and voice",
+   "help": "Direct digital voice channels. The local build supplies a C2FX codec archive.",
+   "needs": {
+    "all": [
+     "DMR",
+     "MBE2400"
+    ],
+    "any": []
+   },
+   "bytes": {},
+   "notes": "YSF DN, D-STAR DV and M17. Requires DMR, MBE2400 and a target C2FX archive (build setup)."
+  },
+  {
+   "name": "STANDBY_LED",
+   "title": "Standby beacon",
+   "group": "User interface",
+   "help": "",
+   "needs": {
+    "all": [],
+    "any": []
+   },
+   "bytes": {},
+   "notes": "Briefly pulses the receive LED after the configured idle interval."
   }
  ],
  "reported": []

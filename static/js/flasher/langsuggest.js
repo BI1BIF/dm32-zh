@@ -93,3 +93,12 @@ export function setStartLanguage(features, sel, code, { include = false } = {}) 
 	if (pick?.name) sel.set(pick.name, true);	// its pack too (the start switch needs it)
 	return pick?.name && sel.on.has(pick.name) ? code : "en";
 }
+
+export const dm32Languages = ["en", "zh"];
+
+export function setDm32Language(features, sel, choice, installing) {
+	const code = choice ?? (installing ? "zh" : startLanguage(features, sel));
+	const selected = setStartLanguage(features, sel, dm32Languages.includes(code) ? code : "en", { include: true });
+	if (selected === "zh") sel.set("CJK_GLYPHS", true);
+	return selected;
+}
