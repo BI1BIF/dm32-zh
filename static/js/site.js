@@ -3,7 +3,7 @@
 // Shared page behavior: the language hint (langhint.js), theme toggle, the narrow-screen menu, the features filter, the home page's carousel, the
 // screenshots page's radio picker.
 
-import { initLanguageHint } from "./langhint.js?v=700fbf7db7";
+import { initLanguageHint } from "./langhint.js?v=54d226b4f3";
 
 const root = document.documentElement;
 
