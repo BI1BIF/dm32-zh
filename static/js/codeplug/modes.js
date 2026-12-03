@@ -7,11 +7,11 @@
 // mode is offered for a new channel only when the radio reports it or the codeplug already holds it; with none, every
 // mode is offered (validation warns once a radio that lacks one connects).
 
-import { t3Kind, t3System } from "./mode_t3.js?v=166873d582";
-import { p25Kind, p25TrunkKind, p25System } from "./mode_p25.js?v=166873d582";
-import { aesKind, aesSystem } from "./mode_aes.js?v=166873d582";
-import { nxdnKind, nxdnSystem } from "./mode_nxdn.js?v=166873d582";
-import { ysfKind, dstarKind, m17Kind } from "./mode_dv.js?v=166873d582";
+import { t3Kind, t3System } from "./mode_t3.js?v=011d05c001";
+import { p25Kind, p25TrunkKind, p25System } from "./mode_p25.js?v=011d05c001";
+import { aesKind, aesSystem } from "./mode_aes.js?v=011d05c001";
+import { nxdnKind, nxdnSystem } from "./mode_nxdn.js?v=011d05c001";
+import { ysfKind, dstarKind, m17Kind } from "./mode_dv.js?v=011d05c001";
 
 // id, the C token, the short name the radio shows, the feature that runs it, its module
 export const KINDS = [
@@ -22,7 +22,7 @@ export const KINDS = [
 	{ id: 5, token: "DMR_AES", short: "AES", feature: "DMR_AES", module: aesKind },
 	{ id: 6, token: "YSF_DN", short: "YSF", feature: "DV_TX", module: ysfKind },
 	{ id: 7, token: "DSTAR", short: "D-STAR", feature: "DV_TX", module: dstarKind },
-	{ id: 8, token: "M17", short: "M17", feature: "DV_TX", module: m17Kind },
+	{ id: 8, token: "M17", short: "M17", feature: "M17_TX", module: m17Kind },
 ];
 
 export const SYSTEM_TYPES = [
@@ -43,7 +43,7 @@ const featureList = (features) => (features == null ? [] : Array.isArray(feature
 // The kinds a new channel may take: those the radio's features name, and those the codeplug already has. Null features
 // (no radio): all of them
 export function offeredKinds(m, features) {
-	if (features == null) return KINDS.slice();
+	if (features == null) return KINDS.filter((k) => k.id !== 8 || m.channels.some((c) => c.kind === 8));
 	const have = featureList(features);
 	return KINDS.filter((k) => have.includes(k.feature) || m.channels.some((c) => c.kind === k.id));
 }

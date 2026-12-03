@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // Digital voice channel tags (docs/spec/digital-voice-tx.md).
-import { grow } from "./modebytes.js?v=166873d582";
+import { grow } from "./modebytes.js?v=011d05c001";
 
 const WIDTH = 10, BYTES = 2 + 2 * WIDTH;
 const field = (p, key) => String(p?.[key] ?? "").trim().toUpperCase();
@@ -12,7 +12,7 @@ function dvKind(id, label, max, chars) {
 	const newParams = () => ({ source: "", destination: "", ...(m17 ? { can: 0 } : {}) });
 	const readCall = (b, at) => String.fromCharCode(...b.subarray(at, at + WIDTH)).split("\0", 1)[0];
 	return {
-		id, label, feature: "DV_TX", ownFreqs: true, defaultTx: true, recordFields: [],
+		id, label, feature: "DV_TX", ownFreqs: true, defaultTx: true, recordFields: [], callsignFields: true,
 		newParams,
 		decode(b) {
 			if (b?.length < BYTES || b?.[0] !== 1) return newParams();
@@ -29,14 +29,15 @@ function dvKind(id, label, max, chars) {
 			return b;
 		},
 		fields: () => [
-			{ key: "source", label: "editor.dv.source", type: "text" },
+			{ key: "source", label: "editor.dv.source", type: "text", help: "editor.dv.source_help" },
 			{ key: "destination", label: "editor.dv.destination", type: "text", help: "editor.dv.destination_help" },
 			...(m17 ? [{ key: "can", label: "editor.dv.can", type: "int", min: 0, max: 15 }] : []),
 		],
 		validate(c, p, problem) {
 			const src = field(p, "source"), dst = field(p, "destination");
-			if ((src || c.tagTx) && !valid.test(src)) problem.err("source", "dv_callsign", { max });
-			if (dst && !valid.test(dst)) problem.err("destination", "dv_callsign", { max });
+			if (!src && c.tagTx) problem.err("source", "dv_source_required", { max });
+			else if (src && !valid.test(src)) problem.err("source", "dv_source_invalid", { max });
+			if (dst && !valid.test(dst)) problem.err("destination", "dv_destination_invalid", { max });
 			if (m17 && (!Number.isInteger(p?.can) || p.can < 0 || p.can > 15))
 				problem.err("can", "range", { min: 0, max: 15 });
 		},

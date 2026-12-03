@@ -4,15 +4,15 @@
 // membership editor for zones and RX group lists. Setters parse what was typed and return an error text, or
 // nothing when the value was taken.
 
-import { h, button } from "../flasher/dom.js?v=166873d582";
-import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js?v=166873d582";
-import { LIMITS, POWER_NAMES } from "../codeplug/records.js?v=166873d582";
-import { refNumber, listenBand, followListen } from "../codeplug/model.js?v=166873d582";
-import { keyValid } from "../codeplug/kv.js?v=166873d582";
-import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js?v=166873d582";
-import { setKind } from "../codeplug/channelmodes.js?v=166873d582";
-import { specField } from "./modefields.js?v=166873d582";
-import { combo, comboText } from "./combo.js?v=166873d582";
+import { h, button } from "../flasher/dom.js?v=011d05c001";
+import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js?v=011d05c001";
+import { LIMITS, POWER_NAMES } from "../codeplug/records.js?v=011d05c001";
+import { refNumber, listenBand, followListen } from "../codeplug/model.js?v=011d05c001";
+import { keyValid } from "../codeplug/kv.js?v=011d05c001";
+import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js?v=011d05c001";
+import { setKind } from "../codeplug/channelmodes.js?v=011d05c001";
+import { specField } from "./modefields.js?v=011d05c001";
+import { combo, comboText } from "./combo.js?v=011d05c001";
 
 // --- Parsers shared by the columns and the forms ---
 
@@ -175,6 +175,15 @@ export function columns(table, m, t, { features = null } = {}) {
 		return { ...c, readOnly: off, format: (v, r) => (off(r) ? "" : format ? format(v, r) : c.type === "select" ? c.options(r).find(([k]) => k === v)?.[1] ?? "" : v) };
 	};
 	const own = (c) => ({ ...c, readOnly: (r) => !ownFreqs(r) });
+	const callColumn = (key, label) => ({
+		key: `dv.${key}`, label: t(label), type: "text",
+		get: (r) => kindMod(r)?.callsignFields ? r.params?.[key] ?? "" : "",
+		set: (r, v) => {
+			if (kindMod(r)?.callsignFields)
+				r.params = { ...r.params, [key]: String(v ?? "").trim().toUpperCase() };
+		},
+		readOnly: (r) => !kindMod(r)?.callsignFields,
+	});
 	// a transmit field on an RX only channel: blank, grayed and locked like a field that doesn't apply (the value is
 	// kept, and shows again when RX Only is cleared). A TX frequency in a receive-only band (an import) is what made
 	// the channel RX only (followListen): that cell stays shown and open, so the frequency can be corrected
@@ -208,6 +217,8 @@ export function columns(table, m, t, { features = null } = {}) {
 			only("dmr", col("colorCode", "editor.col.cc", "select", pick, { options: () => [...Array(16).keys()].map((n) => [n, String(n)]) })),
 			only("dmr", col("timeslot", "editor.col.ts", "select", pick, { options: () => [[1, "1"], [2, "2"]] })),
 			only("dmr", col("contact", "editor.col.contact", "select", pick, { options: () => refOptions(m.contacts, t), format: (v) => refLabel(v, t), sortValue: (r) => refLabel(r.contact, t) })),
+			callColumn("source", "editor.dv.source"),
+			callColumn("destination", "editor.dv.destination"),
 			only("dmr", col("rxList", "editor.col.rx_list", "select", pick, { options: () => refOptions(m.rxLists, t), format: (v) => refLabel(v, t), sortValue: (r) => refLabel(r.rxList, t) })),
 			{ ...col("rxOnly", "editor.col.rx_only", "bool", bool), get: rxOnlyGet, set: (r, v) => rxOnlySet(r, v) },
 			col("zoneSkip", "editor.col.zone_skip", "bool", bool),
