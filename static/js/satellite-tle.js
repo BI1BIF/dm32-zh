@@ -22,7 +22,7 @@ export const SATELLITES = Object.freeze([
 ].map(Object.freeze));
 
 export const DEFAULT_SELECTED_IDS = Object.freeze([25544, 27607, 43017]);
-export const AMSAT_BULLETIN = "https://www.amsat.org/tle/daily-bulletin.txt";
+export const CELESTRAK_AMATEUR = "https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=tle";
 export const MAX_SELECTED_PROFILES = 10;
 
 export function filterFmSatellites(records) {
@@ -123,7 +123,7 @@ function validateRecord(record, now) {
 }
 
 export function buildTleBundle(catalog, selectedIds,
-	{ now = new Date(), provider = AMSAT_BULLETIN, profiles: suppliedProfiles = [] } = {}) {
+	{ now = new Date(), provider = CELESTRAK_AMATEUR, profiles: suppliedProfiles = [] } = {}) {
 	const selected = [...new Set(selectedIds)].sort((a, b) => a - b);
 	if (!selected.length) throw new Error("Select at least one satellite");
 	if (selected.length > MAX_SELECTED_PROFILES) throw new Error(`Select no more than ${MAX_SELECTED_PROFILES} satellites`);

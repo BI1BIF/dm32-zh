@@ -2,10 +2,10 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 
 import {
-	AMSAT_BULLETIN, buildTleBundle, DEFAULT_SELECTED_IDS, MAX_SELECTED_PROFILES, filterFmSatellites,
+	CELESTRAK_AMATEUR, buildTleBundle, DEFAULT_SELECTED_IDS, MAX_SELECTED_PROFILES, filterFmSatellites,
 	parseTleCatalog, SATELLITES,
-} from "./satellite-tle.js?v=011d05c001";
-import { pushSatelliteBundle } from "./satellite-radio.js?v=011d05c001";
+} from "./satellite-tle.js?v=sat20261203";
+import { pushSatelliteBundle } from "./satellite-radio.js?v=sat20261203";
 import {
 	Link, SerialStream, RFOUNDRY_USB, CABLES, browserErrorKey, probe, serialApi, serialSupported,
 } from "./flasher/link.js?v=011d05c001";
@@ -23,7 +23,7 @@ const searchInput = document.getElementById("satellite-tle-search");
 const profileById = new Map(SATELLITES.map((satellite) => [satellite.id, satellite]));
 const RADIO_PORT_FILTERS = [RFOUNDRY_USB, ...CABLES];
 let catalog = null;
-let usingAmsat = false;
+let usingOnline = false;
 const selected = new Set(DEFAULT_SELECTED_IDS);
 
 function selectedIds() {
@@ -39,7 +39,7 @@ function profileValues(selected) {
 }
 
 function makeBundle(source = catalog) {
-	const provider = new URL(providerInput.value.trim());
+	const provider = new URL(usingOnline ? CELESTRAK_AMATEUR : providerInput.value.trim());
 	if (provider.protocol !== "https:" || provider.username || provider.password || provider.hash)
 		throw new Error("Catalog URL must use HTTPS and contain no credentials or fragment");
 	return buildTleBundle(source, selectedIds(), { provider: provider.href, profiles: profileValues(selectedIds()) });
@@ -116,9 +116,9 @@ function renderOptions() {
 	}
 }
 
-function loadText(text, provider, fromAmsat) {
+function loadText(text, provider, fromOnline) {
 	catalog = parseTleCatalog(text);
-	usingAmsat = fromAmsat;
+	usingOnline = fromOnline;
 	providerInput.value = provider;
 	const available = new Set(filterFmSatellites(catalog).map((record) => record.catalog_id));
 	for (const id of selected) if (!available.has(id)) selected.delete(id);
@@ -127,17 +127,15 @@ function loadText(text, provider, fromAmsat) {
 	showReadyState();
 }
 
-async function fetchAmsatText() {
+async function fetchOnlineText() {
 	let response;
 	try {
-		response = await fetch("/api/amsat-tle", { cache: "no-store", headers: { Accept: "text/plain" } });
+		response = await fetch(CELESTRAK_AMATEUR, { cache: "no-store", headers: { Accept: "text/plain" } });
 	} catch (error) {
 		throw new Error(t("tools.satellite.status.fetch_failed", { status: error.message }));
 	}
 	if (!response.ok) {
-		throw new Error(response.status === 404
-			? t("tools.satellite.status.api_not_found")
-			: t("tools.satellite.status.fetch_failed", { status: response.status }));
+		throw new Error(t("tools.satellite.status.fetch_failed", { status: response.status }));
 	}
 	const text = await response.text();
 	if (new TextEncoder().encode(text).length > 1000000)
@@ -145,10 +143,10 @@ async function fetchAmsatText() {
 	return text;
 }
 
-async function refreshAmsat() {
-	if (!usingAmsat) return;
+async function refreshOnline() {
+	if (!usingOnline) return;
 	status.textContent = t("tools.satellite.status.fetching");
-	const refreshed = parseTleCatalog(await fetchAmsatText());
+	const refreshed = parseTleCatalog(await fetchOnlineText());
 	makeBundle(refreshed);
 	catalog = refreshed;
 }
@@ -163,11 +161,11 @@ function setBusy(busy) {
 		control.disabled = busy;
 }
 
-amsatButton.addEventListener("click", async () => {
+async function loadOnline() {
 	setBusy(true);
 	status.textContent = t("tools.satellite.status.fetching");
 	try {
-		loadText(await fetchAmsatText(), AMSAT_BULLETIN, true);
+		loadText(await fetchOnlineText(), CELESTRAK_AMATEUR, true);
 	} catch (error) {
 		catalog = null;
 		buildButton.disabled = true;
@@ -179,7 +177,8 @@ amsatButton.addEventListener("click", async () => {
 		showReadyState();
 		status.textContent = result;
 	}
-});
+}
+amsatButton.addEventListener("click", loadOnline);
 
 fileInput.addEventListener("change", async () => {
 	const file = fileInput.files?.[0];
@@ -192,7 +191,7 @@ fileInput.addEventListener("change", async () => {
 		return;
 	}
 	try {
-		loadText(await file.text(), providerInput.value.trim() || AMSAT_BULLETIN, false);
+		loadText(await file.text(), providerInput.value.trim() || CELESTRAK_AMATEUR, false);
 	} catch (error) {
 		catalog = null;
 		buildButton.disabled = true;
@@ -206,7 +205,7 @@ providerInput.addEventListener("input", showReadyState);
 buildButton.addEventListener("click", async () => {
 	setBusy(true);
 	try {
-		await refreshAmsat();
+		await refreshOnline();
 		const bundle = makeBundle();
 		const filename = `satellites-${new Date().toISOString().slice(0, 10)}.json`;
 		const url = URL.createObjectURL(new Blob([`${JSON.stringify(bundle, null, 2)}\n`], { type: "application/json" }));
@@ -234,7 +233,7 @@ pushButton.addEventListener("click", async () => {
 		setPushProgress("connecting");
 		if (!serialSupported()) throw new Error(t("flash.err.no_serial"));
 		const port = await serialApi().requestPort({ filters: RADIO_PORT_FILTERS });
-		await refreshAmsat();
+		await refreshOnline();
 		const bundle = makeBundle();
 		stream = await SerialStream.open(port);
 		const link = new Link(stream);
@@ -261,6 +260,7 @@ pushButton.addEventListener("click", async () => {
 	}
 });
 showReadyState();
+void loadOnline();
 searchInput.addEventListener("input", () => {
 	options.replaceChildren();
 	renderOptions();
