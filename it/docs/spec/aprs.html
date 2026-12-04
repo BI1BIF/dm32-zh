@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/aprs.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=011d05c001">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81494924d0">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,25 +23,28 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/aprs.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/aprs.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/aprs.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=gallery1" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=gallery1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=gallery1">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=011d05c001">
-<link rel="stylesheet" href="../../../static/css/site.css?v=011d05c001">
-<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81494924d0" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81494924d0" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/site.css?v=81494924d0">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
 <a class="skip" href="#main">Vai al contenuto</a>
 <header class="site-header">
 	<div class="wrap header-row">
-		<a class="brand" href="../../../it/index.html">
-			<span>BI1BIF的<b>DM32 中文优化版</b></span>
-		</a>
+		<a class="brand" href="../../../it/index.html"><b>BI1BIF</b></a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
-		<nav id="site-nav" class="site-nav" aria-label="Principale"><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/codeplug/index.html">Codeplug</a><a href="../../../it/artwork/index.html">Immagini della radio</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti</a><a href="../../../it/tools/index.html">Strumenti</a></nav>
+		<nav id="site-nav" class="site-nav" aria-label="Principale">
+			<a href="../../../it/index.html">Home</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/tools/index.html">Strumenti web</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
 		<div class="header-tools">
 			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/spec/aprs.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/aprs.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/aprs.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/aprs.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
-			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro">◐</button>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
 		</div>
 	</div>
 </header>
@@ -616,14 +619,25 @@ Unknown speed and course have no row. Text is limited to the engine's 24-byte fi
 additional comment text is retained. Detail rows scroll with Up / Down and do not perform actions. If the station
 is evicted, the screen says &quot;No longer in list&quot; and Message still addresses the saved callsign. This detail code
 and the saved callsign are guarded by <code>CONFIG_APRS_RX</code>; the engine storage is unchanged.</p>
-<p><strong>Inbound message notification (<code>CONFIG_APRS_RX</code>).</strong> When <code>ui_svc_aprs_msg_poll</code> (called every UI pass from
+<p><strong>Detailed Home notices (<code>CONFIG_APRS_POPUP</code>).</strong> The receive engine retains separate latest message and station
+snapshots. Each includes a bounded printable TNC2 frame, the decoded station data, comment and the last repeated
+path address when present. A same-callsign frame is a relay notice only when a path address has its repeated bit;
+it remains excluded from the heard station list and from digipeating. These bits and the source are not authenticated.
+The UI consumes message snapshots before station snapshots, uses the same overlay in single and <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr>, and
+does not replace an active message notice with a station notice. On small displays it uses the ordinary notice.
+An uncompressed position weather report may supply wind, temperature, humidity and pressure; absent or malformed
+fields stay unavailable. Compressed weather is left undecoded. The detailed overlay times out after eight seconds.</p>
+<p><strong>Inbound message notification (<code>CONFIG_APRS_RX</code>, without <code>CONFIG_APRS_POPUP</code>).</strong> When <code>ui_svc_aprs_poll</code> (called every UI pass from
 <code>ui_svc_poll</code>) sees <code>aprs_view_t.msg_serial</code> advance, it fires <code>UI_EV_APRS_MESSAGE</code> with the sender's callsign and
 message text. <code>handle_event</code> in <code>ui_app.c</code> raises a <code>UI_BANNER_APRS_MESSAGE</code> banner (8 s, <code>BANNER_MS</code>) that shows
 &quot;APRS message from <callsign>&quot; in the title and the message text in the body, wakes the backlight, and plays a
-message tone and vibration alert if those are on. <code>msg_serial</code> is an integer that wraps; <code>ui_svc_aprs_msg_poll</code> saves
+message tone and vibration alert if those are on. <code>msg_serial</code> is an integer that wraps; <code>ui_svc_aprs_poll</code> saves
 the last-seen serial in a static variable and fires only when it changes, so duplicates and retries produce no
 additional events. The engine sets <code>msg_serial</code>, <code>last_msg_ms</code> and <code>last_msg_from</code> in <code>message_in</code> when a non-duplicate
 message addressed to us is accepted (<code>CONFIG_APRS_RX</code>, guarded).</p>
+<p><strong>Home receive notice (<code>CONFIG_APRS_RX</code>).</strong> The same poll shows the sender's callsign in a brief, silent Home notice
+after a recognized APRS station packet arrives. Messages and third-party packets use the message path. A notice
+wakes the backlight and expires automatically. An active notice or banner, frequency entry, or a transmission suppresses it.</p>
 <p><strong>Home screen last-activity (<code>CONFIG_APRS_RX</code>).</strong> <code>draw_activity</code> reads <code>aprs_view_t.last_msg_ms</code> via
 <code>ui_svc_aprs_view</code>. When <code>last_msg_ms</code> is non-zero and either <code>radio_view_t.last_rx_ms</code> is zero or
 <code>last_msg_ms + 2000 &gt;= last_rx_ms</code> (the APRS reception caused the squelch to close, within the squelch tail), the
@@ -725,7 +739,7 @@ and an FSK modem; a tone generator path can't do it. Not planned for now.</li>
 </ul>
 </div>
 		<nav class="prev-next"></nav>
-		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/main/docs/spec/aprs.md">Vedi il sorgente di questa pagina</a></p>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/aprs.md">Vedi il sorgente di questa pagina</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="In questa pagina">
 		<p class="eyebrow">In questa pagina</p>
@@ -737,12 +751,12 @@ and an FSK modem; a tone generator path can't do it. Not planned for now.</li>
 <footer class="site-footer">
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.11 GMSK test · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.12 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-04T10:52Z">2026-12-04 10:52 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=011d05c001"></script>
+<script type="module" src="../../../static/js/site.js?v=81494924d0"></script>
 
 </body>
 </html>

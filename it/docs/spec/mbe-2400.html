@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/mbe-2400.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=011d05c001">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81494924d0">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,25 +23,28 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/mbe-2400.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/mbe-2400.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/mbe-2400.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=gallery1" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=gallery1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=gallery1">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=011d05c001">
-<link rel="stylesheet" href="../../../static/css/site.css?v=011d05c001">
-<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81494924d0" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81494924d0" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/site.css?v=81494924d0">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
 <a class="skip" href="#main">Vai al contenuto</a>
 <header class="site-header">
 	<div class="wrap header-row">
-		<a class="brand" href="../../../it/index.html">
-			<span>BI1BIF的<b>DM32 中文优化版</b></span>
-		</a>
+		<a class="brand" href="../../../it/index.html"><b>BI1BIF</b></a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
-		<nav id="site-nav" class="site-nav" aria-label="Principale"><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/codeplug/index.html">Codeplug</a><a href="../../../it/artwork/index.html">Immagini della radio</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti</a><a href="../../../it/tools/index.html">Strumenti</a></nav>
+		<nav id="site-nav" class="site-nav" aria-label="Principale">
+			<a href="../../../it/index.html">Home</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/tools/index.html">Strumenti web</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
 		<div class="header-tools">
 			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/spec/mbe-2400.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/mbe-2400.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/mbe-2400.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/mbe-2400.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
-			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro">◐</button>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
 		</div>
 	</div>
 </header>
@@ -57,8 +60,7 @@
 <!-- Copyright (c) 2026 The RadioFoundry Authors -->
 <h1 id="the-2400-bits-mbe-codec">The 2400 bit/s MBE codec</h1>
 <p>A voice codec on the MBE core (<a href="mbe.html">mbe.md</a>): 48 parameter bits a 20 ms frame in a 72-bit frame with <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr> (3600
-bit/s on air). The frames are compatible with D-STAR's voice frames. Switch: <code>CONFIG_MBE2400</code>, off by default; no
-mode uses the codec yet (<a href="../build-config.html">build-config.md</a>). Code: <code>core/mbe/mbe2400.h</code>.</p>
+bit/s on air). The frames are compatible with D-STAR's voice frames. Switch: <code>CONFIG_MBE2400</code>, enabled by CONFIG_DV_TX for D-STAR in this branch (<a href="../build-config.html">build-config.md</a>). Code: <code>core/mbe/mbe2400.h</code>.</p>
 <p>D-STAR is a registered trademark of Icom Incorporated. RadioFoundry is not affiliated with or endorsed by Icom.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -497,7 +499,7 @@ lost frames, the same with 64-bit products and with products from 16-bit halves 
 meant to change the codec's output writes the new CRCs down with the reason.</p>
 </div>
 		<nav class="prev-next"></nav>
-		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/main/docs/spec/mbe-2400.md">Vedi il sorgente di questa pagina</a></p>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/mbe-2400.md">Vedi il sorgente di questa pagina</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="In questa pagina">
 		<p class="eyebrow">In questa pagina</p>
@@ -509,12 +511,12 @@ meant to change the codec's output writes the new CRCs down with the reason.</p>
 <footer class="site-footer">
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.11 GMSK test · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.12 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-04T10:52Z">2026-12-04 10:52 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=011d05c001"></script>
+<script type="module" src="../../../static/js/site.js?v=81494924d0"></script>
 
 </body>
 </html>

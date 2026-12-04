@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/spec/digital-voice-tx.html">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=011d05c001">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81494924d0">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
@@ -23,25 +23,28 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/digital-voice-tx.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/digital-voice-tx.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/digital-voice-tx.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=gallery1" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=gallery1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=gallery1">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=011d05c001">
-<link rel="stylesheet" href="../../../static/css/site.css?v=011d05c001">
-<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81494924d0" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81494924d0" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/site.css?v=81494924d0">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
 <a class="skip" href="#main">Saltar al contenido</a>
 <header class="site-header">
 	<div class="wrap header-row">
-		<a class="brand" href="../../../es/index.html">
-			<span>BI1BIF的<b>DM32 中文优化版</b></span>
-		</a>
+		<a class="brand" href="../../../es/index.html"><b>BI1BIF</b></a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
-		<nav id="site-nav" class="site-nav" aria-label="Principal"><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/codeplug/index.html">Codeplug</a><a href="../../../es/artwork/index.html">Imágenes de la radio</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/docs/index.html" aria-current="page">Documentación</a><a href="../../../es/tools/index.html">Herramientas</a></nav>
+		<nav id="site-nav" class="site-nav" aria-label="Principal">
+			<a href="../../../es/index.html">Inicio</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/tools/index.html">Herramientas web</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/docs/index.html" aria-current="page">Documentación DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
 		<div class="header-tools">
 			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../docs/spec/digital-voice-tx.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/digital-voice-tx.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/digital-voice-tx.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/digital-voice-tx.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
-			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro">◐</button>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
 		</div>
 	</div>
 </header>
@@ -60,6 +63,9 @@
 <a href="air-interface.html">air session</a> on PTT, encodes microphone audio in 20 ms blocks, then drains the queued voice
 and protocol terminator before unkeying. The encoders are the stock <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> service for System Fusion DN,
 the firmware's MBE2400 for D-STAR DV, and C2FX for M17.</p>
+<p>After the channel passes its transmit checks and the header is queued, the local talk-permit tone plays before
+keying. The default is one 80 ms tone. The <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="../user/22-glossary.html#t-radio-check">radio checks</abbr> the speaker queue on radio ticks and bounds the wait at
+400 ms, as for a <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> permit. Releasing PTT during the tone cancels keying. Muting the permit skips the wait.</p>
 <p>The idle channel owns a separate <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> session. PTT closes it before opening the transmit session and
 unkeying reopens the receiver. The modem task finds sync, checks the mode's framing, and queues compressed
 20 ms voice units. The audio task decodes the units to speaker <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr>. A valid voice stream opens RX, the green
@@ -93,14 +99,34 @@ unkeying reopens the receiver. The modem task finds sync, checks the mode's fram
 <p>The transmit buffers use the bit order in <code>core/air/air_syms.h</code>. M17 and YSF already use its dibit mapping.
 For D-STAR, a set bit maps to the positive outer symbol and a clear bit to the negative outer symbol.
 The initial D-STAR buffer has 739 valid bits. Its final five padding bits must be skipped when joining it to
-the first voice unit.</p>
-<p>The <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> provider must be checked per mode. The existing <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> path sends its own RRC pulse with roll-off 0.2.
+the first voice unit.
+The coded radio header fills the 24-row matrix by columns and goes over the air by rows
+(coded bits 0, 24, 48 and so on). The first twelve rows have 28 entries and the remaining
+twelve have 27. The last 72-bit voice unit is followed directly by the 48-bit end marker.
+Each D-STAR superframe also repeats the 41-byte simplex radio header, including its FCS,
+in nine type-5 slow-data blocks. A receiver joining late can recover the callsigns; this
+does not establish that the <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> modulation is accepted by a particular receiver.</p>
+<p>The RF provider must be checked per mode. The existing <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> path sends its own RRC pulse with roll-off 0.2.
 This matches the specified YSF pulse shape, which uses 2700 Hz outer deviation. M17 specifies RRC with
 roll-off 0.5 and outer deviation 2400 Hz.
 D-STAR interoperable GMSK needs Gaussian shaping and nominal outer deviation 1200 Hz. Measure the actual
 waveform and verify that a reference receiver recovers callsign, continuous speech and the end of the call.
 Check the codec bit order for YSF and the worst-case microphone-to-frame time and memory use for all three on
 the target.</p>
+<p>The experimental <code>air_gmsk</code> sampler generates BT 0.5 at 8 kHz: three 4800-symbol/s inputs produce five samples,
+with one following symbol as lookahead. Its streaming reader preserves its phase across output buffers and source
+stalls. The host test takes a D-STAR header and 84 voice frames through the sampler and the receive soft modem. This
+is a software loopback, not an RF measurement. The experimental HR_C7000 transmit path routes the sampler to FM
+transmit <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> for the 4800-symbol/s, two-level BT 0.5 profile. It writes the half selected for the <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr>, high byte
+first; its interrupt timing, level and RF route remain unverified on hardware.</p>
+<p>Each FM transmit RAM half is 256 samples, or 32 ms. The symbol queue's 144-symbol chunks are 30 ms at 4800 symbols/s,
+so chunk boundaries and RAM-half boundaries do not coincide. The sampler's staged half retains a partial buffer on a
+source stall and reuses caller-owned storage; after a real-time underrun the transmitter aborts rather than replaying
+stale samples. Two training halves allow the asynchronous RF sequence to settle; the final half is drained before
+the <abbr class="gl" tabindex="0" title="Power amplifier: the stage that boosts the transmit signal to the output power." data-more="../dev/glossary.html#t-pa">PA</abbr> drops. On one DM32, the GMSK FM transmit coefficient 0x18 allowed an IC-705 to decode speech where 0x25
+reported non-DV. An IC-705 IF recording fitted the 0x18 test near 1.24 kHz, but the receiver chain was not
+calibrated. This is one simplex test, not a calibrated deviation, weak-signal, repeater, or long-call qualification.
+The FM TX audio filter, pre-emphasis, deviation and simultaneous mic capture require further on-air checks.</p>
 <p>The <code>CONFIG_AIR_RAW</code> bench build includes the transmit profiles in the read-only <code>air status</code> report. The
 HR_C7000 provider fit test uses the same profiles: it accepts the nominal DN shaping and reports a pulse shape
 approximation for M17 and D-STAR. This measures profile compatibility in code. An RF waveform and reference
@@ -126,13 +152,22 @@ target build so the <abbr class="gl" tabindex="0" title="Real-time operating sys
 whose nominal TX pulse differs from the mode's specification in a bench build. Air interoperability requires
 hardware measurements with a reference receiver.</p>
 <p>The System Fusion receiver checks FICH and recovers the five DN voice units with their rolling callsigns.
-The D-STAR receiver checks the radio header FCS and can also enter at the slow-data sync.
+The D-STAR receiver checks the radio header FCS. For headerless late entry it waits for two slow-data
+syncs of the same polarity 420 ms apart. Between markers it keeps the voice boundaries, including across
+one missed marker. Matching a binary Gaussian sync allows the lower amplitude of alternating bits
+relative to sustained bits after the <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> filter. The four-level sync criteria stay independent.
+An independent 48 kHz discriminator recording, low-pass filtered and resampled to 8 kHz, yielded a valid
+header and 1,005 voice frames through the software modem. This is a receive replay.
+<a href="https://github.com/f4exb/dsdcc/blob/master/samples/dstar_f1zil_1.dis">Discriminator test signal</a>.
 M17 verifies a link setup frame or reassembles it from the six rolling LICH fragments. It plays clear Codec 2
 3200 voice on the configured CAN and drains the decoder tail on the end flag.
-Host tests feed all three from sync through the speaker path and exercise both <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> polarities.
+Host tests feed all three from sync through the speaker path and exercise both receive polarities.
 After a long M17 payload gap, two consecutive frame numbers allow late entry again. The receiver validates
 the link information and CAN before resuming audio. A single out-of-sequence frame is discarded.
-RF sensitivity, weak-signal behavior and actual timing require reference radios or captures.</p>
+RF sensitivity, weak-signal behavior and actual timing require reference radios or captures.
+For an on-radio continuity check, select a single-watch channel and run <code>tests/hil/test_digital_voice.py</code> with
+<code>RFOUNDRY_HIL_DV_RX</code> set to <code>dstar</code>, <code>ysf_dn</code> or <code>m17</code>. Send a voice call of at least five seconds from a separate
+reference station. The test checks that decoded RX stays open on the selected mode throughout four seconds.</p>
 <h2 id="m17-encoder-bench">M17 encoder bench</h2>
 <p>An isolated host test with the MIT-licensed c2fx encoder at <code>7306c916</code> passed two voice runs of 540 and
 539 input blocks. An independent frame reader checked link setup, all six link information chunks,
@@ -153,7 +188,7 @@ sections 3.2, 4.2 and 4.5.</li>
 </ul>
 </div>
 		<nav class="prev-next"></nav>
-		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/main/docs/spec/digital-voice-tx.md">Ver el código fuente de esta página</a></p>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/digital-voice-tx.md">Ver el código fuente de esta página</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="En esta página">
 		<p class="eyebrow">En esta página</p>
@@ -165,12 +200,12 @@ sections 3.2, 4.2 and 4.5.</li>
 <footer class="site-footer">
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación</a></p>
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.11 GMSK test · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.12 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-04T10:52Z">2026-12-04 10:52 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=011d05c001"></script>
+<script type="module" src="../../../static/js/site.js?v=81494924d0"></script>
 
 </body>
 </html>

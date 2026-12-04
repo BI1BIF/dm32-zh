@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/ui.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=011d05c001">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81494924d0">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,25 +23,28 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/ui.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/ui.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/ui.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=gallery1" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=gallery1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=gallery1">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=011d05c001">
-<link rel="stylesheet" href="../../../static/css/site.css?v=011d05c001">
-<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81494924d0" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81494924d0" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=81494924d0">
+<link rel="stylesheet" href="../../../static/css/site.css?v=81494924d0">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
 <a class="skip" href="#main">Vai al contenuto</a>
 <header class="site-header">
 	<div class="wrap header-row">
-		<a class="brand" href="../../../it/index.html">
-			<span>BI1BIF的<b>DM32 中文优化版</b></span>
-		</a>
+		<a class="brand" href="../../../it/index.html"><b>BI1BIF</b></a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
-		<nav id="site-nav" class="site-nav" aria-label="Principale"><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/codeplug/index.html">Codeplug</a><a href="../../../it/artwork/index.html">Immagini della radio</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti</a><a href="../../../it/tools/index.html">Strumenti</a></nav>
+		<nav id="site-nav" class="site-nav" aria-label="Principale">
+			<a href="../../../it/index.html">Home</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/tools/index.html">Strumenti web</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
 		<div class="header-tools">
 			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/spec/ui.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/ui.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/ui.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/ui.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
-			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro">◐</button>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
 		</div>
 	</div>
 </header>
@@ -85,6 +88,14 @@ the code is laid out, who owns the data behind each screen, and how the UI is te
 </tbody>
 </table></div>
 <h2 id="1-layout">1. Layout</h2>
+<p><code>CONFIG_UI_SPECTRUM</code> adds a long-0 spectrum screen. It holds the settings store via a radio detour, blocks transmissions,
+temporarily uses the FM <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>, and samples 41 settled <abbr class="gl" tabindex="0" title="Received signal strength indicator: how strong the received signal is, in dBm." data-more="../user/22-glossary.html#t-rssi">RSSI</abbr> points, spaced 6.25, 12.5, 25 or 50 kHz apart. The screen's waterfall stores
+a line after each half sweep, mixing the most recent samples from each half. Alternating points are sampled first; missing interior points are interpolated for display until measured; the channel knob moves the center and Up / Down change the spacing. Changing spacing clears old measurements. Leaving enqueues the detour return and keeps the
+<abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> block until the radio task acknowledges the return. A backstop restores the home state if the UI stops.
+On a center change, the overlapping spectrum and waterfall columns move with their frequencies and only the new edge
+columns are cleared; sampling starts at the newly exposed edge. A zero RSSI following a retune is not a measurement.
+The receiver is occupied while sweeping; the result is not simultaneous I/Q spectrum. <code>uiSpectrumTest</code> covers the
+entry, cancellation before a queued mark, sweep and knob. Analog, digital and dual-watch restoration need radio tests.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -155,7 +166,7 @@ class's small font (24 characters a line) and takes the 160 px class's channel a
 (name, then &quot;<abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">TG</abbr> 91 11s ago&quot;) where it has the rows for them, else one line where the name gives way first; a single
 line (&quot;No calls heard yet&quot;) is centered in the region. While a hardware option is pending (<code>board_hwopt_pending</code>: one
 the board asks for, or one waiting for a restart) the idle region says so first, in the warning color (&quot;Set: Board
-revision&quot;, or &quot;Restart to apply&quot;), with &quot;<abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">Transmit</abbr> waits for it&quot; under it where there is a second line, and the hint
+revision&quot;, or &quot;Restart to apply&quot;), with &quot;Transmit waits for it&quot; under it where there is a second line, and the hint
 row gives the place to set it (&quot;Settings&gt;Advanced&gt;Hardware&quot;) or &quot;Turn the radio off and on&quot;. PTT then shows the same
 reason (<code>TXDENY_HWOPT</code>). Text that doesn't fit is shortened (an alternate, the name
 dropped, then an ellipsis), never drawn in a smaller font.</p>
@@ -185,7 +196,7 @@ banner shows two lines of the message from the inbox.</li>
 <li>Home's talk target line (DMR target or FM frequency) drops to the small font as a whole, then takes the target's
 short form; a frequency is never shortened. An FM channel's line is its RX frequency and a repeater's offset
 (&quot;147.060 MHz +600k&quot;, no arrow), which drops &quot; MHz&quot;, then the offset. While PTT is held (transmitting or refused),
-and in the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>, the line is the arrow and the TX frequency. A trunked P25 channel's line is the follower's state
+and in the VFO, the line is the arrow and the TX frequency. A trunked P25 channel's line is the follower's state
 (<a href="p25-trunking.html">p25-trunking.md</a> 7); idle on the control channel of a system that can't transmit (listen only,
 or blocked) it is <code>WORD_RX_ONLY</code> in the warning color, as an RX-only channel's is. Large-text Home picks the
 largest font each line fits in, and takes the short form before it would go below the medium font. The short form
@@ -210,6 +221,10 @@ with ordinary content.</p>
 informational nor disabled. If every row is one or the other, select the first disabled row (a text row is never
 focused). Returning with Back preserves the parent focus; manual navigation can still reach disabled rows to explain
 why they are unavailable.</p>
+<p>YSF, D-STAR and M17 keep all nine numbered Quick settings positions. Unused controls keep their labels and
+show a dash in the disabled color. Digits and manual navigation can focus them; selecting one gives a hint.</p>
+<p>On panels with the wide clock strip, an RSSI-only change does not repaint Quick, the Hub, Tools, Settings
+or its group lists. Radio state changes still refresh these screens. Home and Diagnostics keep live RSSI.</p>
 <p>Core code never includes a board header and never tests a radio define. What differs by radio comes from the board
 descriptor: the display geometry and insets (<code>hal_display_t</code>), and the key map (<code>board.keymap</code>), which turns keys
 into logical actions (<code>hal_input.h</code>).</p>
@@ -401,7 +416,7 @@ without its label, for the cursor's steps. With 1024 channels a key took 0.34 s 
 <tr>
 <td>Speaker EQ</td>
 <td><code>speaker-eq</code></td>
-<td>Settings &gt; Sound &gt; Speaker EQ opens on the active profile. Up moves toward Deep bass and down toward Treble boost. OK applies and saves the selected profile. Back returns without changing it.</td>
+<td>Settings &gt; Sound &gt; Speaker EQ opens on the active profile. FM Bass B and A sit above Deep bass for analog FM listening comparisons. Down moves toward Treble boost. OK applies and saves the selected profile. Back returns without changing it.</td>
 </tr>
 <tr>
 <td>Language</td>
@@ -1558,7 +1573,7 @@ the window, Reply cancel or a new manual target end it.</li>
 </ul>
 </div>
 		<nav class="prev-next"></nav>
-		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/main/docs/spec/ui.md">Vedi il sorgente di questa pagina</a></p>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/ui.md">Vedi il sorgente di questa pagina</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="In questa pagina">
 		<p class="eyebrow">In questa pagina</p>
@@ -1570,12 +1585,12 @@ the window, Reply cancel or a new manual target end it.</li>
 <footer class="site-footer">
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti</a></p>
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.11 GMSK test · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.12 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-04T10:52Z">2026-12-04 10:52 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=011d05c001"></script>
+<script type="module" src="../../../static/js/site.js?v=81494924d0"></script>
 
 </body>
 </html>

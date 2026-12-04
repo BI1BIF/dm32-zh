@@ -17,51 +17,51 @@
 // on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already runs RadioFoundry, #sim for the
 // first radio on stock firmware. The fake is built from the board's data.
 
-import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js?v=011d05c001";
-import { unzip } from "./zip.js?v=011d05c001";
-import * as stockfw from "./stockfw.js?v=011d05c001";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=011d05c001";
-import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=011d05c001";
-import { confirmNoCodec } from "./nocodec.js?v=011d05c001";
-import { makePlan, KEEP, MERGE } from "./plan.js?v=011d05c001";
-import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=011d05c001";
-import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=011d05c001";
-import { verify, segments, forDevBuild } from "./manifest.js?v=011d05c001";
-import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=011d05c001";
-import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=011d05c001";
-import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=011d05c001";
-import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=011d05c001";
-import { Selection } from "./select.js?v=011d05c001";
-import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=011d05c001";
-import { tooBig } from "./buildfit.js?v=011d05c001";
-import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=011d05c001";
-import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=011d05c001";
-import { readBootKey } from "./bootkey.js?v=011d05c001";
-import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=011d05c001";
-import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=011d05c001";
-import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=011d05c001";
-import { stepHistory } from "./stephistory.js?v=011d05c001";
-import * as c7ui from "./c7000ui.js?v=stockguide1";
-import { variantWarning, variantVerdict } from "./iapui.js?v=011d05c001";
-import { groups as variantGroups } from "./variant.js?v=011d05c001";
-import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=011d05c001";
-import { APP_ENTRY } from "./iap.js?v=011d05c001";
-import { slotBytes, locateCodec } from "./c7000.js?v=011d05c001";
-import { Stub, StubError } from "./stub.js?v=011d05c001";
-import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=011d05c001";
-import { f4LoaderReader } from "./readers.js?v=011d05c001";
-import * as openfw from "./openfw.js?v=011d05c001";
-import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=011d05c001";
-import * as diag from "../diag.js?v=011d05c001";
-import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=011d05c001";
-import * as adapter from "./adapter.js?v=011d05c001";
-import * as crumbs from "./trail.js?v=011d05c001";
-import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=011d05c001";
-import { showBetaNotice } from "./beta.js?v=011d05c001";
-import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=011d05c001";
-import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=011d05c001";
-import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=011d05c001";
-import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=011d05c001";
+import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js?v=81494924d0";
+import { unzip } from "./zip.js?v=81494924d0";
+import * as stockfw from "./stockfw.js?v=81494924d0";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=81494924d0";
+import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=81494924d0";
+import { confirmNoCodec } from "./nocodec.js?v=81494924d0";
+import { makePlan, KEEP, MERGE } from "./plan.js?v=81494924d0";
+import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=81494924d0";
+import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=81494924d0";
+import { verify, segments, forDevBuild } from "./manifest.js?v=81494924d0";
+import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=81494924d0";
+import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=81494924d0";
+import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=81494924d0";
+import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=81494924d0";
+import { Selection } from "./select.js?v=81494924d0";
+import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=81494924d0";
+import { tooBig } from "./buildfit.js?v=81494924d0";
+import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=81494924d0";
+import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=81494924d0";
+import { readBootKey } from "./bootkey.js?v=81494924d0";
+import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=81494924d0";
+import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=81494924d0";
+import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=81494924d0";
+import { stepHistory } from "./stephistory.js?v=81494924d0";
+import * as c7ui from "./c7000ui.js?v=81494924d0";
+import { variantWarning, variantVerdict } from "./iapui.js?v=81494924d0";
+import { groups as variantGroups } from "./variant.js?v=81494924d0";
+import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=81494924d0";
+import { APP_ENTRY } from "./iap.js?v=81494924d0";
+import { slotBytes, locateCodec } from "./c7000.js?v=81494924d0";
+import { Stub, StubError } from "./stub.js?v=81494924d0";
+import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=81494924d0";
+import { f4LoaderReader } from "./readers.js?v=81494924d0";
+import * as openfw from "./openfw.js?v=81494924d0";
+import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=81494924d0";
+import * as diag from "../diag.js?v=81494924d0";
+import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=81494924d0";
+import * as adapter from "./adapter.js?v=81494924d0";
+import * as crumbs from "./trail.js?v=81494924d0";
+import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=81494924d0";
+import { showBetaNotice } from "./beta.js?v=81494924d0";
+import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=81494924d0";
+import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=81494924d0";
+import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=81494924d0";
+import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=81494924d0";
 
 // ---------------------------------------------------------------------------------------------------------------
 // strings and DOM
@@ -892,8 +892,9 @@ function startView() {
 	return h("div", { class: "flasher" },
 		...support,
 		panel(t("flash.start.title"),
-			h("div", { class: "choice-grid" }, choice("update", "⟳"), choice("install", "⤓"), choice("backup", "⎘"), choice("restore", "↺"), choice("restart", "⏻"),
-				choice("help", "?"))),
+			h("div", { class: "choice-grid" }, choice("install", "⤓"), choice("update", "⟳"))),
+		h("section", { id: "backup-restore" }, panel(t("dm32.backup_restore"),
+			h("div", { class: "choice-grid" }, choice("backup", "⎘"), choice("restore", "↺"), choice("restart", "⏻"), choice("help", "?")))),
 		h("details", { class: "small" }, h("summary", {}, t("flash.start.privacy_title")), h("p", {}, t("flash.start.privacy"))),
 		h("p", { class: "small muted" }, S.sim ? h("a", { href: "#", onclick: (e) => { e.preventDefault(); location.hash = ""; location.reload(); } }, t("flash.sim.leave"))
 			: simLinks()));
@@ -3130,46 +3131,28 @@ function notePlan(p, prof = null) {
 	diag.note(line);
 }
 
-// For a problem report (report.js, problemreport.js): what the page decided and the files involved, by hash only
-function reportMeta() {
-	const file = (role, name, data, sha, id) => (data ? { role, name: String(name || "").slice(0, 200), len: data.length, sha256: sha || undefined, id: id || undefined } : null);
-	const files = [
-		file("stock", S.stock?.name, S.stock?.data, S.stock?.info?.sha, S.stock ? logId(S.stock) : null),
-		file("readout", "internal-flash.bin", S.readoutBytes, S.readout?.sha256, S.readout?.id),
-		file("backup", S.lastBackup?.name, S.lastBackup?.data, null, null),
-	].filter(Boolean);
-	const last = diag.lastError();
-	return {
-		tool: "web", tool_version: S.data?.site?.version || S.data?.site?.git || "", board: S.board?.id || S.radio?.id || "", task: S.task || "",
-		step: String(stepsFor()?.[S.step] ?? S.step ?? ""), flash_id: S.lastFlashId || undefined, adapter: S.adapter || undefined,
-		// no step's verdict and no error: the user reports on their own, e.g. a page that stopped answering
-		result: S.reportResult || (last ? "failed" : "problem"), error: last ? `${last.stage}: ${last.message}` : undefined,
-		decisions: { codec_mode: S.decision?.mode || "", codec_source: S.decision ? S.decision.source || "stock" : "", key_source: S.keySource || "",
-			plan: (S.planText || "").slice(0, 300), files },
-	};
-}
-
-// The files the user can attach to a problem report, all checked: the vendor file picked, the internal flash read, the
-// backup the page made
+// The user can opt in to including a file in the diagnostic download.
 function reportAttachments() {
 	const out = [];
-	if (S.picked?.data) out.push({ name: S.picked.name, kind: "stock", size: S.picked.data.length, checked: true,
+	if (S.picked?.data) out.push({ name: S.picked.name, kind: "stock", size: S.picked.data.length,
 		label: t("report.attach_stock", { name: S.picked.name }), data: () => S.picked.data });
-	if (S.readoutBytes) out.push({ name: "internal-flash.bin", kind: "readout", size: S.readoutBytes.length, checked: true,
+	if (S.readoutBytes) out.push({ name: "internal-flash.bin", kind: "readout", size: S.readoutBytes.length,
 		label: t("report.attach_readout"), data: () => S.readoutBytes });
 	// the program memory read through a stock build the page had not loaded its stub through before (c7000ui.js)
-	if (S.stockRead?.data) out.push({ name: S.stockRead.name, kind: "stock", size: S.stockRead.data.length, checked: true,
+	if (S.stockRead?.data) out.push({ name: S.stockRead.name, kind: "stock", size: S.stockRead.data.length,
 		label: t("report.attach_stock_read", { name: S.stockRead.name }), data: () => S.stockRead.data });
-	if (S.lastBackup?.data) out.push({ name: S.lastBackup.name, kind: "backup", size: S.lastBackup.data.length, checked: true,
+	if (S.lastBackup?.data) out.push({ name: S.lastBackup.name, kind: "backup", size: S.lastBackup.data.length,
 		label: t("report.attach_backup", { name: S.lastBackup.name }), data: () => S.lastBackup.data });
 	return out;
 }
 
 function reportContext() {
 	const p = S.now?.probe;
+	const last = diag.lastError();
 	return {
 		adapter: S.adapter ? adapter.describe(S.adapter) : null,
 		task: S.task, step: stepsFor()?.[S.step] ?? S.step, radio: S.radio?.id || null, board: S.board?.id || null, sim: !!S.sim,
+		result: S.reportResult || (last ? "failed" : "problem"), plan: S.planText || null,
 		version: VERSION_REF || null,
 		firmware: S.firmware ? { source: S.firmware.source, version: S.firmware.manifest?.version, git: S.firmware.manifest?.git } : null,
 		now: S.now ? { kind: S.now.kind, openfw: !!S.now.openfw, version: S.now.version || null, board: p?.board, git: p?.git, features: p?.features, codec: p?.codec } : null,
@@ -3335,9 +3318,6 @@ function stockRecovery(go) {
 	}, { task: "restore", source: "stock", radio: S.board.id, firmware: "stock" });
 }
 
-// practice mode (#sim...): a problem report is answered in the page, nothing sent, also before the simulation is up
-const SIM_HASH = /(?:^#|&)sim(?:=|&|$)/;
-
 // ---------------------------------------------------------------------------------------------------------------
 // the manual install kit (manual.js): in place of a step this browser can't run, and under a failed install
 
@@ -3372,13 +3352,7 @@ function kitView(api) {
 // ---------------------------------------------------------------------------------------------------------------
 
 async function main() {
-	showBetaNotice();	// before the data loads: the first thing a visitor reads, once per session
-	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments, backend: { api: API, meta: reportMeta, practice: () => !!S.sim || SIM_HASH.test(location.hash) } });
-	if (!FLASH_LOG) document.getElementById("flash-log-off")?.replaceWith(t("flash.log.is_off"));
-	// the privacy contact is put together here, so address scrapers don't find it in the page or the repository
-	const mail = ["tseuqer-ycavirp-rdo", "moc.relwofrecneps"].map((x) => [...x].reverse().join("")).join("@");
-	const a = document.getElementById("privacy-mail");
-	if (a) { a.href = `mailto:${mail}`; a.textContent = mail; }
+	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments });
 	try {
 		S.data = await loadData();
 	} catch (e) {
@@ -3430,12 +3404,17 @@ async function main() {
 	if (/(?:^#|&)update(?:&|$)/.test(location.hash)) {
 		S.task = "update";
 		S.step = 0;
+	} else if (/(?:^#|&)install(?:&|$)/.test(location.hash)) {
+		S.task = "install";
+		document.getElementById("stock-guide").open = true;
 	} else if (r && available(r, "install")) {
 		S.task = "install";
 		selectRadio(r);
 		S.step = 1;
 	}
 	render();
+	if (location.hash === "#backup-restore") document.getElementById("backup-restore")?.scrollIntoView();
+	showBetaNotice();
 }
 
 main();

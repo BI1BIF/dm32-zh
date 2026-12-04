@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/dev/adding-a-radio.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=011d05c001">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81494924d0">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,25 +23,28 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/adding-a-radio.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/adding-a-radio.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/adding-a-radio.html">
-<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=gallery1" type="image/jpeg">
-<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=gallery1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=gallery1">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=011d05c001">
-<link rel="stylesheet" href="../../static/css/site.css?v=011d05c001">
-<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=81494924d0" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=81494924d0" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=81494924d0">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=81494924d0">
+<link rel="stylesheet" href="../../static/css/site.css?v=81494924d0">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 	<div class="wrap header-row">
-		<a class="brand" href="../../index.html">
-			<span>BI1BIF的<b>DM32 中文优化版</b></span>
-		</a>
+		<a class="brand" href="../../index.html"><b>BI1BIF</b></a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
-		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../artwork/index.html">Radio artwork</a><a href="../../screenshots/index.html">Screenshots</a><a href="../../docs/index.html" aria-current="page">Docs</a><a href="../../tools/index.html">Tools</a></nav>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="../../index.html">Home</a><a href="../../flash/index.html">Install</a><a href="../../tools/index.html">Web Tools</a><a href="../../screenshots/index.html">Screen Preview</a><a href="../../docs/index.html" aria-current="page">DM32 Docs</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
 		<div class="header-tools">
 			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="../../docs/dev/adding-a-radio.html" aria-current="true" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/docs/dev/adding-a-radio.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/docs/dev/adding-a-radio.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/docs/dev/adding-a-radio.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
-			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark"><span class="icon icon-moon" aria-hidden="true"></span></button>
 		</div>
 	</div>
 </header>
@@ -151,7 +154,7 @@ as a higher power version with swapped pins, are a <code>BUILD_OPTIONS</code> ch
 <p>Look at the boards on your platform for a model (<code>tools/boards.py list --platform &lt;p&gt;</code>; their chips are in
 <a href="../spec/radios.html">radios.md</a>).</p>
 <h2 id="board_t">board_t</h2>
-<p><a href="https://github.com/BI1BIF/dm32-zh/blob/main/hal/board.h">hal/board.h</a> defines it. The fields:</p>
+<p><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/hal/board.h">hal/board.h</a> defines it. The fields:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -218,7 +221,7 @@ as a higher power version with swapped pins, are a <code>BUILD_OPTIONS</code> ch
 </tr>
 <tr>
 <td><code>gps</code></td>
-<td>With <code>CAP_GPS</code>: the GPS receiver (<a href="https://github.com/BI1BIF/dm32-zh/blob/main/hal/hal_gps.h">hal_gps.h</a>): whether the module was heard, and its power for Settings &gt; Location &gt; GPS. The platform drivers export one (<code>stm32_gps</code>, <code>hrc_gps</code>); the board gives them its <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="glossary.html#t-uart">UART</abbr> and a power hook</td>
+<td>With <code>CAP_GPS</code>: the GPS receiver (<a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/hal/hal_gps.h">hal_gps.h</a>): whether the module was heard, and its power for Settings &gt; Location &gt; GPS. The platform drivers export one (<code>stm32_gps</code>, <code>hrc_gps</code>); the board gives them its <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="glossary.html#t-uart">UART</abbr> and a power hook</td>
 </tr>
 </tbody>
 </table></div>
@@ -341,13 +344,13 @@ Other vendors' radios (AnyTone's among them) likely do the same.</li>
 <li>Add <code>boards/&lt;b&gt;/board.toml</code> with <code>[status] level = &quot;bring-up&quot;</code>, a <code>summary</code> and <code>[docs] hardware</code>. A bring-up page
 (<code>docs/testing/&lt;b&gt;-bringup.md</code>, <code>[docs] bringup</code>) is optional; with one, the README links the radio to it.</li>
 <li><code>tools/bringup.py list --radio &lt;b&gt;</code> shows the checklist: every feature of
-<a href="https://github.com/BI1BIF/dm32-zh/blob/main/tests/hil/features.toml">tests/hil/features.toml</a> the board builds, <code>n/a</code> for its <code>BOARD_UNSUPPORTED</code>
+<a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/tests/hil/features.toml">tests/hil/features.toml</a> the board builds, <code>n/a</code> for its <code>BOARD_UNSUPPORTED</code>
 switches and <code>not written</code> for its <code>BOARD_NOT_WRITTEN</code> ones. Each needs a reason in <code>config.mk</code>; a feature built
 but known not to work yet gets a <code>[features]</code> entry in <code>board.toml</code> (<code>state = &quot;unsupported&quot;</code>), and so does a
 feature without a switch that the hardware rules out (<code>state = &quot;n/a&quot;</code>).</li>
 <li>As a step works, <code>tools/bringup.py run --radio &lt;b&gt; --feature F -- &lt;pytest options&gt;</code> runs its tests under the
 radio lock and writes <code>docs/testing/results/&lt;b&gt;/&lt;date&gt;-&lt;commit&gt;.json</code>. Commit the record with the change it
-checks; a record with failures is the to-do list (<a href="https://github.com/BI1BIF/dm32-zh/blob/main/tests/hil/README.md#bring-up-mode">HIL bring-up mode</a>).</li>
+checks; a record with failures is the to-do list (<a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/tests/hil/README.md#bring-up-mode">HIL bring-up mode</a>).</li>
 <li>A check made before the radio had records (a bench log, a hand test written up in the hardware page) can go in
 the board's seed record, <code>docs/testing/results/&lt;b&gt;/seed.json</code>
 (<a href="../testing/results/index.html#seed-record">format</a>). A run replaces a seed row.</li>
@@ -358,7 +361,7 @@ the board's seed record, <code>docs/testing/results/&lt;b&gt;/seed.json</code>
 <ul>
 <li>Add host tests for each new driver against a simulated chip (<code>tests/host/*Test.c</code>; see the existing driver tests).
 Tests of the board's own code go in <code>boards/&lt;b&gt;/tests/</code> with a <code>host.mk</code> (<a href="testing.html#host-tests">Testing</a>).</li>
-<li><abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="testing.html">HIL</abbr> tests (<a href="https://github.com/BI1BIF/dm32-zh/blob/main/tests/hil/README.md#tests">tests/hil</a>): the health checks' numbers go in <code>board.toml</code> <code>[hil]</code>, a
+<li><abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="testing.html">HIL</abbr> tests (<a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/tests/hil/README.md#tests">tests/hil</a>): the health checks' numbers go in <code>board.toml</code> <code>[hil]</code>, a
 pass limit the radio is held to instead of a test's default in <code>[hil.limits]</code> (with the reason), the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> radio types
 in <code>[cps]</code>, and a check only this radio can use in <code>boards/&lt;b&gt;/hil/test_*.py</code>.</li>
 <li><code>tools/ci.sh</code> finds the board by its <code>board.mk</code> and builds its feature matrix when the compiler is installed. A
@@ -378,7 +381,7 @@ a new platform on a known toolchain (another Arm <abbr class="gl" tabindex="0" t
 </ul>
 
 		<nav class="prev-next"></nav>
-		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/main/docs/dev/adding-a-radio.md">View the source of this page</a></p>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/dev/adding-a-radio.md">View the source of this page</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="On this page">
 		<p class="eyebrow">On this page</p>
@@ -390,12 +393,12 @@ a new platform on a known toolchain (another Arm <abbr class="gl" tabindex="0" t
 <footer class="site-footer">
 	
 	<div class="wrap footer-row">
-		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">Docs</a></p>
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.11 GMSK test · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-03T01:14Z">2026-12-03 01:14 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.0.12 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-04T10:52Z">2026-12-04 10:52 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=011d05c001"></script>
+<script type="module" src="../../static/js/site.js?v=81494924d0"></script>
 
 </body>
 </html>
