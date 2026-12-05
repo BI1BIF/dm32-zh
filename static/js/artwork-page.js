@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { ArtworkError, ArtworkLink, drawArtworkPixels, loadArtworkPixels } from "./flasher/artwork.js?v=artdiag1";
+import { ArtworkError, ArtworkLink, drawArtworkPixels, inspectArtworkBanks, loadArtworkPixels } from "./flasher/artwork.js?v=artdiag2";
 import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=81494924d0";
 
 const root = document.querySelector("[data-artwork]");
@@ -8,6 +8,7 @@ const status = root.querySelector("[role=status]");
 const connect = root.querySelector("[data-connect]");
 const disconnect = root.querySelector("[data-disconnect]");
 const read = root.querySelector("[data-read]");
+const inspect = root.querySelector("[data-inspect]");
 const legacyWallpaper = root.querySelector("[data-wallpaper-legacy]");
 const legacyBoot = root.querySelector("[data-boot-legacy]");
 const cards = Array.from(root.querySelectorAll("[data-slot]"), (section) => ({
@@ -34,6 +35,7 @@ function refresh() {
 	disconnect.hidden = !artwork;
 	disconnect.disabled = busy;
 	read.disabled = busy || !artwork;
+	inspect.disabled = busy || !artwork;
 	legacyWallpaper.hidden = !artwork || artwork.colorWallpaper;
 	legacyBoot.hidden = !artwork || artwork.colorBoot;
 	for (const card of cards) {
@@ -82,8 +84,9 @@ async function run(work, working, success, fallback) {
 	refresh();
 	announce(working);
 	try {
-		await work();
+		const result = await work();
 		announce(connectionLost ? "disconnected" : success);
+		if (!connectionLost && typeof result === "string") status.textContent += ` ${result}`;
 	} catch (error) {
 		if (connectionLost || stream?.lost) {
 			try { await close(); } catch { /* port already removed */ }
@@ -141,6 +144,10 @@ connect.addEventListener("click", () => run(async () => {
 
 disconnect.addEventListener("click", () => run(close, "disconnecting", "disconnected", "disconnectFailed"));
 read.addEventListener("click", () => run(() => readAll(artwork), "reading", "readDone", "readFailed"));
+inspect.addEventListener("click", () => run(async () => {
+	const banks = await inspectArtworkBanks(artwork.link);
+	return `${root.dataset.storageBoot}: ${banks[0]} · ${root.dataset.storageHome}: ${banks[1]}`;
+}, "storageChecking", "storageChecked", "storageCheckFailed"));
 
 for (const [slot, card] of cards.entries()) {
 	card.file.addEventListener("change", () => {

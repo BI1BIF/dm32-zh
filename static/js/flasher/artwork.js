@@ -14,6 +14,23 @@ const BOOT_RECORDS = [["RF-BOOT-ART2!!!!", ART_BYTES], ["RF-BOOT-ART3!!!!", ART_
 const BOOT_HEADER = 12;
 const BOOT_MODES = { fork: 0, upstream: 1, custom: 2 };
 
+// Inspect only the dedicated DM32 artwork allocation; return classifications, never the bytes.
+export async function inspectArtworkBanks(link) {
+	const base = 0xff0000, size = 8192, owner = 0x32545241;
+	const banks = [];
+	try {
+		for (let i = 0; i < 8; i++) {
+			const { data, complete } = await link.cpsDump(1, base + i * size, size, { chunk: 2045 });
+			if (!complete || data.length !== size) throw new ArtworkError("storageCheckFailed");
+			banks.push(data.every((byte) => byte === 0xff) ? "B" :
+				u32le(data, 0) === owner || u32le(data, size - 4) === owner ? "O" : "U");
+		}
+	} finally {
+		await link.cpsClose();
+	}
+	return [[4, 5, 0, 1], [6, 7, 2, 3]].map((indices) => indices.map((i) => banks[i]).join(""));
+}
+
 export class ArtworkError extends Error {
 	constructor(code, operation) {
 		super(code);
