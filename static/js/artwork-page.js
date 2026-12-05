@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { ArtworkError, ArtworkLink, drawArtworkPixels, inspectArtworkBanks, loadArtworkPixels } from "./flasher/artwork.js?v=artdiag2";
+import { ArtworkError, ArtworkLink, drawArtworkPixels, inspectArtworkBanks, inspectArtworkCandidate, loadArtworkPixels } from "./flasher/artwork.js?v=artdiag3";
 import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=81494924d0";
 
 const root = document.querySelector("[data-artwork]");
@@ -9,6 +9,7 @@ const connect = root.querySelector("[data-connect]");
 const disconnect = root.querySelector("[data-disconnect]");
 const read = root.querySelector("[data-read]");
 const inspect = root.querySelector("[data-inspect]");
+const candidate = root.querySelector("[data-inspect-candidate]");
 const legacyWallpaper = root.querySelector("[data-wallpaper-legacy]");
 const legacyBoot = root.querySelector("[data-boot-legacy]");
 const cards = Array.from(root.querySelectorAll("[data-slot]"), (section) => ({
@@ -36,6 +37,7 @@ function refresh() {
 	disconnect.disabled = busy;
 	read.disabled = busy || !artwork;
 	inspect.disabled = busy || !artwork;
+	candidate.disabled = busy || !artwork;
 	legacyWallpaper.hidden = !artwork || artwork.colorWallpaper;
 	legacyBoot.hidden = !artwork || artwork.colorBoot;
 	for (const card of cards) {
@@ -148,6 +150,10 @@ inspect.addEventListener("click", () => run(async () => {
 	const banks = await inspectArtworkBanks(artwork.link);
 	return `${root.dataset.storageBoot}: ${banks[0]} · ${root.dataset.storageHome}: ${banks[1]}`;
 }, "storageChecking", "storageChecked", "storageCheckFailed"));
+candidate.addEventListener("click", () => run(async () => {
+	const result = await inspectArtworkCandidate(artwork.link);
+	return `${root.dataset.candidateBanks}: ${result.banks} · ${root.dataset.nativeHeader}: ${result.native}`;
+}, "storageChecking", "candidateChecked", "storageCheckFailed"));
 
 for (const [slot, card] of cards.entries()) {
 	card.file.addEventListener("change", () => {

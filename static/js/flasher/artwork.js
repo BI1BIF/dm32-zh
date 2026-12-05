@@ -31,6 +31,27 @@ export async function inspectArtworkBanks(link) {
 	return [[4, 5, 0, 1], [6, 7, 2, 3]].map((indices) => indices.map((i) => banks[i]).join(""));
 }
 
+// The candidate is inside the native-reserved area; blankness is evidence, not permission to claim it.
+export async function inspectArtworkCandidate(link) {
+	const base = 0xfe0000, size = 8192, owner = 0x32545241;
+	try {
+		const header = await link.cpsDump(1, 0xf00000, 4, { chunk: 4 });
+		if (!header.complete || header.data.length !== 4) throw new ArtworkError("storageCheckFailed");
+		const tag = u32le(header.data, 0);
+		const native = tag === 0xffffffff ? "B" : tag === 0x4e52444f ? "N" : "U";
+		const banks = [];
+		for (let i = 0; i < 8; i++) {
+			const { data, complete } = await link.cpsDump(1, base + i * size, size, { chunk: 2045 });
+			if (!complete || data.length !== size) throw new ArtworkError("storageCheckFailed");
+			banks.push(data.every((byte) => byte === 0xff) ? "B" :
+				u32le(data, 0) === owner || u32le(data, size - 4) === owner ? "O" : "U");
+		}
+		return { native, banks: banks.join("") };
+	} finally {
+		await link.cpsClose();
+	}
+}
+
 export class ArtworkError extends Error {
 	constructor(code, operation) {
 		super(code);
