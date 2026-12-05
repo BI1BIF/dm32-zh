@@ -26,6 +26,7 @@ import { upgradeSlot } from "./c7000v1.js?v=81494924d0";
 import { radioTop, hasNoScreen } from "./radiotop.js?v=81494924d0";
 import { putBlob, getBlob } from "./codecsave.js?v=81494924d0";
 import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=81494924d0";
+import { ARTWORK_BASE, ARTWORK_AREA, artworkDataUid, artworkStubIO, classifyArtworkBanks, artworkBanksToReserve, planFromArtworkBackup, reserveArtworkBanks, restoreArtworkBanks } from "./artwork-reservation.js?v=f25d1201";
 import { register } from "./backends.js?v=81494924d0";
 import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=81494924d0";
 import { confirmNoCodec } from "./nocodec.js?v=81494924d0";
@@ -141,6 +142,10 @@ export async function dropC7() {
 	const c = S().c7;
 	if (!c) return;
 	c.stub = null;
+	c.artworkReserve = null;
+	c.artworkReady = false;
+	c.artworkBackupUid = null;
+	c.artworkProgramUid = null;
 	const stream = c.stream;
 	if (!stream) return;
 	c.stream = null;
@@ -771,6 +776,32 @@ async function quiet(c) {
 	if (!c.stub) throw new StubError(t("flash.c7.write.lost"));
 }
 
+function beginArtworkTransfer(c) {
+	if (c.artworkBusy || c.reading) return null;
+	c.artworkBusy = c.reading = true;
+	let done;
+	c.readDone = new Promise((resolve) => { done = resolve; });
+	return () => { c.artworkBusy = c.reading = false; done(); };
+}
+
+async function readProgramBackup(c, stub, opts) {
+	c.artworkProgramUid = null;
+	const before = boardId() === "dm32" ? await artworkDataUid(stub).catch(() => null) : null;
+	const data = await stub.dump("progmem", 0, progSize(), opts);
+	const after = before ? await artworkDataUid(stub).catch(() => null) : null;
+	if (before && before === after) c.artworkProgramUid = before;
+	return data;
+}
+
+async function readDataBackup(c, stub, opts) {
+	c.artworkBackupUid = null;
+	const before = boardId() === "dm32" ? await artworkDataUid(stub).catch(() => null) : null;
+	const data = await stub.dump(dataMem(), 0, dataSize(), opts);
+	const after = before ? await artworkDataUid(stub).catch(() => null) : null;
+	if (before && before === after) c.artworkBackupUid = before;
+	return data;
+}
+
 export function checkView() {
 	const c = session();
 	const out = h("div", { class: "flasher" });
@@ -792,6 +823,7 @@ export function checkView() {
 		item("q128", t("flash.c7.check.q128")), item("what", t("flash.c7.check.what")), item("codec", t("flash.c7.check.codec")), item("saved", t("flash.c7.check.saved")));
 	const prog = progressBar();
 	const status = h("div");
+	const artworkStatus = h("div");
 	const options = backupOptions(want, { firstInstall,
 		text: (k) => t(k === "q128" ? "flash.c7.check.opt_q128_text" : firstInstall ? "flash.c7.check.opt_progmem_first" : "flash.c7.check.opt_progmem_text") });
 	const run = button(t("flash.c7.check.run"), () => go(), { primary: true });
@@ -816,7 +848,7 @@ export function checkView() {
 		h("div", {}, cableBanner(), h("p", {}, t(viaIap() ? "flash.iap.check_lead" : firstInstall ? "flash.c7.check.lead_first" : "flash.c7.check.lead_update")),
 			firstInstall && !viaIap() && !S().radio.flash.stock_download ? h("div", { class: "notice action" }, h("p", {}, h("b", {}, t("flash.c7.check.only_copy"))), h("p", {}, t("flash.c7.check.only_copy_text"))) : null,
 			skip, options,
-			checks, prog.el, stopRead, status), top.el)));
+			checks, prog.el, stopRead, status, artworkStatus), top.el)));
 	// before the reading the choices say what happens; once it starts the progress list takes their place
 	checks.hidden = prog.el.hidden = true;
 	const started = () => {
@@ -867,7 +899,7 @@ export function checkView() {
 				if (reading) left.signal.addEventListener("abort", () => reading?.abort(), { once: true });
 				if (stopRead) stopRead.hidden = false;
 				try {
-					c.progmem = await st.dump("progmem", 0, progSize(), { signal: reading?.signal || left.signal, onRetry: retrying, progress: (d, n, s) => {
+					c.progmem = await readProgramBackup(c, st, { signal: reading?.signal || left.signal, onRetry: retrying, progress: (d, n, s) => {
 						bar(t("flash.c7.check.progmem"))(d, n);
 						c.rate = s.wire / Math.max(0.5, (performance.now() - t0) / 1000);
 					} });
@@ -891,10 +923,15 @@ export function checkView() {
 				c.slot = await st.dump("progmem", lay.slot[0], lay.slot[1], { signal: left.signal, onRetry: retrying, progress: bar(t("flash.c7.check.slot")) });
 				say("progmem", "skip", t(skipFirmware ? "flash.c7.check.progmem_stock" : "flash.c7.check.progmem_skipped"));
 			}
+			if (boardId() === "dm32") {
+				const io = await artworkStubIO(st);
+				c.artworkReserve = artworkBanksToReserve(classifyArtworkBanks(await io.read(ARTWORK_BASE, ARTWORK_AREA)));
+				c.artworkReady = c.artworkReserve.length === 0;
+			}
 			if (want.q128) {
 				say("q128", "run", t("flash.c7.check.reading"));
 				t0 = performance.now();
-				c.q128 = await st.dump(dataMem(), 0, dataSize(), { signal: left.signal, onRetry: retrying, progress: bar(t("flash.c7.check.q128")) });
+				c.q128 = await readDataBackup(c, st, { signal: left.signal, onRetry: retrying, progress: bar(t("flash.c7.check.q128")) });
 				c.nandEcc = st.ecc;
 				say("q128", "ok", t("flash.c7.check.q128_done", { sha: (await sha256(c.q128)).slice(0, 12) }));
 			} else say("q128", "skip", t("flash.c7.check.q128_skipped"));
@@ -999,12 +1036,93 @@ export function checkView() {
 			d && d.mode === "none" ? noCodecNotice(c.analysis?.notRead) : null,
 			c.progmem ? h("p", { class: "small" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); saveBundle(); } }, t("flash.c7.check.download_again"))) : null,
 			h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
-		forward(button(t("flash.nav.to_write"), () => ctx.next(), { primary: true, disabled: !d }));
+		const imageReady = await artworkGate();
+		forward(button(t("flash.nav.to_write"), () => ctx.next(), { primary: true, disabled: !d || !imageReady }));
 		// an update that keeps the codec has nothing to decide here: on to the write, once (Back still shows this step)
-		if (update && d?.mode === "keep" && !c.autoNext) {
+		if (update && d?.mode === "keep" && imageReady && !c.autoNext) {
 			c.autoNext = true;
 			ctx.next();
 		}
+	}
+
+
+
+	async function artworkGate() {
+		fill(artworkStatus);
+		if (boardId() !== "dm32") return true;
+		if (!c.stub) {
+			fill(artworkStatus, notice(t("flash.artwork_reserve.no_loader"), "bad"));
+			return !!(S().recovering && viaIap());
+		}
+		if (!Array.isArray(c.artworkReserve)) {
+			try {
+				await quiet(c);
+				const io = await artworkStubIO(c.stub);
+				c.artworkReserve = artworkBanksToReserve(classifyArtworkBanks(await io.read(ARTWORK_BASE, ARTWORK_AREA)));
+				c.artworkReady = c.artworkReserve.length === 0;
+			} catch (e) {
+				fill(artworkStatus, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })));
+				return false;
+			}
+		}
+		if (c.artworkReady) {
+			fill(artworkStatus, notice(t("flash.artwork_reserve.ready"), "ok"));
+			return true;
+		}
+		const detail = h("div");
+		fill(artworkStatus, notice(t("flash.artwork_reserve.needed", { n: c.artworkReserve.length }), "info"), detail);
+		if (!c.q128 || !c.progmem || !c.artworkBackupUid || c.artworkBackupUid !== c.artworkProgramUid || !c.backupName) {
+			const backUp = button(t("flash.artwork_reserve.backup"), async () => {
+				const finish = beginArtworkTransfer(c);
+				if (!finish) return;
+				backUp.disabled = true;
+				await busy(true);
+				try {
+					await quiet(c);
+					c.progmem = await readProgramBackup(c, c.stub, { progress: (d, n) => prog.set(d, n, t("flash.c7.check.progmem")) });
+					c.q128 = await readDataBackup(c, c.stub, { progress: (d, n) => prog.set(d, n, t("flash.c7.check.q128")) });
+					if (!c.artworkBackupUid || c.artworkBackupUid !== c.artworkProgramUid) throw new Error(t("flash.artwork_reserve.uid"));
+					await saveBundle();
+					await decideView();
+				} catch (e) {
+					fill(detail, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })), backUp);
+					backUp.disabled = false;
+				} finally { finish(); await busy(false); }
+			}, { primary: true });
+			fill(detail, h("p", {}, t("flash.artwork_reserve.backup_first")), backUp);
+			return false;
+		}
+		const selected = h("div");
+		fill(detail, h("p", {}, t("flash.artwork_reserve.select_backup")),
+			filePicker(t("flash.artwork_reserve.pick"), ".zip", async (file) => {
+				const finish = beginArtworkTransfer(c);
+				if (!finish) return;
+				try {
+					await quiet(c);
+					const io = await artworkStubIO(c.stub);
+					const plan = await planFromArtworkBackup(file.data, await io.read(ARTWORK_BASE, ARTWORK_AREA), await io.uid());
+					if (!plan.reserve.length) { c.artworkReady = true; await decideView(); return; }
+					const apply = button(t("flash.artwork_reserve.confirm"), async () => {
+						const finish = beginArtworkTransfer(c);
+						if (!finish) return;
+						apply.disabled = true;
+						await busy(true);
+						try {
+							await quiet(c);
+							await reserveArtworkBanks(io, file.data, async () => true);
+							if (artworkBanksToReserve(classifyArtworkBanks(await io.read(ARTWORK_BASE, ARTWORK_AREA))).length)
+								throw new Error(t("flash.artwork_reserve.not_ready"));
+							c.artworkReady = true;
+							await decideView();
+						} catch (e) {
+							fill(selected, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })), h("p", {}, t("flash.artwork_reserve.recovery")));
+						} finally { finish(); await busy(false); }
+					}, { danger: true });
+					fill(selected, notice(t("flash.artwork_reserve.confirm_text", { n: plan.reserve.length }), "info"), apply);
+				} catch (e) { fill(selected, errorNotice(t("flash.artwork_reserve.invalid", { error: ctx.errorText(e) }))); }
+				finally { finish(); }
+			}), selected);
+		return false;
 	}
 
 
@@ -1049,7 +1167,7 @@ async function saveBundle() {
 	if (!parts.length) return;
 	const fwNow = c.rfoundry ? { kind: "rfoundry", git: c.rfoundry.git, codec: c.rfoundry.codec, features: c.rfoundry.features } : { kind: c.analysis?.firmware === "stock" ? "stock" : "unknown",
 		version: c.analysis?.codec ? `with the ${String(c.analysis.codec.profile.tag).padStart(3, "0")} codec` : null };
-	const meta = { radio: { board: S().radio.id, name: S().radio.name, model: S().radio.model, chip: null, jedec: c.jedec }, firmware_now: fwNow, contents: parts.map((p) => p.what).join("+"),
+	const meta = { radio: { board: S().radio.id, name: S().radio.name, model: S().radio.model, chip: c.artworkBackupUid ? { uid: c.artworkBackupUid } : c.rfoundry?.chip || null, jedec: c.jedec }, firmware_now: fwNow, artwork_identity_verified: !!(c.q128 && c.progmem && c.artworkBackupUid && c.artworkBackupUid === c.artworkProgramUid), contents: parts.map((p) => p.what).join("+"),
 		notes: [t(dataMem() === "nand" ? "flash.c7.bundle_note_nand" : "flash.c7.bundle_note", { progmem: `${progSize() / 0x100000} MB`, data: `${dataSize() / 0x100000} MB` })],
 		// the NAND sectors whose ECC failed: nand.bin holds them as the chip does, uncorrected (Stub.dump)
 		...(c.q128 && c.nandEcc?.length ? { nand_ecc: c.nandEcc.map((a) => `0x${a.toString(16)}`) } : {}) };
@@ -1495,10 +1613,10 @@ export function backupView() {
 		const started = ctx.flashStarted({ task: "backup", source: Object.keys(want).filter((k) => want[k]).join("+"), radio: boardId(), firmware: c.rfoundry?.git || "", features: c.rfoundry?.features || "" });
 		try {
 			await quiet(c);
-			if (want.progmem) c.progmem = await c.stub.dump("progmem", 0, progSize(), { progress: (d, n) => prog.set(d, n, t("flash.c7.check.progmem")) });
+			if (want.progmem) c.progmem = await readProgramBackup(c, c.stub, { progress: (d, n) => prog.set(d, n, t("flash.c7.check.progmem")) });
 			if (want.progmem) await ctx.noteReadout(c.progmem);
 			if (want.q128) {
-				c.q128 = await c.stub.dump(dataMem(), 0, dataSize(), { progress: (d, n) => prog.set(d, n, t("flash.c7.check.q128")) });
+				c.q128 = await readDataBackup(c, c.stub, { progress: (d, n) => prog.set(d, n, t("flash.c7.check.q128")) });
 				c.nandEcc = c.stub.ecc;
 			}
 			if (want.cal || want.q128) await readCalibration(c, prog);
@@ -1586,13 +1704,35 @@ export function restoreView() {
 		out.append(connectPanel(() => ctx.render(), { onUpdateMode: () => ctx.render() }));
 		return out;
 	}
+	if (boardId() === "dm32" && S().bundleFile && meta.artwork_identity_verified === true && S().bundle.parts.get("c7000-data")) {
+		const result = h("div");
+		const confirm = button(t("flash.artwork_reserve.restore_confirm"), async () => {
+			const finish = beginArtworkTransfer(c);
+			if (!finish) return;
+			confirm.disabled = true;
+			go.disabled = true;
+			await busy(true);
+			try {
+				await quiet(c);
+				const io = await artworkStubIO(c.stub);
+				const restored = await restoreArtworkBanks(io, S().bundleFile, async () => true);
+				fill(result, notice(t("flash.artwork_reserve.restored", { n: restored.restored.length }), "ok"));
+			} catch (e) {
+				fill(result, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })), confirm);
+				confirm.disabled = false;
+			} finally { finish(); go.disabled = false; await busy(false); }
+		}, { danger: true });
+		out.append(panel(t("flash.artwork_reserve.restore_title"), h("p", {}, t("flash.artwork_reserve.restore_warning")), confirm, result));
+	}
 	const top = radioTop(S().radio, { led: "wait", screen: screenNow() });
 	const map = sectorMap(C());
 	const prog = progressBar();
 	const status = h("div");
 	const go = button(t("flash.c7.restore.go"), async () => {
+		if (c.artworkBusy) return;
 		if (await stale(c)) return ctx.render();	// as the backup's
 		go.disabled = true;
+		c.artworkBusy = true;
 		await busy(true);
 		top.set({ led: "busy", screen: "off" });
 		const started = ctx.flashStarted({ task: "restore", source: vendor ? "stock" : "c7000-progmem", radio: boardId(), firmware: S().bundle.meta.firmware_now?.kind || "" });
@@ -1633,6 +1773,7 @@ export function restoreView() {
 			await stale(c, { ask: true });
 			go.disabled = false;
 		} finally {
+			c.artworkBusy = false;
 			await busy(false);
 		}
 	}, { primary: true });

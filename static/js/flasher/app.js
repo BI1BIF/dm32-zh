@@ -41,10 +41,10 @@ import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v
 import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=81494924d0";
 import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=81494924d0";
 import { stepHistory } from "./stephistory.js?v=81494924d0";
-import * as c7ui from "./c7000ui.js?v=81494924d0";
+import * as c7ui from "./c7000ui.js?v=f25d1201";
 import { variantWarning, variantVerdict } from "./iapui.js?v=81494924d0";
 import { groups as variantGroups } from "./variant.js?v=81494924d0";
-import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=81494924d0";
+import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=f25d1201";
 import { APP_ENTRY } from "./iap.js?v=81494924d0";
 import { slotBytes, locateCodec } from "./c7000.js?v=81494924d0";
 import { Stub, StubError } from "./stub.js?v=81494924d0";
@@ -2936,6 +2936,7 @@ function bundleView() {
 					return await notABackup(f, files, status);
 				}
 				S.bundle = await openBundle(f.data);
+				S.bundleFile = f.data;
 				const r = S.data.radios.find((x) => x.id === S.bundle.meta.radio.board);
 				if (!r) throw new Error(t("flash.err.unknown_board", { board: S.bundle.meta.radio.board }));
 				selectRadio(r);

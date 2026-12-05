@@ -684,6 +684,7 @@ export class FakeC7000 {
 				body = this.nand.subarray(at, at + rxn).slice();
 			} else if (!m) body.fill(0xFF);
 			else if (tx[0] === 0x9F) body = new Uint8Array([0xC8, 0x40, m === this.progmem ? 0x14 : 0x18]).subarray(0, rxn);
+			else if (tx[0] === 0x4B && m === this.q128) body = Uint8Array.from({ length: rxn }, (_, i) => i);
 			else if (tx[0] === 0x03) body = m.slice((tx[1] << 16) | (tx[2] << 8) | tx[3]).subarray(0, rxn);
 			else if (tx[0] === 0x06) this.wel = true;
 			else if (tx[0] === 0x05) body[0] = this.wel ? 2 : 0;
