@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { ArtworkError, ArtworkLink, drawArtworkPixels, loadArtworkPixels } from "./flasher/artwork.js?v=81494924d0";
+import { ArtworkError, ArtworkLink, drawArtworkPixels, loadArtworkPixels } from "./flasher/artwork.js?v=artdiag1";
 import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=81494924d0";
 
 const root = document.querySelector("[data-artwork]");
@@ -92,6 +92,11 @@ async function run(work, working, success, fallback) {
 			announce("idle");
 		} else {
 			announce(error instanceof ArtworkError ? error.code : fallback, true);
+			if (Number.isInteger(error?.artworkOperation)) {
+				const result = Number.isInteger(error.status) ? error.status : error instanceof ArtworkError ? "VERIFY" :
+					/^no answer to command/.test(error.message) ? "NO-REPLY" : "ERROR";
+				status.textContent += ` [ART ${error.artworkOperation}/${result}]`;
+			}
 		}
 	} finally {
 		busy = false;

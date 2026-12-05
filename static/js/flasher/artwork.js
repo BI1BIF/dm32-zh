@@ -15,9 +15,10 @@ const BOOT_HEADER = 12;
 const BOOT_MODES = { fork: 0, upstream: 1, custom: 2 };
 
 export class ArtworkError extends Error {
-	constructor(code) {
+	constructor(code, operation) {
 		super(code);
 		this.code = code;
+		this.artworkOperation = operation;
 	}
 }
 
@@ -30,7 +31,10 @@ export class ArtworkLink {
 
 	request(op, slot, ...args) {
 		if (slot !== 0 && slot !== 1) throw new RangeError("artwork slot");
-		return this.link.request(COMMAND, concat(Uint8Array.of(op, slot), ...args));
+		return this.link.request(COMMAND, concat(Uint8Array.of(op, slot), ...args)).catch((error) => {
+			if (error && typeof error === "object" && Object.isExtensible(error)) error.artworkOperation = op;
+			throw error;
+		});
 	}
 
 	async read(slot) {
@@ -39,16 +43,16 @@ export class ArtworkLink {
 		const length = [0, ART_BYTES, ART_COLOR_BYTES, ART_BOOT_BYTES][format];
 		if (info.length !== 9 || length === undefined || (format === 2 && (!this.colorWallpaper || slot !== 1)) ||
 		    (format === 3 && (!this.colorBoot || slot !== 0)))
-			throw new ArtworkError("readFailed");
+			throw new ArtworkError("readFailed", INFO);
 		if (!length) return null;
 		const pixels = new Uint8Array(length);
 		for (let offset = 0; offset < pixels.length; offset += READ_CHUNK) {
 			const length = Math.min(READ_CHUNK, pixels.length - offset);
 			const part = await this.request(READ, slot, info.subarray(1, 5), le16(offset), le16(length));
-			if (part.length !== length) throw new ArtworkError("readFailed");
+			if (part.length !== length) throw new ArtworkError("readFailed", READ);
 			pixels.set(part, offset);
 		}
-		if (crc32(pixels) !== u32le(info, 5)) throw new ArtworkError("readFailed");
+		if (crc32(pixels) !== u32le(info, 5)) throw new ArtworkError("readFailed", READ);
 		return pixels;
 	}
 
@@ -57,18 +61,18 @@ export class ArtworkLink {
 			this.colorBoot && pixels?.length === ART_BOOT_BYTES;
 		if (!(pixels instanceof Uint8Array) || (pixels.length !== ART_BYTES && !color)) throw new RangeError("artwork image size");
 		const token = await this.request(BEGIN, slot);
-		if (token.length !== 4 || !u32le(token, 0)) throw new ArtworkError("writeFailed");
+		if (token.length !== 4 || !u32le(token, 0)) throw new ArtworkError("writeFailed", BEGIN);
 		for (let offset = 0; offset < pixels.length; offset += WRITE_CHUNK)
 			await this.request(APPEND, slot, token, le16(offset), pixels.subarray(offset, offset + WRITE_CHUNK));
 		await this.request(COMMIT, slot, token, le32(crc32(pixels)));
 		const verified = await this.read(slot);
-		if (!verified || !equal(verified, pixels)) throw new ArtworkError("writeFailed");
+		if (!verified || !equal(verified, pixels)) throw new ArtworkError("writeFailed", 6);
 		return verified;
 	}
 
 	async clear(slot) {
 		await this.request(CLEAR, slot);
-		if (await this.read(slot) !== null) throw new ArtworkError("writeFailed");
+		if (await this.read(slot) !== null) throw new ArtworkError("writeFailed", 6);
 	}
 }
 
