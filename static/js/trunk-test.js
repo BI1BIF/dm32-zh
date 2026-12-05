@@ -20,7 +20,7 @@ export function testReleaseFetch(fetcher, siteUrl, release, pageUrl = siteUrl) {
 }
 
 export async function startTrunkTest({ doc = document, location = globalThis.location, fetcher = globalThis.fetch.bind(globalThis),
-				       loadFlasher = () => import("./flasher/app.js?v=81494924d0") } = {}) {
+				       loadFlasher = () => import("./flasher/app.js?v=f25d1201") } = {}) {
 	const root = new URL(doc.body.dataset.root, location.href);
 	const metadata = await fetcher(new URL("data/dm32-trunk-test.json", root), { cache: "no-store" });
 	if (!metadata.ok) throw new Error(`测试固件信息下载失败（${metadata.status}）。`);
