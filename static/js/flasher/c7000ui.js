@@ -15,29 +15,30 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, HOME, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=81494924d0";
-import { hex, sha256, sleep } from "./bytes.js?v=81494924d0";
-import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=81494924d0";
-import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=81494924d0";
-import * as c7 from "./c7000.js?v=81494924d0";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=81494924d0";
-import { pickProblem } from "./explain.js?v=81494924d0";
-import { upgradeSlot } from "./c7000v1.js?v=81494924d0";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=81494924d0";
-import { putBlob, getBlob } from "./codecsave.js?v=81494924d0";
-import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=81494924d0";
-import { ARTWORK_BASE, ARTWORK_AREA, artworkDataUid, artworkStubIO, classifyArtworkBanks, artworkBanksToReserve, planFromArtworkBackup, reserveArtworkBanks, restoreArtworkBanks } from "./artwork-reservation.js?v=f25d1201";
-import { register } from "./backends.js?v=81494924d0";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=81494924d0";
-import { confirmNoCodec } from "./nocodec.js?v=81494924d0";
-import { versionText, writable } from "./variant.js?v=81494924d0";
-import { Usmart, stockVersion, stockName } from "./usmart.js?v=81494924d0";
-import { Iap, checkInstallImage } from "./iap.js?v=81494924d0";
-import { BfLoader } from "./bfloader.js?v=81494924d0";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=81494924d0";
-import * as diag from "../diag.js?v=81494924d0";
-import { fromSerialInfo, isCh340 } from "./adapter.js?v=81494924d0";
-import * as crumbs from "./trail.js?v=81494924d0";
+import { h, t, HOME, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=3107a5ca31";
+import { hex, sha256, sleep } from "./bytes.js?v=3107a5ca31";
+import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=3107a5ca31";
+import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=3107a5ca31";
+import * as c7 from "./c7000.js?v=3107a5ca31";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=3107a5ca31";
+import { pickProblem } from "./explain.js?v=3107a5ca31";
+import { upgradeSlot } from "./c7000v1.js?v=3107a5ca31";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=3107a5ca31";
+import { putBlob, getBlob } from "./codecsave.js?v=3107a5ca31";
+import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=3107a5ca31";
+import { ARTWORK_BASE, ARTWORK_AREA, artworkDataUid, artworkStubIO, classifyArtworkBanks, artworkBanksToReserve, planFromArtworkBackup, reserveArtworkBanks, restoreArtworkBanks,
+	RESOURCE_BASE, RESOURCE_AREA, resourceStubIO, planFromResourceBackup, validateResourceImage, installResourceImage, restoreResourceSectors } from "./artwork-reservation.js?v=3107a5ca31";
+import { register } from "./backends.js?v=3107a5ca31";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=3107a5ca31";
+import { confirmNoCodec } from "./nocodec.js?v=3107a5ca31";
+import { versionText, writable } from "./variant.js?v=3107a5ca31";
+import { Usmart, stockVersion, stockName } from "./usmart.js?v=3107a5ca31";
+import { Iap, checkInstallImage } from "./iap.js?v=3107a5ca31";
+import { BfLoader } from "./bfloader.js?v=3107a5ca31";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=3107a5ca31";
+import * as diag from "../diag.js?v=3107a5ca31";
+import { fromSerialInfo, isCh340 } from "./adapter.js?v=3107a5ca31";
+import * as crumbs from "./trail.js?v=3107a5ca31";
 
 const CH340 = 0x1A86;
 const ROM_WAIT = 180000;		// how long the page listens for the boot ROM per try
@@ -146,6 +147,10 @@ export async function dropC7() {
 	c.artworkReady = false;
 	c.artworkBackupUid = null;
 	c.artworkProgramUid = null;
+	c.resourcePlan = null;
+	c.resourceSelection = null;
+	c.resourceInstalled = false;
+	c.resourceBackupDefaulted = false;
 	const stream = c.stream;
 	if (!stream) return;
 	c.stream = null;
@@ -810,8 +815,14 @@ export function checkView() {
 	const top = radioTop(S().radio, viaIap() ? { led: "off", screen: "any" } : { led: "wait", screen: screenNow() });
 	const firstInstall = !c.rfoundry;
 	// an update reads nothing but the codec slot unless the user asked for a backup (S.updateBackup)
-	const update = S().task === "update" && !S().updateBackup;
+	const resourceUpdate = boardId() === "dm32" && supportsResources(S().firmware?.image);
+	const update = S().task === "update" && !S().updateBackup && !resourceUpdate;
 	const want = (S().c7want ||= update ? { progmem: false, cal: false, q128: false } : backupChoices(firstInstall, hasCal()));
+	if (!c.resourceBackupDefaulted && resourceUpdate && (S().task === "install" || S().task === "update")) {
+		want.progmem = true;
+		want.q128 = true;
+		c.resourceBackupDefaulted = true;
+	}
 	if (viaIap() && !c.analysis) c.analysis = { firmware: "unknown", slot: null, codec: null };
 	const items = {};
 	const item = (key, title) => (items[key] = h("li", { "data-state": "" }, h("span", {}, h("b", {}, title), h("span", { class: "small muted" }))));
@@ -824,6 +835,7 @@ export function checkView() {
 	const prog = progressBar();
 	const status = h("div");
 	const artworkStatus = h("div");
+	const resourceStatus = h("div", { "aria-live": "polite" });
 	const options = backupOptions(want, { firstInstall,
 		text: (k) => t(k === "q128" ? "flash.c7.check.opt_q128_text" : firstInstall ? "flash.c7.check.opt_progmem_first" : "flash.c7.check.opt_progmem_text") });
 	const run = button(t("flash.c7.check.run"), () => go(), { primary: true });
@@ -848,7 +860,7 @@ export function checkView() {
 		h("div", {}, cableBanner(), h("p", {}, t(viaIap() ? "flash.iap.check_lead" : firstInstall ? "flash.c7.check.lead_first" : "flash.c7.check.lead_update")),
 			firstInstall && !viaIap() && !S().radio.flash.stock_download ? h("div", { class: "notice action" }, h("p", {}, h("b", {}, t("flash.c7.check.only_copy"))), h("p", {}, t("flash.c7.check.only_copy_text"))) : null,
 			skip, options,
-			checks, prog.el, stopRead, status, artworkStatus), top.el)));
+			checks, prog.el, stopRead, status, artworkStatus, resourceStatus), top.el)));
 	// before the reading the choices say what happens; once it starts the progress list takes their place
 	checks.hidden = prog.el.hidden = true;
 	const started = () => {
@@ -1037,12 +1049,61 @@ export function checkView() {
 			c.progmem ? h("p", { class: "small" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); saveBundle(); } }, t("flash.c7.check.download_again"))) : null,
 			h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
 		const imageReady = await artworkGate();
-		forward(button(t("flash.nav.to_write"), () => ctx.next(), { primary: true, disabled: !d || !imageReady }));
+		resourcePanel();
+		forward(button(t("flash.nav.to_write"), () => { if (!c.reading) ctx.next(); }, { primary: true, disabled: !d || !imageReady }));
 		// an update that keeps the codec has nothing to decide here: on to the write, once (Back still shows this step)
 		if (update && d?.mode === "keep" && imageReady && !c.autoNext) {
 			c.autoNext = true;
 			ctx.next();
 		}
+	}
+
+	function resourcePanel() {
+		fill(resourceStatus);
+		const fw = S().firmware;
+		if (boardId() !== "dm32" || !["install", "update"].includes(S().task) || viaIap() || !c.stub || !supportsResources(fw?.image)) {
+			c.resourcePlan = null;
+			return;
+		}
+		const selection = (c.resourceSelection ||= { backup: null, image: null });
+		const result = h("div");
+		const backupPick = filePicker(t("flash.resource.pick_backup"), ".zip", (file) => {
+			selection.backup = file;
+			c.resourcePlan = null;
+			resourcePanel();
+		});
+		const imagePick = filePicker(t("flash.resource.pick_image"), ".img,.bin", (file) => {
+			selection.image = file;
+			c.resourcePlan = null;
+			resourcePanel();
+		});
+		const check = button(t("flash.resource.check"), async () => {
+			const backup = selection.backup, image = selection.image;
+			const finish = beginArtworkTransfer(c);
+			if (!finish) return;
+			check.disabled = true;
+			await busy(true);
+			try {
+				validateResourceImage(image.data);
+				await quiet(c);
+				const io = await resourceStubIO(c.stub);
+				const uid = await io.uid();
+				const plan = await planFromResourceBackup(backup.data, await io.read(RESOURCE_BASE, RESOURCE_AREA), uid);
+				const accept = button(t("flash.resource.accept"), () => {
+					if (selection.backup !== backup || selection.image !== image || S().firmware?.image !== fw.image) return;
+					c.resourcePlan = { backup: backup.data, image: image.data, firmware: fw.image,
+						backupName: backup.name, imageName: image.name };
+					fill(result, notice(t("flash.resource.ready"), "ok"));
+				}, { primary: true });
+				fill(result, notice(t("flash.resource.confirm", { n: plan.reserve.length }), "warn"), accept);
+			} catch (e) {
+				fill(result, errorNotice(t("flash.resource.failed", { error: ctx.errorText(e) })));
+			} finally { finish(); check.disabled = false; await busy(false); }
+		}, { disabled: !selection.backup || !selection.image });
+		fill(resourceStatus, h("section", {}, h("h3", {}, t("flash.resource.title")), h("p", {}, t("flash.resource.lead")), backupPick,
+			selection.backup ? h("p", { class: "small" }, selection.backup.name) : null, imagePick,
+			selection.image ? h("p", { class: "small" }, selection.image.name) : null, check,
+			c.resourcePlan?.firmware === fw.image ? notice(t("flash.resource.ready"), "ok") : result));
 	}
 
 
@@ -1154,6 +1215,12 @@ export function checkView() {
 		decideView();
 	}
 	return out;
+}
+
+// The VERSION feature list is embedded in the exact image chosen for this install.
+export function supportsResources(image) {
+	if (!(image instanceof Uint8Array)) return false;
+	return new TextDecoder("latin1").decode(image).includes("CJK_RESOURCE,APRS_RESOURCE,");
 }
 
 async function saveBundle() {
@@ -1314,6 +1381,7 @@ export function writeView() {
 	const map = sectorMap(C());
 	const prog = progressBar();
 	const status = h("div");
+	const resources = c.resourcePlan?.firmware === fw.image && supportsResources(fw.image) ? c.resourcePlan : null;
 	// a variant read on the way here (the stock console) that the chosen image doesn't run: nothing is written (one in
 	// development: app.js shows its notice above the step)
 	const vd = variantVerdict(S(), boardId());
@@ -1330,6 +1398,7 @@ export function writeView() {
 	// no codec: asked once more where the click is, with the way back to the check step's file picker (which shows only
 	// while "install without the codec" isn't chosen)
 	const go = button(t("flash.c7.write.go"), async () => {
+		if (c.reading) return;
 		if (d.mode === "none" && !(await confirmNoCodec(() => { S().c7none = false; S().step--; ctx.render(); }))) return;
 		write();
 	}, { primary: true });
@@ -1337,7 +1406,10 @@ export function writeView() {
 		h("div", {}, cableBanner(),
 			h("dl", { class: "kv-list" },
 				h("dt", {}, t("flash.c7.write.firmware")), h("dd", {}, `${fw.source} (${Math.round(fw.image.length / 1024)} KB)`),
-				h("dt", {}, t("flash.c7.write.codec")), h("dd", {}, what)),
+				h("dt", {}, t("flash.c7.write.codec")), h("dd", {}, what),
+				resources ? [h("dt", {}, t("flash.resource.image")), h("dd", {}, resources.imageName),
+					h("dt", {}, t("flash.resource.backup")), h("dd", {}, resources.backupName)] : null),
+			resources ? notice(t("flash.resource.after_firmware"), "warn") : null,
 			d.mode === "none" ? noCodecNotice(c.analysis?.notRead) : null,
 			h("div", { class: "notice" }, h("p", {}, h("b", {}, t("flash.c7.write.careful"))), h("p", {}, t("flash.c7.write.careful_text"))),
 			romEntry(C(), boardId()) !== null ? h("p", { class: "small muted" }, t("flash.c7.write.rom_flag")) : null,
@@ -1345,7 +1417,7 @@ export function writeView() {
 		top.el), h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
 	S().forward(go);
 	// an update was asked for with its button: it writes at once, once per cable session (a failed write retries by hand)
-	if (S().task === "update" && d.mode === "keep" && !c.autoWrite) {
+	if (S().task === "update" && d.mode === "keep" && !c.autoWrite && !supportsResources(fw.image)) {
 		c.autoWrite = true;
 		setTimeout(() => write(), 0);
 	}
@@ -1358,6 +1430,7 @@ export function writeView() {
 		const started = ctx.flashStarted({ task: "install", source: fw.origin || "", radio: boardId(), firmware: String(fw.manifest.version || ""),
 			variant: fw.variant || fw.manifest.variant || (fw.manifest.dev_build ? "dev" : ""), features: fw.manifest.features || "", build: fw.build || null });
 		let todo = 0, done = 0;
+		let resourcePhase = false;
 		try {
 			await quiet(c);	// a size count still running (backupView) ends before the write uses the stub
 			if (!(await c.stub.attach())) throw new StubError(t("flash.c7.write.lost"));
@@ -1368,6 +1441,14 @@ export function writeView() {
 				prog.set(done, todo, t("flash.c7.write.writing", { done, todo }));
 			});
 			ctx.flashMark(started, "last_byte");
+			if (resources) {
+				resourcePhase = true;
+				const io = await resourceStubIO(c.stub);
+				await installResourceImage(io, resources.backup, resources.image, async () => true,
+					(doneBytes, totalBytes) => prog.set(doneBytes, totalBytes, t("flash.resource.installing")));
+				c.resourceInstalled = true;
+				resourcePhase = false;
+			}
 			prog.set(1, 1, t("flash.c7.write.verified"));
 			c.log.add(`written ${res.written} sectors, ${res.same} unchanged, all verified by CRC`);
 			ctx.flashFinished(started);
@@ -1384,6 +1465,11 @@ export function writeView() {
 			ctx.flashFinished(started, e);
 			await busy(false);
 			top.set({ led: "wait", screen: "off" });
+			if (resourcePhase) {
+				fill(status, errorNotice(t("flash.resource.install_failed", { error: ctx.errorText(e) })), ctx.helpLink());
+				S().forward(null);
+				return;
+			}
 			fill(status, errorNotice(t("flash.c7.write.failed", { error: ctx.errorText(e) })), retryHelp(), ctx.helpLink());
 			S().forward(button(t("flash.c7.write.again"), async () => {
 					if (!c.stub || !(await c.stub.attach().catch(() => false))) {
@@ -1458,6 +1544,8 @@ export function doneView() {
 			c.backupSaved ? h("p", { class: "small muted" }, t(c.rfoundry ? "flash.c7.done.backup_kept_rfoundry" : "flash.c7.done.backup_kept")) : null,
 			// not asked of the radio: any STUB command parks RadioFoundry's codec until the next restart (platform stub_region, core/stubentry)
 			h("p", { class: "small muted" }, t(hasStubEntry() ? "flash.c7.done.next_time" : "flash.c7.done.next_time_power")));
+		if (c.resourceInstalled)
+			status.append(notice(t("flash.resource.installed"), "ok"));
 		if (["install", "update"].includes(S().task) && !S().fakeC7) {
 			const features = new Set([...String(p.features || "").split(","), ...String(S().firmware?.manifest?.features || "").split(",")]);
 			if (features.has("SATELLITE_TLE"))
@@ -1723,6 +1811,27 @@ export function restoreView() {
 			} finally { finish(); go.disabled = false; await busy(false); }
 		}, { danger: true });
 		out.append(panel(t("flash.artwork_reserve.restore_title"), h("p", {}, t("flash.artwork_reserve.restore_warning")), confirm, result));
+		const resourceResult = h("div", { "aria-live": "polite" });
+		const restore = button(t("flash.resource.restore_confirm"), async () => {
+			const finish = beginArtworkTransfer(c);
+			if (!finish) return;
+			restore.disabled = true;
+			go.disabled = true;
+			await busy(true);
+			try {
+				await quiet(c);
+				const io = await resourceStubIO(c.stub);
+				const restored = await restoreResourceSectors(io, S().bundleFile, async () => true,
+					(done, total) => resourceProgress.set(done, total, t("flash.resource.restoring")));
+				fill(resourceResult, notice(t("flash.resource.restored", { n: restored.restored.length }), "ok"));
+			} catch (e) {
+				fill(resourceResult, errorNotice(t("flash.resource.failed", { error: ctx.errorText(e) })));
+				restore.disabled = false;
+			} finally { finish(); go.disabled = false; await busy(false); }
+		}, { danger: true });
+		const resourceProgress = progressBar();
+		out.append(panel(t("flash.resource.restore_title"), h("p", {}, t("flash.resource.restore_warning")),
+			restore, resourceProgress.el, resourceResult));
 	}
 	const top = radioTop(S().radio, { led: "wait", screen: screenNow() });
 	const map = sectorMap(C());

@@ -9,7 +9,7 @@
 // A select whose options(r) read other fields of the record (a key list from the channel's system) sets dynamic: the
 // form then rebuilds its list as those fields change, instead of keeping the one built when the form opened.
 
-import { parseFreq, mhz } from "../codeplug/fields.js?v=81494924d0";
+import { parseFreq, mhz } from "../codeplug/fields.js?v=3107a5ca31";
 
 const lim = (v, r) => (typeof v === "function" ? v(r) : v);
 export const label = (t, s) => (typeof s === "string" && s.startsWith("editor.") ? t(s) : s);

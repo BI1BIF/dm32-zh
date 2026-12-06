@@ -2,10 +2,11 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Plan a minimal reservation against a verified full data-flash backup, without modifying the radio.
 
-import { equal, toHex, u32le } from "./bytes.js?v=81494924d0";
-import { openBundle } from "./backup.js?v=81494924d0";
+import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=3107a5ca31";
+import { openBundle } from "./backup.js?v=3107a5ca31";
 
 export const ARTWORK_BASE = 0xff0000, ARTWORK_AREA = 0x10000, ARTWORK_BANK = 8192;
+export const RESOURCE_BASE = 0xb00000, RESOURCE_BANK = 0x4a000, RESOURCE_AREA = 2 * RESOURCE_BANK;
 const OWNER = 0x32545241;
 const SLOT_BANKS = [[4, 5, 0, 1], [6, 7, 2, 3]];
 
@@ -46,15 +47,15 @@ export async function artworkDataUid(stub) {
 }
 
 // Restrict the existing loader's SPI commands to whole sectors in the designated artwork area.
-export async function artworkStubIO(stub) {
+async function flashStubIO(stub, base, area) {
 	if (!stub.v6 || stub.v6.board !== 1 || stub.v6.flags !== 0 || stub.configured?.id !== 1 || stub.configured?.nand)
 		throw new Error("the DM32 loader configuration is not confirmed");
 	const jedec = await stub.checkId("q128");
 	if (!/^[0-9a-f]{4}18$/i.test(jedec)) throw new Error("a 16 MB data flash is required");
 	function check(addr, length) {
 		if (!Number.isInteger(addr) || !Number.isInteger(length) || addr % 4096 || length <= 0 || length % 4096 ||
-		    addr < ARTWORK_BASE || addr + length > ARTWORK_BASE + ARTWORK_AREA)
-			throw new Error("outside the image storage area");
+		    addr < base || addr + length > base + area)
+			throw new Error("outside the reserved storage area");
 	}
 	const address = (a) => Uint8Array.of(a >>> 16 & 255, a >>> 8 & 255, a & 255);
 	const io = {
@@ -84,6 +85,9 @@ export async function artworkStubIO(stub) {
 	};
 	return io;
 }
+
+export const artworkStubIO = (stub) => flashStubIO(stub, ARTWORK_BASE, ARTWORK_AREA);
+export const resourceStubIO = (stub) => flashStubIO(stub, RESOURCE_BASE, RESOURCE_AREA);
 
 // Re-open the file selected from disk: openBundle checks the checksum of every part before returning it.
 async function verifiedBackup(file, radioUid) {
@@ -168,4 +172,121 @@ export async function restoreArtworkBanks(io, file, confirm) {
 		}
 	}
 	return { cancelled: false, restored };
+}
+
+// The resource reserve is not claimed until its saved bytes have been checked against this radio.
+export function planResourceReservation(backup, current, backupUid, radioUid) {
+	if (!(backup instanceof Uint8Array) || backup.length !== 0x1000000 ||
+	    !(current instanceof Uint8Array) || current.length !== RESOURCE_AREA)
+		throw new Error("complete 16 MB data-flash backup and current resource area required");
+	if (typeof backupUid !== "string" || !backupUid || backupUid !== radioUid)
+		throw new Error("backup belongs to a different or unidentified radio");
+	if (!equal(backup.subarray(RESOURCE_BASE, RESOURCE_BASE + RESOURCE_AREA), current))
+		throw new Error("the resource area has changed since the backup");
+	const reserve = [];
+	for (let off = 0; off < RESOURCE_AREA; off += 4096)
+		if (!current.subarray(off, off + 4096).every((byte) => byte === 0xff)) reserve.push(RESOURCE_BASE + off);
+	return { reserve };
+}
+
+export async function planFromResourceBackup(file, current, radioUid) {
+	const backup = await verifiedBackup(file, radioUid);
+	return planResourceReservation(backup.data, current, backup.uid, backup.uid);
+}
+
+export async function reserveResourceSectors(io, file, confirm) {
+	const uid = await io.uid();
+	const backup = await verifiedBackup(file, uid);
+	const current = await io.read(RESOURCE_BASE, RESOURCE_AREA);
+	const plan = planResourceReservation(backup.data, current, backup.uid, uid);
+	if (!plan.reserve.length) return { cancelled: false, erased: [] };
+	if (await confirm([...plan.reserve]) !== true) return { cancelled: true, erased: [] };
+	if (await io.uid() !== backup.uid || !equal(await io.read(RESOURCE_BASE, RESOURCE_AREA), current))
+		throw new Error("radio or resource area changed after confirmation");
+	const erased = [];
+	for (const addr of plan.reserve) {
+		if (!equal(await io.read(addr, 4096), backup.data.subarray(addr, addr + 4096)))
+			throw new Error("a resource sector changed before reservation");
+		await io.erase(addr);
+		const actual = await io.read(addr, 4096);
+		if (actual.length !== 4096 || !actual.every((byte) => byte === 0xff))
+			throw new Error("resource reservation did not verify; keep the backup for recovery");
+		erased.push(addr);
+	}
+	return { cancelled: false, erased };
+}
+
+// Restore the whole candidate area: installation may also have changed sectors that were blank in the backup.
+export async function restoreResourceSectors(io, file, confirm, progress = () => {}) {
+	const backup = await verifiedBackup(file, await io.uid());
+	if (await confirm(RESOURCE_BASE, RESOURCE_AREA) !== true) return { cancelled: true, restored: [] };
+	if (await io.uid() !== backup.uid) throw new Error("radio changed after confirmation");
+	const restored = [];
+	for (let addr = RESOURCE_BASE; addr < RESOURCE_BASE + RESOURCE_AREA; addr += 4096) {
+		const expected = backup.data.subarray(addr, addr + 4096);
+		if (!equal(await io.read(addr, 4096), expected)) {
+			await io.write(addr, expected);
+			if (!equal(await io.read(addr, 4096), expected))
+				throw new Error("resource restoration did not verify; keep the backup for recovery");
+			restored.push(addr);
+		}
+		progress(addr + 4096 - RESOURCE_BASE, RESOURCE_AREA);
+	}
+	return { cancelled: false, restored };
+}
+
+// Matches the experimental firmware's two raw resource readers, not the candidate dual-bank model.
+export function validateResourceImage(image) {
+	const fontSize = 269534, symbolOffset = 0x42000, symbolSize = 28216;
+	if (!(image instanceof Uint8Array) || image.length !== symbolOffset + symbolSize)
+		throw new Error("invalid resource image size");
+	const font = image.subarray(0, fontSize), symbols = image.subarray(symbolOffset);
+	if (!startsWith(font, "CJKP") || u16le(font, 4) !== 1 || u16le(font, 6) !== 7445 ||
+	    u32le(font, 8) !== fontSize - 48 || crc32(font.subarray(48)) !== u32le(font, 12) ||
+	    !image.subarray(fontSize, symbolOffset).every((byte) => byte === 0xff))
+		throw new Error("invalid Chinese font resource");
+	let previous = 0;
+	const index = 48 + 87 * 94 * 2;
+	for (let i = 0; i < 7445; i++) {
+		const cp = u16le(font, index + i * 2);
+		if (cp <= previous) throw new Error("invalid Chinese glyph index");
+		previous = cp;
+	}
+	if (!startsWith(symbols, "ASPK") || symbols[4] !== 1 || symbols[5] !== 24 ||
+	    u16le(symbols, 6) !== 188 || u32le(symbols, 8) !== symbolSize - 16 ||
+	    crc32(symbols.subarray(16)) !== u32le(symbols, 12))
+		throw new Error("invalid APRS symbol resource");
+	return true;
+}
+
+// Explicit initial installation with rollback through the saved full backup. No automatic A/B update yet.
+export async function installResourceImage(io, file, image, confirm, progress = () => {}) {
+	validateResourceImage(image);
+	const backup = await verifiedBackup(file, await io.uid());
+	const current = await io.read(RESOURCE_BASE, RESOURCE_AREA);
+	planResourceReservation(backup.data, current, backup.uid, backup.uid);
+	const size = Math.ceil(image.length / 4096) * 4096;
+	const padded = new Uint8Array(size).fill(0xff);
+	padded.set(image);
+	if (await confirm({ start: RESOURCE_BASE, length: size, uid: backup.uid }) !== true)
+		return { cancelled: true, written: [] };
+	if (await io.uid() !== backup.uid || !equal(await io.read(RESOURCE_BASE, RESOURCE_AREA), current))
+		throw new Error("radio or resource area changed after confirmation");
+	const written = [];
+	for (let off = 0; off < size; off += 4096) {
+		const addr = RESOURCE_BASE + off, desired = padded.subarray(off, off + 4096);
+		const actual = await io.read(addr, 4096);
+		if (!equal(actual, backup.data.subarray(addr, addr + 4096)))
+			throw new Error("a resource sector changed before installation");
+		if (!equal(actual, desired)) {
+			await io.write(addr, desired);
+			if (!equal(await io.read(addr, 4096), desired))
+				throw new Error("resource installation did not verify; keep the backup for recovery");
+			written.push(addr);
+		}
+		progress(off + 4096, size);
+	}
+	if (!equal(await io.read(RESOURCE_BASE, size), padded))
+		throw new Error("resource image did not verify; keep the backup for recovery");
+	return { cancelled: false, written };
 }
