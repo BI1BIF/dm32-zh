@@ -1,0 +1,293 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The MBE voice core · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="The MBE voice core · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/spec/mbe.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=987f289e85">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/mbe.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/mbe.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/mbe.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/mbe.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/mbe.html">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=987f289e85" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=987f289e85" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=987f289e85">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=987f289e85">
+<link rel="stylesheet" href="../../static/css/site.css?v=987f289e85">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="../../index.html">Home</a><a href="../../flash/index.html">Install</a><a href="../../tools/index.html">Web Tools</a><a href="../../screenshots/index.html">Screen Preview</a><a href="../../docs/index.html" aria-current="page">DM32 Docs</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="../../docs/spec/mbe.html" aria-current="true" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/docs/spec/mbe.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/docs/spec/mbe.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/docs/spec/mbe.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html">D-STAR and System Fusion voice</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html" aria-current="page">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="the-mbe-voice-core">The MBE voice core</h1>
+<p>The multiband excitation (MBE) speech model in integers (<code>core/mbe</code>), shared by the voice codecs of this family. A
+codec is a front end on the core: its quantizer, dequantizer, tables and frame format. The core does the rest.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Front end</th>
+<th>Files</th>
+<th>Switch</th>
+<th>Spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full rate, 88 bits a frame (TIA-102.BABA)</td>
+<td><code>imbe_*.c</code>, <code>imbe.h</code></td>
+<td><code>CONFIG_IMBE</code>, with <code>CONFIG_P25</code></td>
+<td><a href="p25.html">p25.md</a> 5</td>
+</tr>
+<tr>
+<td>2400 bit/s, 48 bits in a 72-bit frame</td>
+<td><code>mbe2400*.c</code>, <code>mbe2400.h</code></td>
+<td><code>CONFIG_MBE2400</code></td>
+<td><a href="mbe-2400.html">mbe-2400.md</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>CONFIG_MBE</code> builds the core, on with either front end (<a href="../build-config.html">build-config.md</a>). No heap, no
+float, no libm. The memory a call needs is placed by the caller; the scratch can be shared with other code.</p>
+<h2 id="1-the-model">1. The model</h2>
+<p>A frame is 20 ms (160 samples at 8 kHz) of parameters (<code>mbe_params_t</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>L</code></td>
+<td>harmonics, 0 to 56; 0 is a silent frame</td>
+</tr>
+<tr>
+<td><code>w0</code></td>
+<td>the fundamental as a phase step per sample, 2^32 a turn</td>
+</tr>
+<tr>
+<td><code>a[l]</code></td>
+<td>harmonic l + 1's amplitude: log2 in Q11 of its level in <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> units. 15 * 2048 is a full-scale sinusoid</td>
+</tr>
+<tr>
+<td><code>v[l]</code></td>
+<td>harmonic l + 1 voiced (1) or unvoiced (0)</td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>how the core reads the frame (1.1)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="11-options-a-front-end-chooses">1.1 Options a front end chooses</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MBE_NO_ENHANCE</code></td>
+<td>no spectral amplitude enhancement: the front end already enhanced the amplitudes</td>
+</tr>
+<tr>
+<td><code>MBE_UV_DENSITY</code></td>
+<td>an unvoiced amplitude is a spectral density over the whole band: the band's noise power is the amplitude's times w0 / 2^32, the harmonic's share of the spectrum. Without the flag an unvoiced amplitude is the band's level, like a voiced one's. The estimator reads the flag too, so an encoder codes what its decoder plays</td>
+</tr>
+<tr>
+<td><code>MBE_PHASE_REGEN</code></td>
+<td>voiced phases from the amplitudes (1.2), not random offsets scaled by the frame's unvoiced share</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two are built, and defined, only with a front end that sets them: <code>CONFIG_MBE_OPTS</code>, derived in
+<code>core/config.h</code>, on with <code>CONFIG_MBE2400</code>. A build with the full-rate front end alone leaves their code out. Another
+front end that sets one adds its switch to <code>CONFIG_MBE_OPTS</code>; without that the flag is not defined and the build stops.</p>
+<h3 id="12-regenerated-phases">1.2 Regenerated phases</h3>
+<p>Harmonic l's phase offset is a share of the minimum phase the spectral envelope implies, plus a fixed dispersion:</p>
+<p>th_l = 0.44 / pi * sum over m = 1..8 of (A_{l+m} - A_{l-m}) / m radians + 0.006 * l^2 turns</p>
+<p>A is the natural log amplitude, held at the first and last harmonic past the ends and floored 72 dB under the frame's
+loudest. The sum is a short discrete Hilbert transform of the log envelope: a harmonic on a rising slope leads, a
+harmonic on a falling slope lags, as through the resonance that shapes the envelope. Through a two-pole resonance
+the phases are about a third of the filter's own. The dispersion term spreads the pulse the harmonics otherwise make
+once a period, which is sharper than speech's and sounds as a buzz.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Measured on the test voices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The sign and the share 0.44</td>
+<td>the output's waveform follows the input's best (normalized correlation over voiced frames 0.86 and 0.78); the opposite sign 0.82 and 0.76, three times the share 0.84 and 0.77, no such term 0.84 and 0.77</td>
+</tr>
+<tr>
+<td>The dispersion 0.006</td>
+<td>the crest factor within 1 dB of the input's; without the term 1.5 dB over, with twice the term the correlation falls to 0.82 and 0.73</td>
+</tr>
+</tbody>
+</table></div>
+<p>The phases follow the envelope from frame to frame and do not depend on the noise seed.</p>
+<h2 id="2-synthesis-mbe_synthc">2. Synthesis (<code>mbe_synth.c</code>)</h2>
+<p><code>mbe_synth_frame</code> takes one frame and writes 160 samples:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enhancement</td>
+<td>the amplitudes are weighted by the envelope's shape, the frame's energy kept (TIA-102.BABA)</td>
+</tr>
+<tr>
+<td>Voiced part</td>
+<td>an oscillator per voiced harmonic, amplitudes and frequency moved linearly across the frame from the last frame's</td>
+</tr>
+<tr>
+<td>Unvoiced part</td>
+<td>320 samples of white noise under a Hann window, its spectrum set band by band to the unvoiced harmonics' levels, back to time, overlap-added</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>a DC blocker, clipped to 16 bits</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="21-concealment">2.1 Concealment</h3>
+<p>A front end passes a bad frame as <code>bad</code> (or <code>in</code> NULL). The core repeats the last good frame, then plays silence.
+<code>mbe_synth_frame</code> repeats up to <code>MBE_REPEAT_MAX</code> (4) frames at full level. <code>mbe_synth_conceal</code> takes a stream's own
+policy (<code>mbe_conceal_t</code>), in every build: up to <code>repeat_max</code> repeats, each <code>fade</code> (log2 Q11) quieter than the one
+before. Both return the count of bad frames in a row; past the repeats the front end resets its prediction state.</p>
+<p>A frame with L 0 is a good frame that plays silence: a repeat after such a frame is silent too. A front end that
+conceals another way (a frame of its own making in place of the lost one) passes that frame as a good one.</p>
+<h2 id="3-analysis-mbe_estc">3. Analysis (<code>mbe_est.c</code>)</h2>
+<p>The estimator finds the model's parameters in 20 ms of speech. The steps are in <a href="p25.html">p25.md</a> 5.1.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mbe_est_frame</code></td>
+<td>the high-passed window's spectrum and a pitch period from the autocorrelation</td>
+</tr>
+<tr>
+<td><code>mbe_est_pitch</code></td>
+<td>the front end's pitch code (its <code>mbe_grid_t</code>: the code of a period, the fundamental of a code, the count of codes, the shortest period): the code nearest the period, a neighbor the spectrum fits better, or the code of half the period when the spectrum fits that as well. -1: no pitch</td>
+</tr>
+<tr>
+<td><code>mbe_est_params</code></td>
+<td>voicing and amplitudes at the chosen fundamental, for bands of a count of harmonics (the full-rate front end: 3)</td>
+</tr>
+<tr>
+<td><code>mbe_est_params_hz</code></td>
+<td>the same for bands of a width in Hz from 0 Hz (the 2400 bit/s front end: four of 1 kHz)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last band takes every harmonic above; at most 16 bands. A band is voiced when the window's transform at each of its
+harmonics explains the band's bins to within a threshold.</p>
+<h2 id="4-shared-by-the-quantizers-mbe_qc">4. Shared by the quantizers (<code>mbe_q.c</code>)</h2>
+<p><code>mbe_predict</code> gives the prediction both ends of a link compute from the last frame's log amplitudes (<code>mbe_pred_t</code>):
+rho times those amplitudes resampled to this frame's harmonic count (linear between neighbors), mean removed. Each
+front end sets rho and the value at harmonic 0.</p>
+<h2 id="5-tests">5. Tests</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/host/mbeTest.c</code></td>
+<td>the synthesis and the full-rate decoder against golden vectors; silence, concealment, a stream's own concealment policy, levels, extreme inputs</td>
+</tr>
+<tr>
+<td><code>tests/host/mbeExactTest.c</code></td>
+<td>the full-rate encoder and decoder sample for sample against fixed CRCs (speech, random frames, channel errors), with and without the halfword multiplies. Built again with the per-frame options (<code>CONFIG_MBE_OPTS</code>): the full-rate CRCs stay the same, and the 2400 bit/s codec's own CRCs hold both ways</td>
+</tr>
+<tr>
+<td><code>tests/host/imbeEncTest.c</code></td>
+<td>the full-rate quantizer against its dequantizer; the estimator on made-up signals</td>
+</tr>
+<tr>
+<td><code>tests/host/mbe2400Test.c</code></td>
+<td>the 2400 bit/s front end (<a href="mbe-2400.html">mbe-2400.md</a> 6); the density option; the regenerated phases against 1.2's formula and against a resonator's own phases; parameters no front end makes</td>
+</tr>
+</tbody>
+</table></div>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/mbe.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#1-the-model">1. The model</a></li><li class="l3"><a href="#11-options-a-front-end-chooses">1.1 Options a front end chooses</a></li><li class="l3"><a href="#12-regenerated-phases">1.2 Regenerated phases</a></li><li class="l2"><a href="#2-synthesis-mbe_synthc">2. Synthesis (mbe_synth.c)</a></li><li class="l3"><a href="#21-concealment">2.1 Concealment</a></li><li class="l2"><a href="#3-analysis-mbe_estc">3. Analysis (mbe_est.c)</a></li><li class="l2"><a href="#4-shared-by-the-quantizers-mbe_qc">4. Shared by the quantizers (mbe_q.c)</a></li><li class="l2"><a href="#5-tests">5. Tests</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.21 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-06T07:25Z">2026-12-06 07:25 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=987f289e85"></script>
+
+</body>
+</html>

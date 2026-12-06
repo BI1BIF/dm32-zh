@@ -1,0 +1,404 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backlight curve · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="Backlight curve · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/testing/backlight-curve.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=987f289e85">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/testing/backlight-curve.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/testing/backlight-curve.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/testing/backlight-curve.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/testing/backlight-curve.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/testing/backlight-curve.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=987f289e85" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=987f289e85" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=987f289e85">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=987f289e85">
+<link rel="stylesheet" href="../../../static/css/site.css?v=987f289e85">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../../zh/index.html">首页</a><a href="../../../zh/flash/index.html">刷机</a><a href="../../../zh/tools/index.html">网页工具</a><a href="../../../zh/screenshots/index.html">界面预览</a><a href="../../../zh/docs/index.html" aria-current="page">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/testing/backlight-curve.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/testing/backlight-curve.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/testing/backlight-curve.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/testing/backlight-curve.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="测试">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 测试</p>
+		<ul><li><a href="index.html">Testing</a></li><li><a href="results/index.html">Bring-up results</a></li><li><a href="backlight-curve.html" aria-current="page">Backlight curve</a></li><li><a href="dm1801pro-bringup.html">DM-1801 Pro bring-up checklist</a></li><li><a href="dm32-bringup.html">DM-32UV bring-up checklist</a></li><li><a href="dm32-resource-storage-research.html">DM32 resource storage research</a></li><li><a href="dm32-zh-bench.html">DM-32UV Chinese UI bench</a></li><li><a href="dmr-bench.html">DMR bench testing on the SDR bench</a></li><li><a href="md380-bringup.html">MD-380 bring-up checklist</a></li><li><a href="md9600-bringup.html">MD-9600 bring-up checklist</a></li><li><a href="mduv380-bringup.html">MD-UV380 bring-up checklist</a></li><li><a href="mmdvm-audit.html">MMDVM implementation audit (2d45a21)</a></li><li><a href="on-air-coverage.html">On-air test coverage</a></li><li><a href="power-calibration.html">Transmit power calibration with a wattmeter</a></li><li><a href="tier3-discovery-research.html">Tier III discovery research</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="backlight-curve">Backlight curve</h1>
+<p>How to measure a <abbr class="gl" tabindex="0" title="Pulse width modulation: a pin switched on and off to give an average level, as for backlight or tone." data-more="../dev/glossary.html#t-pwm">PWM</abbr> backlight and set the board's levels for the core's brightness settings (off, 10 % to 100 %) so
+each step looks even. It needs the radio, its owner's eyes and a build with <code>CONFIG_BACKLIGHT_TEST=y</code>
+(<strong>Settings &gt; Advanced &gt; Backlight tests</strong>, <a href="../build-config.html">build-config.md</a>). The board provides the display's
+optional backlight hooks (<code>hal_display_t</code> <code>set_backlight_raw</code>, <code>backlight_raw</code>, <code>set_backlight_rate</code>); the levels go in
+the board's backlight table, which its <code>set_backlight</code> maps a percent through.</p>
+<p>The method uses only frequency, duty and time, which any PWM backlight has. How a board makes its PWM (an <abbr class="gl" tabindex="0" title="Microcontroller: the processor that runs the firmware." data-more="../dev/glossary.html#t-mcu">MCU</abbr> timer,
+a PWM chip, an <abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="../user/22-glossary.html#t-led">LED</abbr> driver) is its own; the AT-D878UV's MCU timer is the worked example throughout, marked
+<strong>Example</strong>.</p>
+<h2 id="terms">Terms</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rate</td>
+<td>the <abbr class="gl" tabindex="0" title="Pulse width modulation: a pin switched on and off to give an average level, as for backlight or tone." data-more="../dev/glossary.html#t-pwm">PWM</abbr> frequency, in Hz</td>
+</tr>
+<tr>
+<td>Period</td>
+<td>1 / rate: one on and one off</td>
+</tr>
+<tr>
+<td>Duty</td>
+<td>the part of each period the output is on, 0 to 100 %</td>
+</tr>
+<tr>
+<td>On-time, off-time</td>
+<td>duty x period, and the rest of the period</td>
+</tr>
+<tr>
+<td>Raw</td>
+<td>the board's raw setting for duty, in its own steps: 0 is off, the board's maximum (<code>backlight_raw_max</code>) is on through the whole period. What it is depends on the hardware (a timer's compare value, a PWM chip's register). Page 1 shows it as raw / maximum under the duty</td>
+</tr>
+<tr>
+<td>Level</td>
+<td>the raw setting the board's table gives a brightness setting</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Example: AT-D878UV.</strong> The light is driven by a GD32F30x <abbr class="gl" tabindex="0" title="Microcontroller: the processor that runs the firmware." data-more="../dev/glossary.html#t-mcu">MCU</abbr> timer (TIMER7, channel 1's complementary output) in PWM
+mode 0. The timer counts its input clock, divided by the prescaler, from 0 up to the reload value, then starts over:
+one count past the reload value is one period. The output is on while the count is below the compare value, so the raw
+setting is the compare value, and duty = raw / (reload + 1).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>AT-D878UV</th>
+<th>Set by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timer clock</td>
+<td>120 MHz</td>
+<td>the MCU clock setup</td>
+</tr>
+<tr>
+<td>Prescaler</td>
+<td>3 (divide by 4)</td>
+<td>firmware; the rate page changes it</td>
+</tr>
+<tr>
+<td>Reload</td>
+<td>4095 (0xFFF): 4096 counts a period</td>
+<td>firmware</td>
+</tr>
+<tr>
+<td>Rate</td>
+<td>120 MHz / (3 + 1) / (4095 + 1) = 7324 Hz</td>
+<td></td>
+</tr>
+<tr>
+<td>One count</td>
+<td>1 / 30 MHz = 33 ns</td>
+<td></td>
+</tr>
+<tr>
+<td>Full</td>
+<td>raw 4096 (reload + 1)</td>
+<td>the timer: a compare value above the reload value holds the output on</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-latex">rate = \frac{f_{timer}}{(prescaler + 1)(reload + 1)}, \qquad duty = \frac{raw}{reload + 1}
+</code></pre>
+<p>Changing only the prescaler changes the rate and leaves duty for a given raw setting the same, which is how the rate page
+works there.</p>
+<h2 id="what-to-find">What to find</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Meaning</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full</td>
+<td>100 %: a raw setting that holds the output on through the whole period</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Warm-up</td>
+<td>the on-time a pulse needs before any light shows</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Hang</td>
+<td>how long the light stays on after the output turns off</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Rate</td>
+<td>the <abbr class="gl" tabindex="0" title="Pulse width modulation: a pin switched on and off to give an average level, as for backlight or tone." data-more="../dev/glossary.html#t-pwm">PWM</abbr> rate: as slow as the eye allows without flicker, clear of <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> interference</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Floor</td>
+<td>the level for 10 %: the dimmest a user should get, not where the light goes out</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Curve</td>
+<td>the eight levels between floor and full</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-test-pages">The test pages</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Controls</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, raw duty</td>
+<td>knob 1; <strong>Up</strong> / <strong>Down</strong> 50 (1 on a knob with end stops); digits type a value (applied at as many digits as the maximum has; <strong>#</strong> applies fewer, <strong>Back</strong> deletes one); <strong>*</strong> the next rate; <strong>OK</strong> held: full and back</td>
+<td>duty and rate; raw / maximum and on / off time each period</td>
+</tr>
+<tr>
+<td>2, brightness</td>
+<td>knob, <strong>Up</strong> / <strong>Down</strong>: 0 to 100 % in 10 % steps</td>
+<td>the level</td>
+</tr>
+<tr>
+<td>3, PWM rate</td>
+<td>knob, <strong>Up</strong> / <strong>Down</strong>: the board's rates</td>
+<td>the rate in Hz</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>OK</strong> steps to the next page. Pages the board has no hooks for are left out.</p>
+<h2 id="1-check-full">1. Check full</h2>
+<ul>
+<li>Find, in the <abbr class="gl" tabindex="0" title="Pulse width modulation: a pin switched on and off to give an average level, as for backlight or tone." data-more="../dev/glossary.html#t-pwm">PWM</abbr> hardware's datasheet, what setting holds the output on through the whole period, and what setting
+holds it off. Full must be the first, with no table entry: a setting one step short leaves a short gap every
+period.</li>
+<li>A light driven from a complementary or inverted output: check its polarity on the radio first.</li>
+</ul>
+<p><strong>Example: AT-D878UV.</strong> The GD32F30x user manual (16.1, output PWM function) gives, in PWM mode 0, an output always
+active with the compare value above the reload value, and always inactive at 0. Full is 4096; the old 100 % of
+4095 was off for one count (33 ns) every period.</p>
+<h2 id="2-warm-up-the-first-glow">2. Warm-up: the first glow</h2>
+<p>Page 1, room light kept the same throughout. At each of several rates (<strong>*</strong>), fastest to slowest:</p>
+<ol>
+<li>From raw 0, <strong>Up</strong> until any glow shows, then <strong>Down</strong> once.</li>
+<li>Knob up until the glow first shows. At that level the screen can't be read: press <strong>Up</strong> twice, read the value and
+take off 100. With the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> connected, the value can be read there instead.</li>
+<li>Optional: from 50 above, knob down until the glow goes, for the other edge.</li>
+</ol>
+<p>Read the on-time page 1 shows for each value and look across the rates:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Seen</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same on-time at every rate</td>
+<td>a warm-up delay of that length</td>
+</tr>
+<tr>
+<td>The same duty at every rate</td>
+<td>the driver averages the <abbr class="gl" tabindex="0" title="Pulse width modulation: a pin switched on and off to give an average level, as for backlight or tone." data-more="../dev/glossary.html#t-pwm">PWM</abbr>: a turn-on level in duty</td>
+</tr>
+<tr>
+<td>The same on-time at slow rates, less at fast ones</td>
+<td>a warm-up delay; at fast rates the gap is too short for the driver to turn off, so duty takes over</td>
+</tr>
+</tbody>
+</table></div>
+<p>A line fit of on-time against period over the slower rates gives the delay (its intercept) and a duty term (its
+slope). At a rate whose period is close to the delay, most of the duty range gives no light.</p>
+<p><strong>Example: AT-D878UV</strong> (variant 1 panel):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rate</th>
+<th>Glow raw</th>
+<th>Duty</th>
+<th>On-time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>29296 Hz</td>
+<td>2603</td>
+<td>63.5 %</td>
+<td>21.7 µs</td>
+</tr>
+<tr>
+<td>14648 Hz</td>
+<td>2350</td>
+<td>57.4 %</td>
+<td>39.2 µs</td>
+</tr>
+<tr>
+<td>7324 Hz</td>
+<td>1877</td>
+<td>45.8 %</td>
+<td>62.6 µs</td>
+</tr>
+<tr>
+<td>3662 Hz</td>
+<td>1013</td>
+<td>24.7 %</td>
+<td>67.5 µs</td>
+</tr>
+<tr>
+<td>1831 Hz</td>
+<td>515</td>
+<td>12.6 %</td>
+<td>68.7 µs</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same on-time from 7324 Hz down: a warm-up of about 65 µs (fit: 62 µs + 1.3 % duty). At the standard 7324 Hz it
+takes the first 46 % of duty.</p>
+<h2 id="3-hang-the-first-dip">3. Hang: the first dip</h2>
+<p>Page 1. Hold <strong>OK</strong> for full, hold it again to come back, then step down from the top (<strong>Down</strong> coarse, knob fine),
+holding <strong>OK</strong> to compare with full. Find the highest value that looks dimmer than full, and read its off-time.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Seen at two rates</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same duty</td>
+<td>the eye sees a duty step; the hang is shorter than the smaller off-time</td>
+</tr>
+<tr>
+<td>The same off-time</td>
+<td>a hang of that length: a shorter gap never turns the light off</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Example: AT-D878UV.</strong> The first dip was raw 4064 at 7324 Hz (off 1.07 µs) and 4065 at 29296 Hz (off 0.25 µs): the
+same duty, so the hang is under 0.3 µs.</p>
+<h2 id="4-pick-the-rate">4. Pick the rate</h2>
+<ul>
+<li>Slower gives back the range the warm-up takes, down to where flicker shows: check page 3 at a mid level.</li>
+<li>Check the chosen rate for spurs and desense on <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> before settling on it. A board can use a second
+rate while transmitting.</li>
+</ul>
+<p><strong>Example: AT-D878UV.</strong> With a 65 µs warm-up, 3662 Hz loses about 25 % of duty and 1831 Hz about 13 %, against 46 %
+at 7324 Hz.</p>
+<h2 id="5-set-the-floor">5. Set the floor</h2>
+<p>Page 1 at the chosen rate: stop where the screen is as dim as anyone should want. Light below it is no reason to move
+it down.</p>
+<p><strong>Example: AT-D878UV.</strong> Raw 2137 (52 %) at 7324 Hz, still lit well below it.</p>
+<h2 id="6-fit-the-curve">6. Fit the curve</h2>
+<p>Generate the levels from floor to full once, store them as constants, and look at each neighboring pair on page 2.
+Start from a power curve:</p>
+<pre><code class="language-latex">raw(n) = floor + (full - floor) \cdot t^{\gamma}, \quad t = (n - 1) / 9, \; n = 1 \ldots 10
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Seen</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low settings look alike</td>
+<td>lower γ</td>
+</tr>
+<tr>
+<td>High settings look alike</td>
+<td>raise γ</td>
+</tr>
+<tr>
+<td>Both ends look alike</td>
+<td>γ on duty can't fix both: space the on-time above the warm-up instead of the duty</td>
+</tr>
+</tbody>
+</table></div>
+<p>A setting between levels takes the level above (1-10 % is 10 %, 91-100 % is full).</p>
+<p><strong>Example: AT-D878UV.</strong> γ = 2 from 2137 to 4096 gives 2137, 2161, 2234, 2355, 2524, 2742, 3008, 3322, 3685, then
+full. At 7324 Hz, 10 % and 20 % looked close: the warm-up, not γ.</p>
+<h2 id="7-record-it">7. Record it</h2>
+<ul>
+<li>The table and its comment in the board's backlight header, with a host test of the floor, full and the formula.</li>
+<li>Warm-up, hang, rate, floor and curve, with the date, temperature and panel variant, in the radio's bring-up record.</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/testing/backlight-curve.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#terms">Terms</a></li><li class="l2"><a href="#what-to-find">What to find</a></li><li class="l2"><a href="#the-test-pages">The test pages</a></li><li class="l2"><a href="#1-check-full">1. Check full</a></li><li class="l2"><a href="#2-warm-up-the-first-glow">2. Warm-up: the first glow</a></li><li class="l2"><a href="#3-hang-the-first-dip">3. Hang: the first dip</a></li><li class="l2"><a href="#4-pick-the-rate">4. Pick the rate</a></li><li class="l2"><a href="#5-set-the-floor">5. Set the floor</a></li><li class="l2"><a href="#6-fit-the-curve">6. Fit the curve</a></li><li class="l2"><a href="#7-record-it">7. Record it</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.0.21 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-06T07:25Z">2026-12-06 07:25 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=987f289e85"></script>
+
+</body>
+</html>
