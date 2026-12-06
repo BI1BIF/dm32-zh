@@ -1,0 +1,196 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D-STAR and System Fusion voice · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="D-STAR and System Fusion voice · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/spec/digital-voice-tx.html">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=0c2ee8ec23">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/digital-voice-tx.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/digital-voice-tx.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=0c2ee8ec23" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=0c2ee8ec23" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=0c2ee8ec23">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=0c2ee8ec23">
+<link rel="stylesheet" href="../../../static/css/site.css?v=0c2ee8ec23">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal">
+			<a href="../../../es/index.html">Inicio</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/tools/index.html">Herramientas web</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/docs/index.html" aria-current="page">Documentación DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../docs/spec/digital-voice-tx.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/digital-voice-tx.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/digital-voice-tx.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/digital-voice-tx.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Especificaciones">
+		<p class="eyebrow"><a href="../../../es/docs/index.html">Documentación</a> / Especificaciones</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html" aria-current="page">D-STAR and System Fusion voice</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Esta página aún no está traducida; se muestra en inglés.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="d-star-and-system-fusion-voice">D-STAR and System Fusion voice</h1>
+<p>These channels use the normal PTT and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> checks. The radio opens an
+<a href="air-interface.html">air session</a> on PTT, encodes microphone audio in 20 ms blocks, then drains the queued voice
+and protocol terminator before unkeying. The encoders are the stock <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> service for System Fusion DN,
+and the firmware's MBE2400 for D-STAR DV.</p>
+<p>After the channel passes its transmit checks and the header is queued, the local talk-permit tone follows the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr>
+signaling settings and plays before keying. The default is one 80 ms tone. The <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="../user/22-glossary.html#t-radio-check">radio checks</abbr> the speaker queue on
+radio ticks and bounds the wait at 400 ms, as for a DMR permit. Releasing PTT during the tone cancels keying. Muting
+the permit skips the wait. After a normal PTT release, a DMR-configured local end tone waits until the transmitter
+and speaker gate are off, up to 400 ms. No end tone is played after a refusal, time-out or a canceled start. A new PTT
+or channel change cancels a pending end tone. DMR's on-air tone injection is not supplied by these air-mode encoders.</p>
+<p>The idle channel owns a separate <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> session. PTT closes it before opening the transmit session and
+unkeying reopens the receiver. The modem task finds sync, checks the mode's framing, and queues compressed
+20 ms voice units. The audio task decodes the units to speaker <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr>. A valid voice stream opens RX, the green
+<abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="../user/22-glossary.html#t-led">LED</abbr>, and the decoded form of the Home receive display. Energy without decoded speech remains an <abbr class="gl" tabindex="0" title="Received signal strength indicator: how strong the received signal is, in dBm." data-more="../user/22-glossary.html#t-rssi">RSSI</abbr> indication.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Input</th>
+<th>Framing covered by host tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-STAR DV simplex</td>
+<td>A 9-byte <a href="mbe-2400.html">MBE2400</a> frame per 20 ms</td>
+<td>Callsign header with FCS, rate-1/2 code and 24-row interleave. Voice with idle or supplied slow data, sync every 21 frames and a 48-bit end marker</td>
+</tr>
+<tr>
+<td>System Fusion DN simplex</td>
+<td>Five 49-bit voice blocks per 100 ms</td>
+<td>Header, terminator, FICH, rolling callsigns, data and voice whitening, and V/D type 2 voice protection</td>
+</tr>
+</tbody>
+</table></div>
+<p>The transmit buffers use the bit order in <code>core/air/air_syms.h</code>. YSF uses its dibit mapping.
+For D-STAR, a set bit maps to the positive outer symbol and a clear bit to the negative outer symbol.
+The initial D-STAR buffer has 739 valid bits. Its final five padding bits must be skipped when joining it to
+the first voice unit.
+The coded radio header fills the 24-row matrix by columns and goes over the air by rows
+(coded bits 0, 24, 48 and so on). The first twelve rows have 28 entries and the remaining
+twelve have 27. The last 72-bit voice unit is followed directly by the 48-bit end marker.
+Each D-STAR superframe also repeats the 41-byte simplex radio header, including its FCS,
+in nine type-5 slow-data blocks. A receiver joining late can recover the callsigns; this
+does not establish that the <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> modulation is accepted by a particular receiver.</p>
+<p>The RF provider must be checked per mode. The existing <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> path sends its own RRC pulse with roll-off 0.2.
+This matches the specified YSF pulse shape, which uses 2700 Hz outer deviation. D-STAR interoperable GMSK needs Gaussian shaping and nominal outer deviation 1200 Hz. Measure the actual
+waveform and verify that a reference receiver recovers callsign, continuous speech and the end of the call.
+Check the codec bit order for YSF and the worst-case microphone-to-frame time and memory use for both on
+the target.</p>
+<p>The experimental <code>air_gmsk</code> sampler generates BT 0.5 at 8 kHz: three 4800-symbol/s inputs produce five samples,
+with one following symbol as lookahead. Its streaming reader preserves its phase across output buffers and source
+stalls. The host test takes a D-STAR header and 84 voice frames through the sampler and the receive soft modem. This
+is a software loopback, not an RF measurement. The experimental HR_C7000 transmit path routes the sampler to FM
+transmit <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> for the 4800-symbol/s, two-level BT 0.5 profile. It writes the half selected for the <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr>, high byte
+first; its interrupt timing, level and RF route remain unverified on hardware.</p>
+<p>Each FM transmit RAM half is 256 samples, or 32 ms. The symbol queue's 144-symbol chunks are 30 ms at 4800 symbols/s,
+so chunk boundaries and RAM-half boundaries do not coincide. The sampler's staged half retains a partial buffer on a
+source stall and reuses caller-owned storage; after a real-time underrun the transmitter aborts rather than replaying
+stale samples. Two training halves allow the asynchronous RF sequence to settle; the final half is drained before
+the <abbr class="gl" tabindex="0" title="Power amplifier: the stage that boosts the transmit signal to the output power." data-more="../dev/glossary.html#t-pa">PA</abbr> drops. On one DM32, the GMSK FM transmit coefficient 0x18 allowed an IC-705 to decode speech where 0x25
+reported non-DV. An IC-705 IF recording fitted the 0x18 test near 1.24 kHz, but the receiver chain was not
+calibrated. This is one simplex test, not a calibrated deviation, weak-signal, repeater, or long-call qualification.
+The FM TX audio filter, pre-emphasis, deviation and simultaneous mic capture require further on-air checks.</p>
+<p>The <code>CONFIG_AIR_RAW</code> bench build includes the transmit profiles in the read-only <code>air status</code> report. The
+HR_C7000 provider fit test uses the same profiles: it accepts the nominal DN shaping and reports a pulse shape
+approximation for D-STAR. This measures profile compatibility in code. An RF waveform and reference
+receiver still need to confirm on-air compatibility.</p>
+<h2 id="channel-and-build-setup">Channel and build setup</h2>
+<p>Write the channel in the handset channel editor or <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor using System Fusion DN or D-STAR DV.
+The handset's Mode row offers a digital voice kind when the radio fits its configured profile. Selecting it
+starts with a valid codeplug radio callsign when available, the general-call destination.
+The handset also offers the modes in the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> quick menu. A VFO uses the radio name as its source when it fits
+the mode's callsign format, the general-call destination. To set a different target or CAN,
+save the VFO as a channel in the channel editor. Home shows that channel's configured target before a call.
+The channel tag has version 1 at byte 0, reserved byte 1, then source and destination callsigns in
+10-byte <abbr class="gl" tabindex="0" title="The 7-bit character set of plain text." data-more="../dev/glossary.html#t-ascii">ASCII</abbr> fields, padded with zero when shorter. An empty destination uses the mode's general call.
+D-STAR tags may append RPT1 and RPT2, eight ASCII bytes each, zero padded. A shorter older tag, or an empty
+repeater field, uses <code>DIRECT</code>. The handset editor and Codeplug Editor can set these fields; the configured RPT2
+and RPT1 are copied into both the opening radio header and the repeated slow-data header. The operator must
+enter the correct repeater and gateway module letters, including spaces in the eight-character callsign.
+These routed headers have host tests, but a real repeater and gateway have not yet been validated.
+The base record is a receive-only <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> stand-in. The tag's <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> flag controls permission in a compatible
+build. A receive-only tag can still play voice. The device advertises <code>DV_TX</code> to compatible editors.
+A validated header can extend a scan or <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr> stop while it waits for voice. A decoded voice call holds it.
+On a stored channel the quick menu's Mode tile opens its channel settings. Standby uses the normal idle beacon
+state; unqualified <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> energy alone does not open the speaker or change that state.</p>
+<p>Enable <code>CONFIG_DV_TX=y</code> in a local build. <code>CONFIG_DV_TX_APPROX=y</code> permits a provider
+whose nominal TX pulse differs from the mode's specification in a bench build. Air interoperability requires
+hardware measurements with a reference receiver.</p>
+<p>The System Fusion receiver checks FICH and recovers the five DN voice units with their rolling callsigns.
+The D-STAR receiver checks the radio header FCS. For headerless late entry it waits for two slow-data
+syncs of the same polarity 420 ms apart. Between markers it keeps the voice boundaries, including across
+one missed marker. Matching a binary Gaussian sync allows the lower amplitude of alternating bits
+relative to sustained bits after the <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> filter. The four-level sync criteria stay independent.
+An independent 48 kHz discriminator recording, low-pass filtered and resampled to 8 kHz, yielded a valid
+header and 1,005 voice frames through the software modem. This is a receive replay.
+<a href="https://github.com/f4exb/dsdcc/blob/master/samples/dstar_f1zil_1.dis">Discriminator test signal</a>.
+Host tests feed both modes from sync through the speaker path and exercise both receive polarities.
+RF sensitivity, weak-signal behavior and actual timing require reference radios or captures.
+For an on-radio continuity check, select a single-watch channel and run <code>tests/hil/test_digital_voice.py</code> with
+<code>RFOUNDRY_HIL_DV_RX</code> set to <code>dstar</code> or <code>ysf_dn</code>. Send a voice call of at least five seconds from a separate
+reference station. The test checks that decoded RX stays open on the selected mode throughout four seconds.</p>
+<p>Legacy M17 channel tags remain reserved for safe import; the firmware does not receive or transmit M17.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://www.jarl.org/English/7_dstar/STD7_0_E.pdf">JARL D-STAR Standard v7.0</a>, section 4.1 and
+appendices 1 and 2. <a href="https://dstar.at/cms/userfiles/downloads/up4dar/up4dar_spec_20120620.pdf">UP4DAR technical specification</a>,
+section 4.2, documents the idle slow-data slot.</li>
+<li><a href="https://hb9uf.github.io/gr-ysf/Yaesu_Amateur_Radio_Digital_Specs_1V01.pdf">Yaesu Amateur Radio Digital Specs v1.01</a>,
+sections 3.2, 4.2 and 4.5.</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/digital-voice-tx.md">Ver el código fuente de esta página</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="En esta página">
+		<p class="eyebrow">En esta página</p>
+		<ul><li class="l2"><a href="#channel-and-build-setup">Channel and build setup</a></li><li class="l2"><a href="#sources">Sources</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.24 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-06T10:18Z">2026-12-06 10:18 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=0c2ee8ec23"></script>
+
+</body>
+</html>
