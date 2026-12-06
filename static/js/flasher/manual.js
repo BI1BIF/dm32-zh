@@ -6,9 +6,9 @@
 // stock file the user gave, and a README.txt with this radio's commands, file names filled in. The README is English,
 // as rfoundry's own output is. docs/dev/web-flasher.md "The manual install kit".
 
-import { sha256 } from "./bytes.js?v=3107a5ca31";
-import { zip, unzip } from "./zip.js?v=3107a5ca31";
-import { h, t, button, download, filePicker } from "./dom.js?v=3107a5ca31";
+import { sha256 } from "./bytes.js?v=128c7c7a6a";
+import { zip, unzip } from "./zip.js?v=128c7c7a6a";
+import { h, t, button, download, filePicker } from "./dom.js?v=128c7c7a6a";
 
 export class KitError extends Error {}
 

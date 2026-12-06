@@ -2,8 +2,8 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Plan a minimal reservation against a verified full data-flash backup, without modifying the radio.
 
-import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=3107a5ca31";
-import { openBundle } from "./backup.js?v=3107a5ca31";
+import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=128c7c7a6a";
+import { openBundle } from "./backup.js?v=128c7c7a6a";
 
 export const ARTWORK_BASE = 0xff0000, ARTWORK_AREA = 0x10000, ARTWORK_BANK = 8192;
 export const RESOURCE_BASE = 0xb00000, RESOURCE_BANK = 0x4a000, RESOURCE_AREA = 2 * RESOURCE_BANK;

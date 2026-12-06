@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { ArtworkError, ArtworkLink, drawArtworkPixels, inspectArtworkBanks, inspectArtworkCandidate, loadArtworkPixels } from "./flasher/artwork.js?v=3107a5ca31";
-import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=3107a5ca31";
+import { ArtworkError, ArtworkLink, drawArtworkPixels, inspectArtworkBanks, inspectArtworkCandidate, loadArtworkPixels } from "./flasher/artwork.js?v=128c7c7a6a";
+import { CABLES, Link, RFOUNDRY_USB, SerialStream, noDeviceChosen, serialApi, serialSupported } from "./flasher/link.js?v=128c7c7a6a";
 
 const root = document.querySelector("[data-artwork]");
 const status = root.querySelector("[role=status]");

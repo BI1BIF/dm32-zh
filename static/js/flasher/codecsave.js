@@ -11,8 +11,8 @@
 // before it is written (codecSegments). The copy is never deleted: it is what lets an install that stopped halfway, at
 // any step, be run again (docs/spec/codec-placement.md, "Moving to a new layout"). The same rules as rfoundry/codecsave.py.
 
-import { u32le } from "./bytes.js?v=3107a5ca31";
-import { checkForm, forms, fromForm, placedWindows } from "./stockfw.js?v=3107a5ca31";
+import { u32le } from "./bytes.js?v=128c7c7a6a";
+import { checkForm, forms, fromForm, placedWindows } from "./stockfw.js?v=128c7c7a6a";
 
 // The stock profiles whose codec this board runs
 export const profilesFor = (board, fb) =>
