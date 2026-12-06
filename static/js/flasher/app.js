@@ -17,51 +17,51 @@
 // on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already runs RadioFoundry, #sim for the
 // first radio on stock firmware. The fake is built from the board's data.
 
-import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js?v=128c7c7a6a";
-import { unzip } from "./zip.js?v=128c7c7a6a";
-import * as stockfw from "./stockfw.js?v=128c7c7a6a";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=128c7c7a6a";
-import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=128c7c7a6a";
-import { confirmNoCodec } from "./nocodec.js?v=128c7c7a6a";
-import { makePlan, KEEP, MERGE } from "./plan.js?v=128c7c7a6a";
-import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=128c7c7a6a";
-import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=128c7c7a6a";
-import { verify, segments, forDevBuild } from "./manifest.js?v=128c7c7a6a";
-import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=128c7c7a6a";
-import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=128c7c7a6a";
-import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=128c7c7a6a";
-import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=128c7c7a6a";
-import { Selection } from "./select.js?v=128c7c7a6a";
-import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=128c7c7a6a";
-import { tooBig } from "./buildfit.js?v=128c7c7a6a";
-import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=128c7c7a6a";
-import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=128c7c7a6a";
-import { readBootKey } from "./bootkey.js?v=128c7c7a6a";
-import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=128c7c7a6a";
-import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=128c7c7a6a";
-import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=128c7c7a6a";
-import { stepHistory } from "./stephistory.js?v=128c7c7a6a";
-import * as c7ui from "./c7000ui.js?v=128c7c7a6a";
-import { variantWarning, variantVerdict } from "./iapui.js?v=128c7c7a6a";
-import { groups as variantGroups } from "./variant.js?v=128c7c7a6a";
-import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=128c7c7a6a";
-import { APP_ENTRY } from "./iap.js?v=128c7c7a6a";
-import { slotBytes, locateCodec } from "./c7000.js?v=128c7c7a6a";
-import { Stub, StubError } from "./stub.js?v=128c7c7a6a";
-import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=128c7c7a6a";
-import { f4LoaderReader } from "./readers.js?v=128c7c7a6a";
-import * as openfw from "./openfw.js?v=128c7c7a6a";
-import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=128c7c7a6a";
-import * as diag from "../diag.js?v=128c7c7a6a";
-import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=128c7c7a6a";
-import * as adapter from "./adapter.js?v=128c7c7a6a";
-import * as crumbs from "./trail.js?v=128c7c7a6a";
-import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=128c7c7a6a";
-import { showBetaNotice } from "./beta.js?v=128c7c7a6a";
-import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=128c7c7a6a";
-import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=128c7c7a6a";
-import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=128c7c7a6a";
-import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=128c7c7a6a";
+import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js?v=81494924d0";
+import { unzip } from "./zip.js?v=81494924d0";
+import * as stockfw from "./stockfw.js?v=81494924d0";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=81494924d0";
+import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=81494924d0";
+import { confirmNoCodec } from "./nocodec.js?v=81494924d0";
+import { makePlan, KEEP, MERGE } from "./plan.js?v=81494924d0";
+import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=81494924d0";
+import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=81494924d0";
+import { verify, segments, forDevBuild } from "./manifest.js?v=81494924d0";
+import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=81494924d0";
+import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=81494924d0";
+import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=81494924d0";
+import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=81494924d0";
+import { Selection } from "./select.js?v=81494924d0";
+import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=81494924d0";
+import { tooBig } from "./buildfit.js?v=81494924d0";
+import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=81494924d0";
+import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=81494924d0";
+import { readBootKey } from "./bootkey.js?v=81494924d0";
+import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=81494924d0";
+import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=81494924d0";
+import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=81494924d0";
+import { stepHistory } from "./stephistory.js?v=81494924d0";
+import * as c7ui from "./c7000ui.js?v=f25d1201";
+import { variantWarning, variantVerdict } from "./iapui.js?v=81494924d0";
+import { groups as variantGroups } from "./variant.js?v=81494924d0";
+import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=f25d1201";
+import { APP_ENTRY } from "./iap.js?v=81494924d0";
+import { slotBytes, locateCodec } from "./c7000.js?v=81494924d0";
+import { Stub, StubError } from "./stub.js?v=81494924d0";
+import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=81494924d0";
+import { f4LoaderReader } from "./readers.js?v=81494924d0";
+import * as openfw from "./openfw.js?v=81494924d0";
+import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=81494924d0";
+import * as diag from "../diag.js?v=81494924d0";
+import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=81494924d0";
+import * as adapter from "./adapter.js?v=81494924d0";
+import * as crumbs from "./trail.js?v=81494924d0";
+import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=81494924d0";
+import { showBetaNotice } from "./beta.js?v=81494924d0";
+import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=81494924d0";
+import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=81494924d0";
+import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=81494924d0";
+import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=81494924d0";
 
 // ---------------------------------------------------------------------------------------------------------------
 // strings and DOM
@@ -1025,10 +1025,9 @@ function updateView() {
 			return;
 		}
 		const p = S.now.probe, cur = S.current;
-		const dm32Backup = release && S.radio.id === "dm32";
 		const backup = h("label", { class: "toggle" },
 			h("input", { type: "checkbox", checked: !!S.updateBackup, onchange: (e) => { S.updateBackup = e.target.checked; S.c7want = null; draw(); } }),
-			h("span", {}, h("b", {}, t("flash.update.backup")), h("span", { class: "why" }, t(dm32Backup ? "flash.update.dm32_backup_text" : "flash.update.backup_text"))), h("span"));
+			h("span", {}, h("b", {}, t("flash.update.backup")), h("span", { class: "why" }, t("flash.update.backup_text"))), h("span"));
 		// The HR_C7000 radios make their backup in the check step.
 		const backupPanel = S.updateBackup && !c7ui.isC7000(S.radio, fb()) && !S.backupDone ? backupNow({ when: "before", onDone: draw }) : null;
 		if (release && S.radio.id === "dm32") {
@@ -1200,9 +1199,8 @@ function selectRadio(r) {
 // ---------------------------------------------------------------------------------------------------------------
 // install: the build (variant, a la carte)
 
-const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "CJK_RESOURCE", "UI_RESPONSIVE", "RTC_CLOCK",
-	"UI_HOME_IDENTITY", "UI_S_METER", "UI_SPECTRUM", "UI_ARTWORK", "FM_RX_PROFILE", "DV_TX",
-	"DMR_TRUNK", "DMR_TRUNK_DISCOVERY", "APRS_RX", "APRS_POPUP", "APRS_RESOURCE", "STANDBY_LED"];
+const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "UI_RESPONSIVE", "RTC_CLOCK",
+	"UI_HOME_IDENTITY", "UI_S_METER", "UI_ARTWORK", "FM_RX_PROFILE", "DV_TX", "STANDBY_LED"];
 
 function bootChoiceView(available, redraw) {
 	const profile = S.bootProfile;
@@ -1327,7 +1325,7 @@ function buildView() {
 		h("span", { class: "small" }, t("flash.build.custom_card_text")),
 		h("span", { class: "small muted" }, t("flash.build.count", { n: [...sel.on].filter((n) => !startCode(n)).length, total: supportedCount }))));
 		const visible = S.data.features.filter((f) => sel.supported(f.name) && !startCode(f.name) && !packCode(f.name));
-		const groups = ["enhanced", ...(match ? [] : S.data.groups)].map((g) => {
+		const groups = ["enhanced", ...S.data.groups].map((g) => {
 			const enhanced = g === "enhanced";
 			const items = enhanced ? enhancements.map((name) => visible.find((f) => f.name === name)).filter(Boolean) :
 				visible.filter((f) => f.group === g && !enhancements.includes(f.name));
@@ -1340,7 +1338,7 @@ function buildView() {
 			h("summary", {}, h("span", { class: "group-name" }, enhanced ? t("flash.enhanced.title") : gtitle(g)),
 				h("span", { class: "group-count" }, t("flash.build.group_count", { on, total: items.length }),
 					changed ? h("span", { class: "muted" }, " · ", t("flash.build.group_changed", { n: changed })) : null)),
-			enhanced ? h("p", { class: "small muted" }, t(match ? "flash.enhanced.prebuilt" : "flash.enhanced.base")) : null,
+			enhanced ? h("p", { class: "small muted" }, t("flash.enhanced.base")) : null,
 			nest(items).map(({ f, depth }) => {
 				const isOn = sel.on.has(f.name);
 				const off = S.data.variants.find((v) => v.id === sel.base)?.off.find((o) => o.name === f.name);
@@ -1355,7 +1353,7 @@ function buildView() {
 				const title = enhanced ? t(`flash.enhanced.${f.name}`) : f.title;
 				return h("div", { class: `toggle${base.includes(f.name) !== isOn ? " changed" : ""}`, style: `--depth: ${depth}` },
 					h("input", { type: "checkbox", id: `f-${f.name}`, checked: isOn,
-						disabled: !!match || sel.required(f.name) || (want !== "en" && f.name === "CJK_GLYPHS"),
+						disabled: sel.required(f.name) || (want !== "en" && f.name === "CJK_GLYPHS"),
 						onchange: (e) => change(f.name, e.target.checked) }),
 					h("div", { class: "feature" },
 						h("label", { for: `f-${f.name}` }, title),
@@ -1413,7 +1411,7 @@ function buildView() {
 				startChoice(),
 				bootChoiceView(sel.on.has("UI_ARTWORK"), draw),
 				match ? null : h("h3", {}, t("flash.build.features_title")),
-				h("div", { class: "feature-groups" }, groups),
+				match ? null : h("div", { class: "feature-groups" }, groups),
 				image));
 	};
 	draw();
@@ -1607,8 +1605,6 @@ async function ensureFirmware() {
 	if (S.sim) {
 		const img = randomBytes(rng(99), 200 * 1024);
 		img.set(new TextEncoder().encode("RadioFoundry"), 0x1000);	// what a C7000 read recognizes RadioFoundry by
-		if (S.radio?.id === "dm32")
-			img.set(new TextEncoder().encode("CJK_RESOURCE,APRS_RESOURCE,"), 0x1100); // practice the resource workflow
 		img.set([0xFC, 0xFF, 0x01, 0x20], 0);	// a RAM stack pointer, as the STM32 loader checks
 		const fs = S.radio?.flash.first_stage;
 		if (fs) {	// an install image with a first stage: its signature, then RadioFoundry's reset handler after it
