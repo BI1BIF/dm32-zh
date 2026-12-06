@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean-room rules · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="Clean-room rules · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/CLEANROOM.html">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=7eafb279ea">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/CLEANROOM.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/CLEANROOM.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/CLEANROOM.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/CLEANROOM.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/CLEANROOM.html">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=7eafb279ea" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=7eafb279ea" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=7eafb279ea">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=7eafb279ea">
+<link rel="stylesheet" href="../../static/css/site.css?v=7eafb279ea">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../" data-home="../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../es/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal">
+			<a href="../../es/index.html">Inicio</a><a href="../../es/flash/index.html">Instalar</a><a href="../../es/tools/index.html">Herramientas web</a><a href="../../es/screenshots/index.html">Capturas</a><a href="../../es/docs/index.html" aria-current="page">Documentación DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../docs/CLEANROOM.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/docs/CLEANROOM.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/docs/CLEANROOM.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/docs/CLEANROOM.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Proyecto">
+		<p class="eyebrow"><a href="../../es/docs/index.html">Documentación</a> / Proyecto</p>
+		<ul><li><a href="index.html">Documentation</a></li><li><a href="CLEANROOM.html" aria-current="page">Clean-room rules</a></li><li><a href="build-config.html">Build configuration</a></li><li><a href="feature-matrix.html">Feature matrix</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Esta página aún no está traducida; se muestra en inglés.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<h1 id="clean-room-rules">Clean-room rules</h1>
+<p>Some of RadioFoundry's authors also worked on a popular alternative aftermarket firmware for these radios (&quot;the aftermarket firmware&quot; in these docs), whose license forbids commercial use. RadioFoundry is a separate project, not a fork or a successor. None of the aftermarket firmware's code, or code derived from it, may enter this repository or its history. These rules say how the work is split so that holds.</p>
+<h2 id="roles">Roles</h2>
+<p><strong>Spec writers (the &quot;dirty&quot; side)</strong> may read the aftermarket firmware trees (its repository and branches, its upstream releases, other firmware sources and binaries). They write:</p>
+<ul>
+<li>prose specs in <code>docs/spec/</code>: hardware facts (addresses, register values, pin maps, timing, formats), behavior, protocols and known gotchas. No code, no pseudo-code that tracks the structure of an aftermarket firmware function, no copied comments or identifiers beyond the names of standard things (register names from datasheets, protocol field names from specs).</li>
+<li><code>docs/spec/capabilities.md</code>: what the aftermarket firmware can do on each radio, as user-level capabilities. No menu trees, screen layouts or key mappings from it.</li>
+<li>the carry-over package (below).</li>
+</ul>
+<p><strong>Implementers (the &quot;clean&quot; side)</strong> work only in this repository plus a read-only external reference folder kept outside it. They never open the aftermarket firmware trees, their upstream releases, or any source derived from them. Their inputs are <code>docs/</code>, the carry-over package, datasheets and manuals, public standards (<abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="user/22-glossary.html#t-timeslot">TS</abbr> 102 361, the <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="spec/mmdvm-protocol.html">MMDVM</abbr> protocol) and permissively licensed third-party code.</p>
+<p>The UI is designed in <code>docs/ux/</code> from first principles of good radio usability, not from the aftermarket firmware's menus.</p>
+<h2 id="carry-over-package">Carry-over package</h2>
+<p>The authors' own work moves over; the aftermarket firmware's doesn't.</p>
+<ul>
+<li><strong>(a) Whole files written entirely by us</strong>, for example the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="user/22-glossary.html#t-dmr">DMR</abbr> data service, <abbr class="gl" tabindex="0" title="Location Request and Response Protocol: a dispatcher asks a radio for its position. Motorola&#x27;s position format; the standard has LIP." data-more="user/22-glossary.html#t-lrrp">LRRP</abbr>, privacy, IP gateway, <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="user/14-hotspot.html">hotspot</abbr> uplink/data/frame code, <abbr class="gl" tabindex="0" title="Single frequency repeater. It repeats a call from one timeslot on the other timeslot of the same frequency. In MMDVM SFR the hotspot repeats, turned on by its host. In standalone SFR a channel set up in the codeplug repeats on its own, or talks through one." data-more="spec/sfr.html">SFR</abbr>, the Baofeng calibration reader and the host tests. They are copied into this repository with MIT SPDX headers. Their old commit is noted in a provenance record the maintainers keep outside this repository.</li>
+<li><strong>(b) Every change we made inside imported files, on every aftermarket firmware tree</strong>, as diff hunks with 3 lines of context. Each hunk has a note with the commit, what the surrounding code did, the symptom, why the fix works, and what new code must do or avoid. The context and removed lines are aftermarket firmware text, so <strong>(b) lives only in the reference directory and is never committed here</strong>. Implementers read it to learn the lessons, then write new code.</li>
+<li><strong>(c) <code>docs/spec/gotchas.md</code></strong>: the same lessons in prose, grouped by subsystem. Committed here.</li>
+</ul>
+<h2 id="not-allowed-in-this-repository">Not allowed in this repository</h2>
+<ul>
+<li>Aftermarket firmware code, headers, tables, fonts, strings or comments, or code derived from them, including the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="dev/cps-and-codeplug.html">codeplug</abbr> structs as C code (the layout is described in prose in <code>docs/spec/open-firmware-cps.md</code> and implemented fresh).</li>
+<li>Micrium uC/OS, C-SKY or Dahua SDK code, or any file without a clear permissive license.</li>
+<li><abbr class="gl" tabindex="0" title="GNU General Public License. RadioFoundry does not use GPL code." data-more="dev/glossary.html#t-gpl">GPL</abbr> code (MMDVMHost <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="dev/glossary.html#t-fec">FEC</abbr>, Linux vsprintf, …). FEC is written fresh from <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="user/22-glossary.html#t-timeslot">TS</abbr> 102 361-1.</li>
+<li>The <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="dev/codec.html">AMBE</abbr> codec or any stock firmware image.</li>
+</ul>
+<h2 id="records-and-checks">Records and checks</h2>
+<ul>
+<li>Every source file has an SPDX header, and <code>reuse lint</code> must pass. <code>docs/dev/ci.md</code> says what it still reports.</li>
+<li>Every file is accounted for in the maintainers' provenance record, kept outside this repository. Each entry is <code>ours</code> (with the original commit), <code>clean</code> (with the spec section) or <code>third-party</code> (with the license, upstream and version).</li>
+<li>Before each release, a similarity scan of this tree against the aftermarket firmware trees must have no unreviewed hits. Run it with <code>tools/similarity_scan.py REF...</code> or <code>RFOUNDRY_SIMILARITY_REFS=&quot;REF...&quot; tools/ci.sh</code> (docs/testing/README.md).</li>
+<li><code>tools/license_grep.sh</code> finds no <code>commercial</code>, <code>Micrium</code>, <code>GPL</code>, <code>G4KLX</code>, <code>Roger Clark</code>, <code>Kai Ludwig</code> or similar markers outside <code>docs/</code> and <code>LICENSES/</code>.</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/CLEANROOM.md">Ver el código fuente de esta página</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="En esta página">
+		<p class="eyebrow">En esta página</p>
+		<ul><li class="l2"><a href="#roles">Roles</a></li><li class="l2"><a href="#carry-over-package">Carry-over package</a></li><li class="l2"><a href="#not-allowed-in-this-repository">Not allowed in this repository</a></li><li class="l2"><a href="#records-and-checks">Records and checks</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../es/docs/index.html">Documentación DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.27 · <a href="../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-06T15:12Z">2026-12-06 15:12 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=7eafb279ea"></script>
+
+</body>
+</html>
