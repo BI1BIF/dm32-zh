@@ -122,6 +122,7 @@ export class Selection {
 		if (this.radio.id === "dm32" && this.on.has("DV_TX")) {
 			args.push("CONFIG_DV_TX_APPROX=y", 'C2FX_INCLUDE="${C2FX_INCLUDE:?Set C2FX_INCLUDE to the C2FX headers directory}"',
 				'C2FX_ARCHIVE="${C2FX_ARCHIVE:?Set C2FX_ARCHIVE to the portable target encoder archive}"');
+			if (this.on.has("CJK_RESOURCE") && this.on.has("APRS_RESOURCE")) args.push("LTO_3P=1");
 		}
 		return `make BOARD=${this.radio.id}${args.length ? " " + args.join(" ") : ""}`;
 	}

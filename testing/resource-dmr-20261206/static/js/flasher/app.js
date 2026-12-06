@@ -31,7 +31,7 @@ import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported
 import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=f87abc59e8";
 import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=f87abc59e8";
 import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=f87abc59e8";
-import { Selection } from "./select.js?v=f87abc59e8";
+import { Selection } from "./select.js?v=enh20261206";
 import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=f87abc59e8";
 import { tooBig } from "./buildfit.js?v=f87abc59e8";
 import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=f87abc59e8";
@@ -1199,8 +1199,9 @@ function selectRadio(r) {
 // ---------------------------------------------------------------------------------------------------------------
 // install: the build (variant, a la carte)
 
-const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "UI_RESPONSIVE", "RTC_CLOCK",
-	"UI_HOME_IDENTITY", "UI_S_METER", "UI_ARTWORK", "FM_RX_PROFILE", "DV_TX", "STANDBY_LED"];
+const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "CJK_RESOURCE", "UI_RESPONSIVE", "RTC_CLOCK",
+	"UI_HOME_IDENTITY", "UI_S_METER", "UI_SPECTRUM", "UI_ARTWORK", "FM_RX_PROFILE", "DV_TX",
+	"DMR_TRUNK", "DMR_TRUNK_DISCOVERY", "APRS_RX", "APRS_POPUP", "APRS_RESOURCE", "STANDBY_LED"];
 
 function bootChoiceView(available, redraw) {
 	const profile = S.bootProfile;
@@ -1325,7 +1326,7 @@ function buildView() {
 		h("span", { class: "small" }, t("flash.build.custom_card_text")),
 		h("span", { class: "small muted" }, t("flash.build.count", { n: [...sel.on].filter((n) => !startCode(n)).length, total: supportedCount }))));
 		const visible = S.data.features.filter((f) => sel.supported(f.name) && !startCode(f.name) && !packCode(f.name));
-		const groups = ["enhanced", ...S.data.groups].map((g) => {
+		const groups = ["enhanced", ...(match ? [] : S.data.groups)].map((g) => {
 			const enhanced = g === "enhanced";
 			const items = enhanced ? enhancements.map((name) => visible.find((f) => f.name === name)).filter(Boolean) :
 				visible.filter((f) => f.group === g && !enhancements.includes(f.name));
@@ -1338,7 +1339,7 @@ function buildView() {
 			h("summary", {}, h("span", { class: "group-name" }, enhanced ? t("flash.enhanced.title") : gtitle(g)),
 				h("span", { class: "group-count" }, t("flash.build.group_count", { on, total: items.length }),
 					changed ? h("span", { class: "muted" }, " · ", t("flash.build.group_changed", { n: changed })) : null)),
-			enhanced ? h("p", { class: "small muted" }, t("flash.enhanced.base")) : null,
+			enhanced ? h("p", { class: "small muted" }, t(match ? "flash.enhanced.prebuilt" : "flash.enhanced.base")) : null,
 			nest(items).map(({ f, depth }) => {
 				const isOn = sel.on.has(f.name);
 				const off = S.data.variants.find((v) => v.id === sel.base)?.off.find((o) => o.name === f.name);
@@ -1353,7 +1354,7 @@ function buildView() {
 				const title = enhanced ? t(`flash.enhanced.${f.name}`) : f.title;
 				return h("div", { class: `toggle${base.includes(f.name) !== isOn ? " changed" : ""}`, style: `--depth: ${depth}` },
 					h("input", { type: "checkbox", id: `f-${f.name}`, checked: isOn,
-						disabled: sel.required(f.name) || (want !== "en" && f.name === "CJK_GLYPHS"),
+						disabled: !!match || sel.required(f.name) || (want !== "en" && f.name === "CJK_GLYPHS"),
 						onchange: (e) => change(f.name, e.target.checked) }),
 					h("div", { class: "feature" },
 						h("label", { for: `f-${f.name}` }, title),
@@ -1411,7 +1412,7 @@ function buildView() {
 				startChoice(),
 				bootChoiceView(sel.on.has("UI_ARTWORK"), draw),
 				match ? null : h("h3", {}, t("flash.build.features_title")),
-				match ? null : h("div", { class: "feature-groups" }, groups),
+				h("div", { class: "feature-groups" }, groups),
 				image));
 	};
 	draw();
