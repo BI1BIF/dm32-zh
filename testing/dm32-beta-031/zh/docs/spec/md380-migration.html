@@ -1,0 +1,222 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MD-380 migration from stock firmware · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="MD-380 migration from stock firmware · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/spec/md380-migration.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/md380-migration.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/md380-migration.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/md380-migration.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/md380-migration.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/md380-migration.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
+<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../../zh/index.html">首页</a><a href="../../../zh/flash/index.html">刷机</a><a href="../../../zh/tools/index.html">网页工具</a><a href="../../../zh/screenshots/index.html">界面预览</a><a href="../../../zh/docs/index.html" aria-current="page">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/spec/md380-migration.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/md380-migration.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/md380-migration.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/md380-migration.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="规范">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 规范</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html">D-STAR and System Fusion voice</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html" aria-current="page">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<h1 id="md-380-migration-from-stock-firmware">MD-380 migration from stock firmware</h1>
+<p>How <code>tools/md380_migrate.py</code> moves a <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="../user/22-glossary.html#t-tyt">TYT</abbr> MD-380, MD-390 or Retevis RT3 from its stock firmware to RadioFoundry and keeps the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> and the <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> database. The user guide is
+<a href="../user/18-moving-from-stock-md380.html">Moving from stock MD-380 firmware</a>.</p>
+<p>The codeplug conversion uses <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="../user/04-programming.html">qdmr</abbr>'s command line tool <code>dmrconf</code> as an external program. qdmr is <abbr class="gl" tabindex="0" title="GNU General Public License. RadioFoundry does not use GPL code." data-more="../dev/glossary.html#t-gpl">GPL</abbr>: RadioFoundry runs it,
+reads its manual and <code>--help</code>, and contains none of its code. Facts below marked (T) were tested with dmrconf
+0.15.1 on files only. Everything that talks to a radio is untested (no radio at hand).</p>
+<h2 id="1-dmrconf-and-this-radio-family">1. dmrconf and this radio family</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Radio keys (<code>dmrconf --list-radios</code>, 0.15.1)</td>
+<td><code>md390</code> (TyT MD-390), <code>rt8</code> (Retevis RT8), <code>openuv380</code> (<abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="../user/04-programming.html">qdmr</abbr>'s open firmware driver for the <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; family of ARM microcontrollers. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-stm32">STM32</abbr> family), and others. There is no <code>md380</code> key</td>
+</tr>
+<tr>
+<td>MD-380, MD-390, RT3</td>
+<td>One <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> format (the <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="../user/22-glossary.html#t-tyt">TYT</abbr> MD-380 <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> programs all three; GPS settings are unused on the radios without GPS). The tool reads the stock radio with <code>--radio md390</code>. Whether <code>dmrconf detect</code> names an MD-380 by itself is untested, so the tool always passes the key</td>
+</tr>
+<tr>
+<td>Commands used</td>
+<td><code>detect</code>, <code>read</code> (stock radio only), <code>decode</code>, <code>decode --manufacturer</code>, <code>encode</code>, <code>encode-db</code>, <code>write-db</code>. Not <code>write</code>: against RadioFoundry it fails reading the radio first (<a href="codeplug-port.html">codeplug-port.md</a> 4)</td>
+</tr>
+<tr>
+<td>TYT CPS files (.rdt)</td>
+<td><code>decode --manufacturer --radio md390 FILE.rdt OUT.yaml</code>. dmrconf requires exactly 262709 bytes (T). That is a 549-byte header, the 256 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr> codeplug image and a 16-byte trailer. A synthetic .rdt with a zero header and trailer around an image decodes the same as dmrconf's own binary (T)</td>
+</tr>
+<tr>
+<td>md390 binary (dmrconf <code>.dfu</code>)</td>
+<td>One DfuSe element, codeplug addresses 0x2000-0x40000 of the 256 KB image (T)</td>
+</tr>
+<tr>
+<td>Raw 256 KB image</td>
+<td>Not read by dmrconf directly. The tool wraps it in a zero .rdt frame (<code>raw_to_rdt</code>) and decodes that</td>
+</tr>
+<tr>
+<td>Over RadioFoundry's limits</td>
+<td><code>encode --radio openuv380</code> silently keeps the first 68 zones and 76 <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> group lists (T). The tool reports what would be dropped before it flashes</td>
+</tr>
+<tr>
+<td>Callsign DB, md390</td>
+<td><code>encode-db --radio md390</code> fails: &quot;Not implemented for 'md390'&quot; (T). Not needed: the database goes to the radio once it runs RadioFoundry</td>
+</tr>
+<tr>
+<td>Callsign DB, openuv380</td>
+<td><code>write-db --radio openuv380 --id ID [--database FILE] [--limit N]</code>. Without <code>--database</code>, dmrconf downloads the public database itself</td>
+</tr>
+<tr>
+<td><code>--database</code> JSON</td>
+<td><code>{&quot;users&quot;: [{&quot;id&quot;: 9990001, &quot;callsign&quot;: &quot;Q0TST&quot;, &quot;fname&quot;: &quot;Alice&quot;, &quot;surname&quot;: &quot;Smith&quot;, &quot;city&quot;: &quot;Denver&quot;, &quot;state&quot;: &quot;CO&quot;, &quot;country&quot;: &quot;US&quot;}]}</code>. <code>id</code> must be a number. Records come out as <code>CALL Fname City State Country</code>, format <code>N</code>, 27-byte records (T, decoded per <a href="open-firmware-cps.html">open-firmware-cps.md</a> 7.5). Files keyed <code>radio_id</code>, or <code>{&quot;results&quot;: [...]}</code>, load 0 entries (T)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-what-radiofoundry-presents">2. What RadioFoundry presents</h2>
+<ul>
+<li>Radio info (area 9) radio type 7 (<a href="open-firmware-cps.html">open-firmware-cps.md</a> 4, <code>boards/md380/board.c</code>):
+<abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="../user/04-programming.html">qdmr</abbr>'s OpenUV380 driver. USB 1FC9:0094 serial, like the DM-1701 (<a href="cps-protocol.html">cps-protocol.md</a> 2).</li>
+<li>Limits: 1024 channels, 68 zones of 80 channels, 1024 contacts, 76 <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> group lists of 32 contacts
+(<a href="open-firmware-cps.html">open-firmware-cps.md</a> 7.2-7.3). A stock MD-380 holds 1000 channels, 1000 contacts,
+250 zones of 16 channels and 250 RX group lists. In practice only zones and RX group lists can overflow.</li>
+<li><abbr class="gl" tabindex="0" title="Serial peripheral interface: the 4-wire bus the processor uses to talk to chips such as the modem." data-more="../dev/glossary.html#t-spi">SPI</abbr> flash: on a 16 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">MB</abbr> part the DM-1701 map applies, on a 1 MB part the same map up to its end
+(<a href="hardware-md380.html">hardware-md380.md</a> 12.2). A smaller part gets no storage areas, so <code>storage info</code> says
+<code>region none</code>. RadioFoundry then runs from <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> and nothing can be restored. The tool stops there and keeps the backup.</li>
+<li>The stock firmware keeps its <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> at the start of the SPI flash, where RadioFoundry's settings ring and journal go
+(0x011000-0x01AFFF). After the flash, that region is foreign (<a href="settings-store.html">settings-store.md</a> 5), and every
+<abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> commit is refused until <code>rfoundry_debug.py storage claim</code> runs. The claim dumps the region and the calibration copy
+first. The tool runs the claim after asking, with the dump going into its work directory.</li>
+<li>The rest of the open-firmware image still holds stock bytes after the claim. The restore writes the encoded image
+through <code>cps_client.py</code>, which doesn't read the old contents to decode them (<a href="codeplug-port.html">codeplug-port.md</a>
+4). The <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> database
+header at flash 0x50000 is past the 256 KB stock codeplug. The 0x100000 and up range lies inside RadioFoundry's
+open-firmware flash image. The ID database upload overwrites what it needs, and nothing else reads that area.</li>
+</ul>
+<h2 id="3-firmware-images">3. Firmware images</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RadioFoundry image with the codec merged (<code>rfoundry_md380_codec.bin</code>, about 988 KB from 0x0800C000)</td>
+<td>XORed with the bootloader key, then written through the AnyRoad <abbr class="gl" tabindex="0" title="Device Firmware Upgrade: the USB protocol of the radio&#x27;s bootloader." data-more="../user/22-glossary.html#t-dfu">DFU</abbr> path of <code>tools/stm32_dfu.py</code></td>
+</tr>
+<tr>
+<td>RadioFoundry image without the codec (<code>rfoundry_md380.bin</code>) plus <code>--stock</code></td>
+<td>Codec merged with rfoundry's <code>stockfw.extract</code> / <code>merge</code>, the same bytes as the build's merged image (checked against a local build)</td>
+</tr>
+<tr>
+<td>TYT updater file (<code>OutSecurityBin</code>, one segment at 0x0800C000)</td>
+<td>The payload is already XORed with the key, indexed from the payload start. That is the bootloader stream (<a href="hardware-md380.html">hardware-md380.md</a> 14.2-14.3), so it goes out unchanged, without the key. With a key, the decrypted vector table is checked first. This also restores the stock firmware</td>
+</tr>
+<tr>
+<td>Key</td>
+<td><code>--key FILE</code> (checked by SHA-256), or derived from <code>MD-380-D2.32(AD).bin</code> with <code>stockfw.derive_key</code> (about 6 s)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stock radio in normal programming mode also enumerates as 0483:DF11. The tool shows the USB strings and asks
+the user to confirm the screen is dark (bootloader) before it writes. Which strings tell the two modes apart is not
+known yet.</p>
+<h2 id="4-sequence-all">4. Sequence (<code>all</code>)</h2>
+<ol start="0">
+<li>Preflight: dmrconf 0.12 or newer, pyusb + libusb, pyserial, the image checks, and the key. Nothing touches the
+radio.</li>
+<li>Backup: <code>dmrconf read --radio md390 backup-stock.dfu</code> (or <code>--from FILE</code>), then <code>decode</code> to <abbr class="gl" tabindex="0" title="A text file format. qdmr stores its codeplug as YAML." data-more="../user/22-glossary.html#t-yaml">YAML</abbr>. Then the shared
+conversion (<a href="codeplug-port.html">codeplug-port.md</a>): <abbr class="gl" tabindex="0" title="The talkgroups a channel listens to. The codeplug calls it the RX group list." data-more="../user/22-glossary.html#t-listen-list">RX group list</abbr> clean-up (<code>--no-cleanup</code> skips it), encode for
+<code>openuv380</code>, <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> contacts put back, decode again (<code>rfoundry-codeplug.yaml</code>). Compare the counts and report what RadioFoundry's
+limits drop. A users <abbr class="gl" tabindex="0" title="Comma separated values: a table as plain text, as programming software exports it." data-more="../user/22-glossary.html#t-csv">CSV</abbr> becomes <code>users.json</code> and is checked with <code>encode-db</code>.</li>
+<li>Flash: bootloader prompt, wait for 0483:DF11, confirm, write. The result names what was written (RadioFoundry, or
+the stock firmware for a <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="../user/22-glossary.html#t-tyt">TYT</abbr> updater file). After the exit request the tool watches USB for 6 s: with 0483:DF11
+still there, it says the radio may be in the bootloader and to switch it off and on (the battery off and on if
+the switch does nothing). After a RadioFoundry image that ID can only be the bootloader; after a stock image it
+is the bootloader or the stock firmware, and the screen tells (dark with the <abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="../user/22-glossary.html#t-led">LED</abbr> blinking: the bootloader).</li>
+<li>Wait for RadioFoundry (<code>rfoundry_debug.py ping</code>). <code>version</code> must say MD-380. Then <code>storage info</code>: <code>none</code> stops, <code>foreign</code> is
+claimed after a prompt, and <code>ours</code> continues.</li>
+<li><code>rfoundry-codeplug.dfu</code> through the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> shim (<code>cps_client.py</code>), what was there saved first as <code>codeplug-before.bin</code>.
+Wait for the restart. Read back, compare the bytes and the counts. <code>restore --yaml FILE</code> converts FILE the same way
+first.</li>
+<li><code>dmrconf write-db --radio openuv380 --id &lt;codeplug's radio ID&gt;</code>, with <code>--database users.json</code> when a users file
+was given.</li>
+</ol>
+<p>Every step stops on failure. The work directory (<code>~/RadioFoundry-MD380-migration/&lt;date-time&gt;/</code>, with a log and
+<code>state.json</code>) is never deleted. <code>restore --workdir DIR</code> resumes from step 3.</p>
+<h2 id="5-open-points-need-a-radio">5. Open points (need a radio)</h2>
+<ul>
+<li>Does <code>dmrconf read --radio md390</code> read an MD-380 and an RT3?</li>
+<li>The manufacturer and product strings of an unpatched original firmware switched on normally. The layouts of both
+modes were read on an MD-380 (<a href="hardware-md380.html">hardware-md380.md</a> 14.3), and the tool accepts only the
+bootloader's alt 0, so this no longer decides anything.</li>
+<li>Whether <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="../user/04-programming.html">qdmr</abbr>'s OpenUV380 driver accepts radio type 7 from RadioFoundry without <code>--radio</code>. The tool always passes it.</li>
+<li>How long <code>write-db</code> takes over RadioFoundry's shim with a full database. Expect minutes.</li>
+<li>Windows: dmrconf's TyT access, and Zadig's WinUSB binding for the bootloader.</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/md380-migration.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#1-dmrconf-and-this-radio-family">1. dmrconf and this radio family</a></li><li class="l2"><a href="#2-what-radiofoundry-presents">2. What RadioFoundry presents</a></li><li class="l2"><a href="#3-firmware-images">3. Firmware images</a></li><li class="l2"><a href="#4-sequence-all">4. Sequence (all)</a></li><li class="l2"><a href="#5-open-points-need-a-radio">5. Open points (need a radio)</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.0.31 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+
+</body>
+</html>
