@@ -1,0 +1,409 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satellite Tracking · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="Satellite Tracking · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/spec/satellite.html">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/satellite.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/satellite.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/satellite.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/satellite.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/satellite.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
+<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal">
+			<a href="../../../es/index.html">Inicio</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/tools/index.html">Herramientas web</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/docs/index.html" aria-current="page">Documentación DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../docs/spec/satellite.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/satellite.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/satellite.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/satellite.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Especificaciones">
+		<p class="eyebrow"><a href="../../../es/docs/index.html">Documentación</a> / Especificaciones</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html">D-STAR and System Fusion voice</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html" aria-current="page">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Esta página aún no está traducida; se muestra en inglés.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="satellite-tracking">Satellite Tracking</h1>
+<p>Satellite tracking predicts a selected satellite's position and visible passes, and can continuously compensate its
+configured uplink and downlink frequencies for Doppler shift. It is an optional radio feature. It does not start a
+transmission, change the radio's supported bands, or bypass a channel's <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> restrictions.</p>
+<h2 id="1-inputs-and-ownership">1. Inputs and ownership</h2>
+<p>Tracking needs three independent inputs:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orbital elements</td>
+<td>A valid, paired two-line element set (TLE) and its epoch. Reject malformed or incomplete sets. The element epoch and current UTC determine whether the prediction is usable.</td>
+</tr>
+<tr>
+<td>Observer location</td>
+<td>Latitude, longitude and altitude from the selected position source. A missing or stale position stops pass and Doppler updates; fixed position is usable when selected.</td>
+</tr>
+<tr>
+<td>Current time</td>
+<td>Valid UTC. A local monotonic tick may schedule work but is not a substitute for UTC in orbit propagation.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Satellite calculations are pure, bounded work: they take a TLE, observer state and UTC instant, then return a result.
+They do not read board registers, access settings storage, wait, or tune hardware. Position remains owned by
+<code>core/position</code>; the radio state machine remains the only owner of an applied channel tune. Satellite tracking supplies
+frequency targets to that state machine. <code>core/satellite/service.c</code> coordinates tracking requests, pass scans and their
+cache without <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="../dev/glossary.html#t-rtos">RTOS</abbr> or radio-state-machine dependencies. The radio task supplies current radio context and applies the
+service's updates. <code>core/satellite/store.c</code> owns persistent TLE storage; debug-link commands adapt its transfer API.</p>
+<p>Use the lightweight Keplerian model implemented by <code>core/satellite/orbit.c</code>: interpret the TLE mean elements as an
+elliptic orbit, integrate the line-1 mean-motion derivative, solve Kepler's equation with a bounded Newton iteration,
+and apply secular J2 rates to the ascending node and argument of perigee. Rotate the state to Earth-fixed coordinates
+using Greenwich sidereal time, then calculate observer-relative azimuth, elevation, range and range rate. This is an
+approximation, not SGP4/SDP4: it omits periodic perturbations and detailed atmospheric drag, and its pass and Doppler
+estimates can drift from a standards-based ephemeris, particularly as the TLE ages. Tests verify the model's orbital
+invariants and cross-check positions against published SGP4 vectors at 1, 3 and 7 days. Propagation retains the
+fractional second of the TLE epoch even though the radio clock supplies whole UTC seconds. Do not treat TLE elements as
+long-term orbital constants: expose their epoch and reject or mark stale elements outside the supported age. Builds and
+the radio do not fetch or embed TLE data. Load selected records into the radio's flash store with
+<code>tools/satellite_tle.py sync</code> or the site's Satellite TLE Update page.</p>
+<p>Firmware propagation uses integer fixed-point arithmetic, CORDIC trigonometry and integer roots. Keep double-precision
+math, libm calls and 64-bit division out of the firmware path.</p>
+<h2 id="2-satellite-and-pass-results">2. Satellite and pass results</h2>
+<p>For a selected satellite and UTC instant, the calculation reports its topocentric azimuth, elevation, range and range
+rate. Elevation at or above the local geometric horizon is visible. A pass has an acquisition of signal (AOS), loss of
+signal (LOS), maximum elevation and the time of maximum elevation. Prediction is bounded to a 24-hour horizon and
+retains only the earliest current or upcoming pass. It stops sampling at that pass's LOS; after LOS, tracking starts a
+new search for the next pass. The retained pass includes at most 16 packed azimuth/elevation samples for its sky path.</p>
+<p>Pass prediction may be spread across service iterations so a long forecast cannot block radio, input or UI work. The
+pass-list scan performs one orbit initialization or propagation sample per radio tick, with the interval measured from
+completion so a slow propagation step cannot trigger a catch-up burst. A partial prediction is publishable
+as soon as the first pass is found, and its path grows as samples arrive. If inputs
+change, the result must be invalidated or restarted; small GPS variations do not count as an observer change, while a
+movement of about 500 m horizontally or 100 m vertically restarts the forecast. Results from different TLE epochs or
+observer locations must not be mixed. A pass already in progress is represented as visible now; propagation looks back up to 30 minutes to recover
+its AOS when available. The UI reports countdowns to AOS and LOS and plots the retained pass on a north-up polar sky
+plot, with elevation mapped from the horizon at the rim to the zenith at the center. On 128x64 displays, the plot is
+replaced by a compact row with the AOS and LOS countdowns. AOS and LOS endpoints are interpolated to the horizon, and
+adjacent projected samples are smoothly connected across azimuth wrap. The live position is marked separately.</p>
+<p>The radio task allocates its satellite service workspace from the <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="../dev/glossary.html#t-rtos">RTOS</abbr> heap at startup and retains it while running.
+Allocation failure triggers the normal RTOS assertion. The task-stack hardware test checks the heap's minimum free
+space; this must be measured with the feature enabled as well as disabled.</p>
+<p>Once the pass path is predicted, retain that arc for the pass. While the satellite is visible, update only its live
+position marker; do not restart the path for observer-position drift. Resume prediction after the pass ends so the next
+upcoming arc can be shown.</p>
+<p>The completed pass list is cached for five minutes. Returning from a satellite details screen reuses the same results
+while that cache is fresh; an expired or absent cache starts a new scan.</p>
+<h2 id="3-doppler-compensation">3. Doppler compensation</h2>
+<p>Let range rate <code>v</code> be positive when the satellite is moving away from the observer, in meters per second, and let <code>c</code>
+be the speed of light. For nominal downlink <code>f_rx</code> and uplink <code>f_tx</code>, the radio targets are:</p>
+<p>$$
+f_{rx,target} = f_{rx}(1 - v/c), \qquad
+f_{tx,target} = f_{tx}(1 + v/c).
+$$</p>
+<p>Approaching motion therefore raises the received downlink target and lowers the transmitted uplink target; receding
+motion does the reverse. Calculate both from the configured nominal frequencies on every update. Never apply a new
+correction to an already corrected frequency. Round only at the radio's supported tuning resolution, and retain enough
+precision before rounding to avoid a direction-dependent bias.</p>
+<p>The <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> nominal frequencies are independent. Apply the correction separately to each, including when
+they are in different bands. A missing or zero frequency disables correction for that side. The displayed nominal
+frequency and applied frequency should remain distinguishable, with the current signed offset and the current Doppler-
+adjusted RX/TX frequencies available to the user.</p>
+<h2 id="4-tracking-behavior-and-radio-safety">4. Tracking behavior and radio safety</h2>
+<p>Tracking is an explicit user-selected mode for one satellite. Its nominal <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr>/TX frequencies and optional <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> <abbr class="gl" tabindex="0" title="Continuous tone coded squelch system: a sub-audible tone on FM that opens the squelch only for the right signal." data-more="../user/22-glossary.html#t-ctcss">CTCSS</abbr> come
+from the persisted catalog-ID frequency profile, independently of the selected <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> or <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> channel. IDs without a
+stored profile cannot start tracking; do not substitute the selected channel's frequencies. Tracking temporarily
+selects FM mode and 12.5 kHz bandwidth, then restores the prior radio settings when stopped. Optional channel
+synchronization only creates editable codeplug entries; those entries are not used by runtime tracking. While enabled,
+update the orbital state and frequency targets at a bounded cadence (nominally once per second). Do not retune the receiver
+for changes smaller than a deadband chosen to avoid audible interruptions and repeated synthesizer programming; the
+deadband must not be smaller than the board's effective frequency step. Continue calculating and publishing Doppler
+targets while PTT is held or a transmission is active, but keep the applied transmit frequency fixed for that
+transmission. Apply the newest valid target as soon as the transmitter is off. The radio <abbr class="gl" tabindex="0" title="Hardware abstraction layer: the interfaces the core uses instead of touching a chip." data-more="../dev/architecture.html">HAL</abbr> has no operation for
+changing TX frequency while keyed, so do not call the initial TX setup again mid-call.</p>
+<p>Every target still passes through the normal radio state machine and board band/range validation. A target rejected by
+those checks is not applied. Tracking must not undo a transmit inhibit or other channel safety rule. When tracking is
+stopped, the selected channel changes, or required inputs become invalid, remove the tracking override and restore the
+channel's ordinary frequencies. Do not retain an old Doppler correction as a new nominal frequency.</p>
+<p>Frequency profiles are accepted only when their RX and TX frequencies are supported by the board. The CLI and site
+TLE installers read the radio's reported bands before writing and explain when a single-band radio cannot use the
+selected profiles. <code>tools/satellite_tle.py sync</code> can install TLE data without frequency profiles for pass prediction.</p>
+<p>No valid TLE, expired TLE, invalid UTC, stale observer position, non-finite calculation or out-of-range target means no
+automatic retune. The user-visible state should distinguish unavailable tracking from a valid pass below the horizon.
+Reacquiring valid inputs may resume tracking only while the same satellite and frequency pair remain selected.</p>
+<h2 id="5-user-facing-behavior">5. User-facing behavior</h2>
+<p>Tools &gt; Satellite first predicts passes for every locally installed TLE using one current GPS position and UTC
+snapshot. The list is ordered by AOS, shows time to AOS in hours and minutes (<code>H:MM</code>) and maximum elevation, and
+reports prediction progress. Missing position, altitude or valid UTC leaves the list unavailable instead of using stale
+inputs. Its AOS countdown updates as time passes from the scan's UTC snapshot. The pass list shows the age of the oldest
+stored TLE when UTC is available, updates it as time passes, and warns once per inventory generation when it reaches
+14 days. TLEs fetched together can have different epochs. When prediction completes with passes, the first pass is
+focused; returning from details preserves the selected row while the results remain available. Selecting a pass persists its record,
+starts tracking, and opens that satellite's detail screen with Doppler offsets, pass countdowns (<code>↑ in</code> to
+AOS and <code>↓ in</code> to LOS) and the sky path. Countdown minutes round up while time remains. The detail screen's pass data
+continues updating in bounded service steps. The rise countdown is left-aligned and the set countdown is right-aligned.
+When the satellite is visible, the rise countdown shows <code>Now</code> in the normal text style.
+The tracking status row is reserved for unavailable or inactive tracking. The nominal <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr>/TX pair and optional <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> tone come from the selected
+satellite's persisted catalog profile. An active session keeps those nominal
+values even as Doppler targets
+change. While PTT is held, the detail screen shows the applied TX frequency during on-air transmission and otherwise
+continues to show the live Doppler target; the newest target is applied when transmission ends.
+While tracking SO-50, a long press of OK on its detail screen explicitly sends the 74.4 Hz <abbr class="gl" tabindex="0" title="Continuous tone coded squelch system: a sub-audible tone on FM that opens the squelch only for the right signal." data-more="../user/22-glossary.html#t-ctcss">CTCSS</abbr> timer-arm signal for
+two seconds. The radio uses its normal transmit checks and the active Doppler-adjusted uplink. The action does not
+change the profile's normal 67.0 Hz tone, and PTT release never starts an arm transmission.
+The store derives the arm capability from the catalog ID when it validates a TLE; the UI uses that capability rather
+than identifying the satellite by name or number. This does not change the stored TLE format.</p>
+<p>Manual channel and <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> operation remain unchanged when tracking is off. Leaving the Satellite detail screen stops
+tracking and restores the prior channel or VFO frequencies, mode, bandwidth and tones. A temporary screen above it,
+such as the TLE editor or Quick settings, does not stop tracking. OK on the active satellite also stops tracking.
+Restoration waits until an active transmission ends. Starting another satellite replaces the previous tracking session.
+Changing channel/VFO context, entering scan or <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> mode, or losing required inputs stops the session.</p>
+<p>Press <strong>#</strong> on a selected satellite's detail screen to replace its orbital elements on the radio. Enter line 1 and
+line 2 as separate exact 69-character fields with the keypad editor. The catalog ID and name stay unchanged. The radio
+checks line format, catalog identity, epoch and checksums, then writes a new complete inventory generation; an
+incomplete or invalid pair leaves the installed record unchanged. Manual entry does not require a computer or debug
+link. Editing is a full-line replacement, not an in-place cursor edit.</p>
+<h2 id="6-pc-tle-workflow">6. PC TLE workflow</h2>
+<p>Orbital data is gathered and curated on a PC, not downloaded by the radio. The host utility is <code>tools/satellite_tle.py</code>.
+It accepts an explicit selection of satellites by stable catalog ID, with optional provider groups used only to help
+find candidates. A group download must not silently install every returned satellite.</p>
+<p>The catalog view includes the AMSAT daily amateur-satellite bulletin at
+<code>https://www.amsat.org/tle/daily-bulletin.txt</code> and the ARISS ISS feed at <code>https://live.ariss.org/iss.txt</code>. The PC tool
+also supports CelesTrak's public GP endpoint, <code>https://celestrak.org/NORAD/elements/gp.php</code>, queried with
+<code>CATNR=&lt;comma-separated catalog IDs&gt;&amp;FORMAT=TLE</code>. Provider URLs are configurable but must use HTTPS, including after
+redirects. Catalog browsing is separate from installation: the user selects catalog IDs, and a response or group is
+never installed wholesale. For ID-based provider requests, the returned ID set must exactly match the selection.</p>
+<p>The site Tools page links to a standalone Satellite TLE page. It lists IDs in the curated FM frequency catalog and
+allows up to 10 profiles. Non-FM TLE objects are omitted. The AMSAT
+button loads the fixed daily bulletin through a same-origin site endpoint; Browse remains available for another local
+source. When AMSAT is selected, the page fetches the bulletin again without caching before each radio push or bundle
+download. A failed refresh stops the operation; a local file is used as supplied. Checked selections persist across
+searches. The daily TLE bulletin itself contains no frequency data. The page validates selected IDs, checksums, orbital
+fields and age, then creates a schema-v3 bundle or
+pushes TLE and frequency data over Web Serial/WebUSB. It verifies the installed IDs and epochs against the selected
+TLEs before reporting success, including when a selected ID was already installed. A direct browser connection requires a supported browser and a
+secure context (HTTPS or localhost). TLE IDs and profile IDs must match exactly. <code>tools/satellite_tle.py install</code>
+supports the same schema-v3 bundle. Unselected installed TLEs disappear from the radio's satellite-tracking inventory.
+After a verified install or update, the web flasher offers the page when the reported or installed image's feature
+list includes <code>SATELLITE_TLE</code>; it does not send a separate satellite capability command.</p>
+<p>The commands <code>catalog --source amsat|ariss</code> browse a provider, <code>sync --source amsat|ariss --id &lt;catalog ID&gt;</code> fetches
+and installs only the selected IDs, and <code>read</code> queries the radio's installed inventory. When no IDs are supplied to
+<code>sync</code> in an interactive terminal, the tool displays the catalog and prompts for an explicit list. Non-interactive
+sync requires <code>--id</code> values.</p>
+<p>An offline bundle is UTF-8 JSON with a provider URL, an ISO-8601 UTC <code>fetched_at</code>, and a <code>records</code> array. Schema v1
+contains records only and remains installable. Schema v2 also contains <code>profile_ids</code>, an ordered set of 1-10 IDs from
+the firmware's built-in frequency-profile catalog. Schema v3 contains <code>profile_ids</code> and a matching <code>profiles</code> array
+with <code>catalog_id</code>, <code>rx_hz</code>, <code>tx_hz</code>, and <code>tx_tone_tenths</code>. Each record has <code>catalog_id</code> (integer), <code>name</code>, <code>line1</code>, and
+<code>line2</code>. The bundle contains no other radio mode settings. The default accepted TLE age is 30 days at the time of validation; the utility allows a
+caller-selected limit. Older elements are shown and require explicit acceptance (or the command is cancelled); a
+future epoch more than one day ahead of the PC's UTC clock is invalid.</p>
+<p>TLE text is exactly the two 69-character lines, without line endings. Validation checks the standard line number,
+catalog-ID columns, checksum column, epoch syntax and calendar day, and finite/ranged orbital fields used by propagation.
+Every entry is validated before any install begins. Duplicate IDs, malformed entries, or a provider response that
+omits or adds an ID reject the complete batch.</p>
+<p>Install uses debug-link command <code>0x26</code> (<code>SATELLITE</code>) and is available only when capability operation <code>INFO</code> succeeds.
+Protocol-v7 adds <code>SYNC_CHANNELS_STATUS=13</code> to the operations: <code>INFO=0</code>, <code>LIST=1</code>, <code>BEGIN=2</code>, <code>DATA=3</code>,
+<code>COMMIT=4</code>, <code>ABORT=5</code>, <code>SYNC_CHANNELS=6</code>, <code>PROFILE_GET=7</code>, <code>PROFILE_SET=8</code>, <code>REPLACE_BEGIN=9</code>,
+<code>PROFILE_STAGE=10</code>, <code>PROFILE_VALUES_GET=11</code>, <code>PROFILE_STAGE_CHUNK=12</code>, and <code>SYNC_CHANNELS_STATUS=13</code>. <code>INFO</code> reports
+protocol version, record capacity (<code>10</code>) and installed count as <code>u8, u16, u16</code>; it is unavailable when the feature is
+off or the board has no valid dedicated satellite-data flash area. <code>LIST</code> takes a start index <code>u16</code> and returns
+a count <code>u8</code>, then that many <code>(catalog ID u32, epoch Unix seconds u32)</code> pairs. The radio advertises a capacity of
+10 records. <code>BEGIN</code> takes record count <code>u16</code>,
+serialized byte count <code>u16</code>, and CRC-32 <code>u32</code>; it returns a transaction ID <code>u16</code>. Records are serialized in ascending
+catalog-ID order as catalog ID <code>u32</code>, UTF-8 name length <code>u8</code>, name bytes (1-48 bytes), and the two exact 69-byte TLE
+lines. The maximum serialized set is 1,910 bytes. <code>REPLACE_BEGIN</code> has the same payload and reply as <code>BEGIN</code>; its
+committed records become the complete TLE inventory instead of being merged with the old inventory. <code>DATA</code> takes transaction ID <code>u16</code>, byte offset <code>u16</code>, then up to 59 data bytes; the reply is the next expected
+offset <code>u16</code>. <code>COMMIT</code> takes transaction ID <code>u16</code> and expected CRC-32 <code>u32</code>. These requests fit the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>'s
+64-byte request payload limit. <code>PROFILE_STAGE=10</code> takes a transaction ID <code>u16</code>, profile count <code>u8</code>, then up to four
+14-byte records <code>(catalog ID u32, RX Hz u32, TX Hz u32, tone tenths u16)</code> and is valid only during replacement. This
+protocol-v5 operation remains supported. <code>PROFILE_VALUES_GET=11</code> returns the complete table in the same record format.
+Protocol v6 adds <code>PROFILE_STAGE_CHUNK=12</code>: transaction ID <code>u16</code>, total profile count <code>u8</code>, starting index <code>u8</code>, chunk
+count <code>u8</code>, then up to four profile records. Chunks must be consecutive and together contain exactly the replacement
+inventory's profiles. The profile IDs must exactly match the staged TLE IDs; commit refuses an incomplete set.
+The radio stores the inventory and profiles in three 4 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr> erase sectors (12 KB total): one active
+generation, one incoming transaction and one commit target. The satellite area is carved from the existing update
+scratch allocation only when <code>CONFIG_SATELLITE_TLE</code> is enabled; it reduces <abbr class="gl" tabindex="0" title="Trivial File Transfer Protocol: a minimal way to copy files to and from a device." data-more="tftp.html">TFTP</abbr>/CPS-fast staging by 12 KB. <code>BEGIN</code>
+merges selected records with the current set; <code>REPLACE_BEGIN</code> atomically removes every omitted record. A disconnect or
+failed operation is followed by <code>ABORT</code> when possible. After commit, the host re-queries capability, enumerates every
+inventory page and compares the complete ID/epoch map with the expected result.
+The <code>read</code> operation treats the radio inventory as authoritative and remembers names/epochs locally by chip UID (or the selected
+port if no UID is available). It can show the last synced list on a later read without contacting a provider. A cached
+name is shown only when its catalog ID and epoch still match the radio; changed or unknown entries are not assigned
+guessed names.
+<code>ABORT</code> takes a transaction ID <code>u16</code> and discards an uncommitted batch. Firmware continues to support protocol-v2
+additive TLE transfers for older clients. Schema-v2 replacement bundles require protocol v4. Schema-v3 bundles require protocol v5 and
+stage TLEs and frequency values before one commit; protocol v5 supports up to four selected profiles, while protocol
+v6 and later support the full ten. The host reads both back before reporting success. The standalone
+<code>profiles</code> command requires protocol v3 or newer. <code>PROFILE_GET</code> returns up to 10 catalog IDs and <code>PROFILE_SET</code> accepts
+IDs from the built-in catalog for the legacy profile-only workflow. The PC utility uses replacement for every install
+and sync, including schema-v1 bundles, and requires protocol v4 or later. PC TLE synchronization does not invoke
+<code>SYNC_CHANNELS</code> and does not create, modify, or remove <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> zones or channels. The separate <code>SYNC_CHANNELS</code>
+operation remains explicit and is not part of PC install. Removing a TLE from the satellite inventory removes it from
+the tracking list without changing user channel data. The persistent satellite-bank format remains independently
+versioned.</p>
+<p>The separate <code>SYNC_CHANNELS</code> operation, when explicitly requested, queues work on the housekeeping task and returns
+<code>BUSY</code> if another storage job is active. Poll <code>SYNC_CHANNELS_STATUS</code> for <code>IDLE=0</code>, <code>RUNNING=1</code>, <code>COMPLETE=2</code>, or
+<code>FAILED=3</code>. It ensures a <code>Satellites</code> codeplug zone contains one channel for each installed TLE, reusing an existing
+same-name channel when possible. A missing channel is created from the current channel profile with its name set to the
+TLE name (truncated to the codeplug's 16-character limit), FM mode, and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> enabled. For FM satellites in the
+radio's built-in AMSAT frequency table, the new channel uses the listed downlink for <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr>, uplink for transmit, and
+listed uplink <abbr class="gl" tabindex="0" title="Continuous tone coded squelch system: a sub-audible tone on FM that opens the squelch only for the right signal." data-more="../user/22-glossary.html#t-ctcss">CTCSS</abbr> tone. Other new channels copy the current channel's frequencies. Existing channel frequencies,
+tones and other settings are not overwritten. PC installs do not request this operation. The frequency table is a
+snapshot of AMSAT's page updated October 31, 2026; operating status can change, so check the live page before
+transmitting. SO-50 requires a 2-second 74.4 Hz CTCSS transmission to arm its timer before use; its normal uplink tone
+is 67.0 Hz.</p>
+<p>The radio's dedicated <code>hal_flash_map_t.satellite_*</code> area is separate from the codeplug and reserved from update
+staging. It uses three
+4 KiB sectors: the active snapshot, the incoming transfer and the next committed snapshot. Each committed snapshot
+contains a versioned header, generation, record count, serialized length and CRC-32. The maximum inventory is 10
+records (1,910 serialized bytes at the 48-byte name limit). Firmware validates serialized lengths, catalog identity,
+line checksums, epochs, uniqueness and ordering, then validates the merged inventory before writing the next
+generation; its commit marker is programmed last. The PC validates the additional propagator input ranges before
+transfer. At boot the radio selects the newest valid
+generation; an erased area means an empty inventory, while invalid non-erased data is ignored unless no valid
+generation remains. A power cut during transfer or commit leaves the previous complete snapshot available.</p>
+<p>User-configured nominal frequency pairs and radio mode are separate from TLE data: refreshing orbital elements must
+not change those settings. Tracking uses the selected satellite's persisted frequency profile, not the current channel
+or <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>'s frequency pair, and does not infer frequencies or tones from a TLE.</p>
+<p>Before install, the PC tool previews the selected entries and validates each pair: both lines are present, checksums
+and fixed-format fields are valid, the catalog ID matches on both lines, IDs are unique, the epoch is parseable, and
+the element age is within the configured acceptance limit. Reject invalid entries rather than silently dropping
+them. Report stale elements and let the user cancel or explicitly accept them. Online fetch is an explicit user action;
+offline bundle validation and install do not need a network connection.</p>
+<p>Install only to a radio that advertises satellite-data support. Use a dedicated, versioned satellite-data transaction
+over the existing debug-link transport, not arbitrary <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> image addresses. The transaction supports capability and
+capacity discovery, begin, chunked record transfer, commit and abort. Records carry catalog ID, orbital elements and
+their epoch; configured frequency pairs remain independent. The host checks the completion status and reads back the
+installed IDs and element epochs before reporting success.</p>
+<p>The radio stages a complete batch and makes it visible only after validation and commit. A failed transfer, checksum,
+capacity check, disconnect or power loss leaves the previously installed dataset usable. Additive installs replace
+matching records and preserve unselected satellites. Replacement installs make the selected records the entire
+inventory. A batch with duplicate IDs or any invalid record is rejected as a whole. Firmware without satellite support reports that
+capability as unavailable, and the PC tool must not attempt a raw flash fallback.</p>
+<h2 id="7-configuration-and-feature-switch">7. Configuration and feature switch</h2>
+<p>Satellite support is behind <code>CONFIG_SATELLITE_TLE</code> in <code>config/features.mk</code> and <code>core/config.h</code>. It is enabled by default
+in full and amateur builds on boards with enough program flash and disabled in commercial builds. A board may default
+it off when the feature does not fit. Persistent inventory transfer also needs a dedicated satellite-data flash range
+in the board map. With the switch off, no satellite parser, propagator, pass service or tracking UI is included, and
+the normal build remains clean. The append-only settings record retains a single unused selection byte so its layout
+stays consistent across feature configurations.</p>
+<p>Persist the user's selected TLE index using RadioFoundry's settings interface. The nominal frequency pair comes from
+the persisted satellite frequency profile, not the current channel or <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> configuration. Treat TLE data as replaceable
+orbital input, not as user frequency configuration. A radio without a GPS
+may use another valid configured position source; a build without any usable observer source may still inspect stored
+satellite data but cannot calculate local passes or Doppler compensation.</p>
+<h2 id="8-verification">8. Verification</h2>
+<p>Host tests cover:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TLE input</td>
+<td>Valid pairs, malformed lines, mismatched satellite identity, invalid checksums/fields and stale epochs</td>
+</tr>
+<tr>
+<td>Propagation</td>
+<td>Keplerian radius/energy bounds, secular-rate velocity consistency, longitude wrapping, horizon crossing and finite outputs</td>
+</tr>
+<tr>
+<td>Passes</td>
+<td>AOS, LOS, maximum elevation, current-pass handling, forecast bounds and invalidation after input changes</td>
+</tr>
+<tr>
+<td>Doppler</td>
+<td>Zero range rate, approach and recession sign, separate uplink/downlink values, rounding and no cumulative drift</td>
+</tr>
+<tr>
+<td>Tracking lifecycle</td>
+<td>Stale or missing inputs, rejected band targets, stop/restore, channel changes and updates during active <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr></td>
+</tr>
+<tr>
+<td>On-radio TLE editing</td>
+<td>Selected-record identity/name preservation, invalid checksum rejection, and interrupted replacement commits</td>
+</tr>
+<tr>
+<td>Satellite UI</td>
+<td>TLE editor open/cancel flows, polar path layout and live-position rendering across display geometries</td>
+</tr>
+<tr>
+<td>Feature switch</td>
+<td>A build with satellite support disabled and its dependent code omitted cleanly</td>
+</tr>
+<tr>
+<td>PC data workflow</td>
+<td>Provider responses through fixtures, multi-ID selection, malformed/stale TLE rejection, offline bundles, partial-transfer failure, atomic commit and read-back verification</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hardware-in-the-loop tests may verify that accepted targets reach the radio state machine and that active TX is not
+retuned. They must not transmit unless explicitly opted in by the <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr> safety procedure.</p>
+<h2 id="9-references">9. References</h2>
+<ul>
+<li>NORAD Two-Line Element set format and mean-element conventions.</li>
+<li>RadioFoundry <a href="position.html">position service</a> for observer-location sources and freshness.</li>
+<li>RadioFoundry <a href="../feature-matrix.html">feature matrix</a> for per-radio support.</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/satellite.md">Ver el código fuente de esta página</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="En esta página">
+		<p class="eyebrow">En esta página</p>
+		<ul><li class="l2"><a href="#1-inputs-and-ownership">1. Inputs and ownership</a></li><li class="l2"><a href="#2-satellite-and-pass-results">2. Satellite and pass results</a></li><li class="l2"><a href="#3-doppler-compensation">3. Doppler compensation</a></li><li class="l2"><a href="#4-tracking-behavior-and-radio-safety">4. Tracking behavior and radio safety</a></li><li class="l2"><a href="#5-user-facing-behavior">5. User-facing behavior</a></li><li class="l2"><a href="#6-pc-tle-workflow">6. PC TLE workflow</a></li><li class="l2"><a href="#7-configuration-and-feature-switch">7. Configuration and feature switch</a></li><li class="l2"><a href="#8-verification">8. Verification</a></li><li class="l2"><a href="#9-references">9. References</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.30 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T02:49Z">2026-12-07 02:49 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+
+</body>
+</html>
