@@ -1,0 +1,572 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MD-380 bring-up checklist · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="MD-380 bring-up checklist · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/testing/md380-bringup.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=864c152f4b">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/testing/md380-bringup.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/testing/md380-bringup.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/testing/md380-bringup.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/testing/md380-bringup.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/testing/md380-bringup.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=864c152f4b" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=864c152f4b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=864c152f4b">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=864c152f4b">
+<link rel="stylesheet" href="../../../static/css/site.css?v=864c152f4b">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../../zh/index.html">首页</a><a href="../../../zh/flash/index.html">刷机</a><a href="../../../zh/tools/index.html">网页工具</a><a href="../../../zh/screenshots/index.html">界面预览</a><a href="../../../zh/docs/index.html" aria-current="page">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/testing/md380-bringup.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/testing/md380-bringup.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/testing/md380-bringup.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/testing/md380-bringup.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="测试">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 测试</p>
+		<ul><li><a href="index.html">Testing</a></li><li><a href="results/index.html">Bring-up results</a></li><li><a href="backlight-curve.html">Backlight curve</a></li><li><a href="dm1801pro-bringup.html">DM-1801 Pro bring-up checklist</a></li><li><a href="dm32-bringup.html">DM-32UV bring-up checklist</a></li><li><a href="dm32-resource-storage-research.html">DM32 resource storage research</a></li><li><a href="dm32-zh-bench.html">DM-32UV Chinese UI bench</a></li><li><a href="dmr-bench.html">DMR bench testing on the SDR bench</a></li><li><a href="md380-bringup.html" aria-current="page">MD-380 bring-up checklist</a></li><li><a href="md9600-bringup.html">MD-9600 bring-up checklist</a></li><li><a href="mduv380-bringup.html">MD-UV380 bring-up checklist</a></li><li><a href="mmdvm-audit.html">MMDVM implementation audit (2d45a21)</a></li><li><a href="on-air-coverage.html">On-air test coverage</a></li><li><a href="power-calibration.html">Transmit power calibration with a wattmeter</a></li><li><a href="tier3-discovery-research.html">Tier III discovery research</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="md-380-bring-up-checklist">MD-380 bring-up checklist</h1>
+<p>The MD-380 port (<code>make BOARD=md380</code>, and <code>BAND=vhf</code> for <abbr class="gl" tabindex="0" title="Very high frequency: 30 to 300 MHz. The amateur 2 m band is VHF." data-more="../user/22-glossary.html#t-vhf">VHF</abbr> radios) builds, passes its host tests and has run
+on a radio. This is the order to try it in, what each stage proves, and what to change when it doesn't
+work. The stage numbers match the unknowns table in <a href="../spec/hardware-md380.html">hardware-md380.md</a> section 17. Every
+row names the knob in the source that the likely failure points at.</p>
+<p>The radio is a <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="../user/22-glossary.html#t-tyt">TYT</abbr> MD-380, MD-390 or Retevis RT3, with or without GPS. Stock firmware D002.032 or newer is assumed
+to be on it at the start.</p>
+<p>The feature checklist, with every feature's required <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr> tests and the last recorded result, is
+<code>tools/bringup.py list --radio md380</code>. <code>tools/bringup.py run --radio md380</code> records a run
+(<a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/tests/hil/README.md#bring-up-mode">tests/hil/README.md</a>). This page keeps the hardware steps and what to
+change when one fails.</p>
+<h2 id="status-2026-10-18">Status (2026-10-18)</h2>
+<p>On-air results from a tester's radio (1 W, against an AnyTone 878, <a href="https://github.com/radiofoundry/radiofoundry/issues/3">issue 3</a>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FM TX and RX</td>
+<td>Work, with audio</td>
+</tr>
+<tr>
+<td>DMR TX</td>
+<td>Works with voice: the other radio decodes the call and plays clear audio (0x36 = 0x00 while the stream runs)</td>
+</tr>
+<tr>
+<td>DMR RX</td>
+<td>Calls are taken with the caller and talk group, and their voice reaches the codec clean (393 frames, 2 bit errors), but the speaker plays only a faint <abbr class="gl" tabindex="0" title="Time division multiple access. A DMR channel carries two conversations by alternating them in 30 ms slots." data-more="../dev/glossary.html#t-tdma">TDMA</abbr> buzz (<a href="../spec/hardware-md380.html">hardware-md380.md</a> 4.9)</td>
+</tr>
+<tr>
+<td>DMR RX (2026-10-19, owner's radio)</td>
+<td>A keyup is one call now (it used to drop after about 1 s and come back by late entry: the voice was on the other slot). Decoder output clean (<code>voice.rx_peak</code> 10-12k, 0 bit errors). Speech now plays from the speaker with the LINEOUT codec values (17d89001), and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> is clear; the routing tests and the fix are in <a href="../spec/hardware-md380.html">hardware-md380.md</a> 4.10 (our tests, not authoritative)</td>
+</tr>
+</tbody>
+</table></div>
+<p>What made <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> work: configuration port reads sampled one bit late (4.2), the voice port too fast to read
+(4.4), and the receive flow the HR_C5000 needs (DecodeStart, voice read at the ticks, 4.9). Open work: the receive
+audio path to the speaker, issue 2, and the features the board leaves off. The draft pull request for
+<code>feature/md380_follow_up</code> holds the task list.</p>
+<h2 id="web-installer-from-stock-2026-10-27">Web installer from stock (2026-10-27)</h2>
+<p>The web installer's channel step (<a href="../dev/web-flasher.html">web-flasher.md</a>, &quot;Channels after an install&quot;, issue
+247), run on the owner's <abbr class="gl" tabindex="0" title="Ultra high frequency: 300 MHz to 3 GHz. The amateur 70 cm band is UHF." data-more="../user/22-glossary.html#t-uhf">UHF</abbr> radio from a local build of the site:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td>The memory chip rewritten with its factory image, stock firmware restored by the page (Restore, original firmware only)</td>
+</tr>
+<tr>
+<td>Install</td>
+<td>Own image, full backup taken after the write, settings area claimed</td>
+</tr>
+<tr>
+<td>First run</td>
+<td>508 channels, 96 contacts, 76 <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> lists, 0 zones, reported as a success. The claim had erased the stock zone table (0x0149E0, inside the settings area) before the step read the radio, and the check compares against the conversion's own counts</td>
+</tr>
+<tr>
+<td>After the fix</td>
+<td>The step converts from the backup's copy of the memory chip: 508 channels, 46 zones, 96 contacts, 76 RX lists. All zones present on the radio</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="chinese-image">Chinese image</h2>
+<p><code>LANG_ZH</code> is no longer unsupported on this board: the 160 px class moves its words up to the 8x16 font while a wide
+language is in use, so a 16 px CJK glyph fits on the 160x128 panel (<a href="../spec/ui.html">UI spec</a> 2.5). The <code>chinese</code> ci
+extra in <code>boards/md380/board.toml</code> builds <code>CONFIG_LANG_ZH=y CONFIG_LANG_DEFAULT_ZH=y</code> beside Spanish in the 464 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr>
+region. That is a compile check, not a <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="../user/22-glossary.html#t-radio-check">radio check</abbr>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lang_zh</code>, <code>lang_default_zh</code></td>
+<td>off in the default build; no bring-up record. Untested on a radio</td>
+</tr>
+</tbody>
+</table></div>
+<p>A run needs a Chinese image on the radio and a check that a list, a menu label, the status strip and the About page
+draw whole glyphs with no cropped rows, and that Home still draws without its zone line. Until then nothing claims a
+pass (<a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/tests/hil/features.toml">features.toml</a>).</p>
+<h2 id="0-before-anything">0. Before anything</h2>
+<p><strong>The speaker is off while the programming cable is plugged in.</strong> Every check that needs ears is done with the cable out;
+read values from Diagnostics on the radio then.</p>
+<ol>
+<li>
+<p><strong>Back up the radio</strong> with the stock <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> (or <code>tools/md380_migrate.py backup</code>, <a href="../spec/md380-migration.html">md380-migration.md</a>): the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> (RadioFoundry's open-firmware layout overwrites it, hardware-md380.md 12.2)
+and, if the CPS offers it, the calibration view (RadioFoundry only reads the calibration, never writes it).</p>
+</li>
+<li>
+<p>Check that the bootloader works with the stock firmware: hold <strong>PTT and the upper side key</strong> while switching on;
+the <abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="../user/22-glossary.html#t-led">LED</abbr> blinks and the radio appears as USB 0483:DF11 (<code>tools/stm32_dfu.py --list</code>). This is the recovery path for
+every stage: reload the stock firmware with <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="../user/22-glossary.html#t-tyt">TYT</abbr>'s updater.</p>
+</li>
+<li>
+<p>Build and flash (the key file is yours; the tool checks it by SHA-256, hardware-md380.md 14.2):</p>
+<pre><code>make BOARD=md380                          # UHF; BAND=vhf for a VHF radio
+tools/stm32_dfu.py --model md380 --key ~/keys/md380.key build/md380/rfoundry_md380.bin
+</code></pre>
+<p>The plain image fills flash sectors 3-10 only and leaves the codec sector (11) alone. Coming from stock
+firmware there is no codec there yet, so the first flash for <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> voice is the merged image: with
+<code>MD-380-D2.32(AD).bin</code> in <code>codecs/</code>, the build also writes <code>build/md380/rfoundry_md380_codec.bin</code>, which moves every codec
+window into sector 11 (no key file needed; <a href="../spec/codec-md380.html">codec-md380.md</a>). After that the plain image is
+enough for an update.</p>
+</li>
+<li>
+<p>Antenna on, <strong>no PTT</strong> until stage 6, and then only into a dummy load.</p>
+</li>
+<li>
+<p>The <abbr class="gl" tabindex="0" title="Serial wire debug: the two-wire debug port of ARM processors." data-more="../dev/glossary.html#t-swd">SWD</abbr> pins become the bandwidth switch and microphone supply once the radio starts (hardware-md380.md 2.6). For a
+debugger session build with <code>MD380_DEFS=-DMD380_KEEP_SWD</code> and connect under reset.</p>
+</li>
+</ol>
+<p>Batch the knob changes: every stage below lists what to try, so one rebuild can carry several fixes. The build-time
+knobs go in one make variable: <code>make BOARD=md380 MD380_DEFS=&quot;-DMD380_PANEL_TYPE=1 -DMD380_KEEP_SWD&quot;</code>.</p>
+<p>Knobs for the DMR and audio bring-up (issue 3):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Knob</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-DMD380_I2S_PROBE</code></td>
+<td>logs <code>i2s ck N ws N blk N</code> once a second (<code>rfoundry_debug.py log</code>): edges on the HR_C5000's <abbr class="gl" tabindex="0" title="Inter-IC sound: the bus audio samples travel on between chips." data-more="../dev/glossary.html#t-i2s">I2S</abbr> clock and word select, read from the <abbr class="gl" tabindex="0" title="General purpose input/output: a pin the firmware can read or drive." data-more="../dev/glossary.html#t-gpio">GPIO</abbr> inputs, and the audio block count. <code>ck 0 ws 0</code> = the chip isn't driving I2S</td>
+</tr>
+<tr>
+<td><code>-DIN_STEP_MAX_US=40000u -DOUT_OF_STEP_US=40000u</code></td>
+<td>widens the DMR engine's report window (1-12 ms after the <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> tick, out of step from 22 ms): the HR_C5000's reports come 22 ms or later, and the <abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr> window drops them all</td>
+</tr>
+<tr>
+<td><code>-DMD380_I2S_MASTER</code></td>
+<td>the <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; family of ARM microcontrollers. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-stm32">STM32</abbr> generates CK and WS (SPI3 master <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> at 8 kHz from PLLI2S), but only if both lines follow a pull-up and a pull-down first; it logs <code>i2s: ck free/driven, ws free/driven</code>. On the bench both were driven: the HR_C5000 holds them</td>
+</tr>
+<tr>
+<td><code>-DHRC5000_INT_LOG</code></td>
+<td>records the first 40 system interrupts (flags 0x82, 0x51, 0x52, 0x42, microseconds after the tick) and writes them to the log once a second (needs <code>MD380_I2S_PROBE</code>, whose task prints them)</td>
+</tr>
+<tr>
+<td><code>-DHRC5000_I2S_CTL_ON=&lt;v&gt;</code></td>
+<td>the 0x36 value written while a <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> stream runs (default 0x00: 0x70 left the clocks stopped, <a href="../spec/hardware-md380.html">hardware-md380.md</a> 4.8)</td>
+</tr>
+<tr>
+<td><code>-DHRC5000_I2S_CYCLE</code></td>
+<td>each PCM stream that starts takes the next 0x36 value of 0x00, 0x10 ... 0x60, logged as <code>0x36 now NN</code> (needs <code>MD380_I2S_PROBE</code>); key the other radio once per value</td>
+</tr>
+<tr>
+<td><code>-DHRC5000_DAC_GAIN_KEEP</code></td>
+<td>a received DMR call keeps the speaker <abbr class="gl" tabindex="0" title="Digital to analog converter." data-more="../dev/glossary.html#t-dac">DAC</abbr> gain (0x37) written before it (<code>rfoundry_debug.py reg 1 0x37 V --page 4</code>, over the air too) instead of the driver's <code>DAC_GAIN</code> (neither the DMR path set-up nor the speaker route writes 0x37), to tune the decoded voice level; only the FM <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> set-up still writes <code>DAC_GAIN</code>. Entering a mode (the chip's set-up burst) writes 0x00 there: write the value again after a channel or mode change</td>
+</tr>
+<tr>
+<td><code>-DHRC5000_TICK_LOG</code></td>
+<td>one call's timeline: every timeslot tick with the voice port's 27 bytes, and the system interrupts, 120 entries from a call's first interrupt; two 240-byte voice <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> snapshots mid-call (needs <code>MD380_I2S_PROBE</code>)</td>
+</tr>
+<tr>
+<td><code>-DMD380_VOICE_SPI_PRESCALER=&lt;v&gt;</code></td>
+<td>the voice port's SPI2 prescaler (default <code>SPI_BAUDRATEPRESCALER_32</code>, 1.125 MHz; 8 gave bad reads, 4.4)</td>
+</tr>
+<tr>
+<td><code>-DMD380_I2S_CKPOL=1</code></td>
+<td>I2S clock polarity high (default low)</td>
+</tr>
+<tr>
+<td><code>-DHRC_FORCE_CC_ANY</code></td>
+<td>every receive command deframes any <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr> (<code>CTL_CC_ANY</code>)</td>
+</tr>
+<tr>
+<td><code>-DHRC_INT_04_RX</code></td>
+<td>treats system interrupt flag 0x04 as a received burst too: the HR_C5000's voice sync reports come with 0x04 alone</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <abbr class="gl" tabindex="0" title="Simple Network Management Protocol: reading a device&#x27;s state over the network." data-more="../spec/snmp.html">SNMP</abbr> off by default (<code>boards/md380/config.mk</code>) all of them fit together.</p>
+<h2 id="1-it-boots">1. It boots</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Look for</th>
+<th>Proves</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The radio stays on after the knob is turned on (power latch)</td>
+<td>vector table at 0x0800C000, <code>board_early_init</code></td>
+<td>Nothing ran: check the .bin starts with a stack pointer in <abbr class="gl" tabindex="0" title="Static RAM: the processor&#x27;s fast working memory." data-more="../dev/glossary.html#t-sram">SRAM</abbr> and a reset vector in 0x0800Cxxx; re-enter the bootloader</td>
+</tr>
+<tr>
+<td>USB serial enumerates (&quot;MD-380 serial&quot;)</td>
+<td>8 MHz HSE, the <abbr class="gl" tabindex="0" title="Phase locked loop: the circuit that holds the radio&#x27;s synthesizer on its frequency." data-more="../dev/glossary.html#t-pll">PLL</abbr>, <abbr class="gl" tabindex="0" title="USB On-The-Go: the controller can act as the host or the device." data-more="../dev/glossary.html#t-otg">OTG_FS</abbr></td>
+<td>No USB but the backlight: HSE didn't start (<code>board.c</code> falls back to bypass, then HSI without USB). Unknown 1</td>
+</tr>
+<tr>
+<td><code>tools/rfoundry_debug.py --port PORT version</code> says <code>board=MD-380</code> (or <code>MD-380 VHF</code>)</td>
+<td>the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-display">2. Display</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Look for</th>
+<th>Proves</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backlight on</td>
+<td>TIM8 CH1 on PC6</td>
+<td><code>display_md380.c</code> backlight set-up; the LAMP pin may be plain <abbr class="gl" tabindex="0" title="General purpose input/output: a pin the firmware can read or drive." data-more="../dev/glossary.html#t-gpio">GPIO</abbr>, not <abbr class="gl" tabindex="0" title="Pulse width modulation: a pin switched on and off to give an average level, as for backlight or tone." data-more="../dev/glossary.html#t-pwm">PWM</abbr></td>
+</tr>
+<tr>
+<td>The Home screen, right side up, black background, red and blue right</td>
+<td>FSMC timing, controller init, the factory panel type (hardware-md380.md 7)</td>
+<td>Note the <code>display.panel_*</code> keys (<abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> <code>link</code> section: controller, ID bytes, factory byte, type), then rebuild with <code>MD380_PANEL_TYPE</code> set to another of the st7735 driver's types, then <code>MD380_PANEL_MADCTL_XOR</code> (0x40, 0x80, 0xC0) for orientation. Unknown 2</td>
+</tr>
+<tr>
+<td>No band of garbage at the edges</td>
+<td>160 x 128 window, no inset</td>
+<td><code>CONFIG_DISPLAY_INSET</code> in <code>config.mk</code>, the panel's row offset in <code>display_md380.c</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-keys-channel-switch-power-flash">3. Keys, channel switch, power, flash</h2>
+<p>Open Diagnostics (Menu &gt; Settings &gt; Diagnostics, or <code>rfoundry_debug.py diag</code>). The board lines follow the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> counters.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;keys r0 r1 r2&quot;: one bit per key press; the UI acts as the key's label says</td>
+<td>Matrix positions in <code>input_md380.c</code> (<code>matrix[][]</code>), hardware-md380.md 9.1. Unknown 3</td>
+</tr>
+<tr>
+<td>SK1 = monitor, SK2 = talk target</td>
+<td>the K3 row's columns</td>
+</tr>
+<tr>
+<td>&quot;ch x&quot; changes by one per detent across all 16 positions, the channel steps the right way</td>
+<td>Settled: the Gray code table in <code>input_md380.c</code> (hardware-md380.md 9.2)</td>
+</tr>
+<tr>
+<td>PTT (and the accessory PTT) key the PTT bit</td>
+<td>PE11 / PE12 pulls in <code>input_md380.c</code></td>
+</tr>
+<tr>
+<td>&quot;vol&quot; follows the knob (two models examined: 2 to 1970, or 2 to 2019); the red LED lights on TX later</td>
+<td>PA0 / PE1 (the sources disagree). Unknown 5</td>
+</tr>
+<tr>
+<td>The volume bar follows the knob: step 8 near mid-rotation (&quot;vol&quot; about 327 there), 16 at the top, nothing at power-up or switch-off; the bottom stop reads 0 and the speaker is silent there (the knob alone leaves faint audio)</td>
+<td><code>volume()</code> in <code>power_md380.c</code> (the midpoint 327)</td>
+</tr>
+<tr>
+<td>&quot;bat raw R NNNNmV&quot; matches a meter within 2 %</td>
+<td><code>MD380_BATT_COUNTS_X10</code> in <code>power_md380.c</code>. Unknown 6</td>
+</tr>
+<tr>
+<td>Switching off with the knob: the radio dies at once</td>
+<td>if it stays on, the switch is sensed, not direct: <code>switch_on()</code> in <code>power_md380.c</code>. Unknown 7</td>
+</tr>
+<tr>
+<td>&quot;flash EF4018 16384K&quot; (W25Q128) or a 1 MB part</td>
+<td><code>flash_md380.c</code> accepts any JEDEC type 0x40. Unknown 8</td>
+</tr>
+<tr>
+<td>Settings survive a power cycle (16 MB and 1 MB parts)</td>
+<td>the flash map in <code>flash_md380.c</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-synthesizer-hr_c5000-calibration">4. Synthesizer, HR_C5000, calibration</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;C5000 10=80&quot; after boot in FM (<code>--</code> means the read returned FF, a dead bus)</td>
+<td>configuration port timing or pins (<code>radio_md380.c</code> <code>bus_byte</code>; clock PC13, MISO PE3); PE6 power-down polarity. Unknown 14</td>
+</tr>
+<tr>
+<td>&quot;cal factory&quot; and sane bytes on &quot;ref / lo / hi / rx&quot;</td>
+<td>the security register read (<code>platform/stm32f4/spi_flash</code>), the row layout in <code>calibration_md380.c</code> (&quot;power order&quot; etc. says which check failed). Unknown 9</td>
+</tr>
+<tr>
+<td>&quot;pll lock NNNNNNk&quot; on every channel across the band</td>
+<td>the frequency plan (<code>MD380_TCXO_HZ</code>, <code>MD380_IF_HZ</code>, <code>MD380_RX_LO_ABOVE</code>, <code>MD380_VCO_MULT</code>), the SKY72310 word timing (clock PE4), lock detect polarity (PD10). Unknowns 10, 11</td>
+</tr>
+<tr>
+<td>An SDR near the radio sees the receive LO where the plan puts it (UHF: f - 49.95 MHz; VHF: 2 x (f + 49.95 MHz) at the VCO)</td>
+<td>same</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-fm-receive">5. FM receive</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A signal generator or another radio on a simplex channel opens squelch and plays clean audio</td>
+<td>DMR_SW, FM_SW, FM_MUTE, SPK_C, AFCO polarities (<code>radio_md380.c</code> <code>rx_path</code>, <code>speaker_apply</code>); the HR_C5000 feed-through 0x36. Unknown 12</td>
+</tr>
+<tr>
+<td>12.5 / 25 kHz channels sound right (no distortion on wide, no hiss on narrow)</td>
+<td>W/N_SW (PA13) polarity in <code>set_wide</code></td>
+</tr>
+<tr>
+<td>&quot;rssi&quot; and &quot;busy&quot; move with the signal: record both at -120, -110, -100, -80, -60 dBm</td>
+<td>fit <code>status()</code> (<code>RSSI_FLOOR_DBM</code>, <code>RSSI_SPAN_DB</code>, the noise scale). Unknown 13</td>
+</tr>
+<tr>
+<td>The squelch setting opens and closes where expected</td>
+<td>the noise mapping (larger = noisier)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-fm-transmit-dummy-load">6. FM transmit (dummy load)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TX refused with &quot;cal none&quot;</td>
+<td>correct: no uncalibrated drive</td>
+</tr>
+<tr>
+<td>Carrier on frequency within 1 kHz (SDR or counter)</td>
+<td>the <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> <abbr class="gl" tabindex="0" title="Voltage controlled oscillator: the oscillator in a synthesizer, tuned by a voltage." data-more="../dev/glossary.html#t-vco">VCO</abbr> multiplier, <code>MD380_TX_OFFSET_HZ</code>, the reference tune (<code>hrc5000_set_ref</code>, DAC2)</td>
+</tr>
+<tr>
+<td>1 W and 5 W within 20 % on a power meter at both band edges and center</td>
+<td>APC scaling (table x 16) in <code>calibration_md380.c</code>. Unknown 16</td>
+</tr>
+<tr>
+<td>Deviation about 2.5 / 5 kHz on narrow / wide, voice clean</td>
+<td>the <abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr> FM TX table on the C5000, the FM modulation pair. Unknown 15</td>
+</tr>
+<tr>
+<td>Microphone audible at all</td>
+<td>PA14 (mic power) taken over, i.e. not built with <code>MD380_KEEP_SWD</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>With <code>CONFIG_SUBTONE</code> (on by default; sub-audio, <a href="../spec/hardware-md380.html">hardware-md380.md</a> 6.4):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Receive: a generator sending 100.0 Hz CTCSS at about 15 % deviation opens a channel with that RX tone and no other (try 97.4 and 103.5); the Home screen shows &quot;tone&quot;</td>
+<td><code>MD380_SUBTONE_MIN_AMP</code> (the level on PA2: read <code>md380_adc_raw</code> of IN2 with and without the tone), the <abbr class="gl" tabindex="0" title="Analog to digital converter." data-more="../dev/glossary.html#t-adc">ADC</abbr> rate (<code>md380_adc_scan_rate_hz</code>), whether PA2 sees the audio at all</td>
+</tr>
+<tr>
+<td>Receive: DCS 023N and 023I from a generator each open only their own channel</td>
+<td><code>MD380_SUBTONE_RX_INVERT=1</code> if they are swapped</td>
+</tr>
+<tr>
+<td>Transmit: CTCSS 100.0 Hz on a dummy load, an SDR or service monitor shows the tone at 0.5 to 0.75 kHz deviation (CTCSS) and the channel's DCS decodes on another radio</td>
+<td><code>MD380_SUBTONE_PERCENT</code> for the deviation; no tone at all: whether PC7 reaches the modulator (scope on PC7 first, 17.6 kHz <abbr class="gl" tabindex="0" title="Pulse width modulation: a pin switched on and off to give an average level, as for backlight or tone." data-more="../dev/glossary.html#t-pwm">PWM</abbr> with a 100 Hz envelope), <code>MD380_SUBTONE_TX_INVERT=0</code> if the <abbr class="gl" tabindex="0" title="Digital coded squelch: a sub-audible digital code on FM that opens the squelch only for the right signal." data-more="../user/22-glossary.html#t-dcs">DCS</abbr> polarity is swapped (on by default: this radio inverts)</td>
+</tr>
+<tr>
+<td>Voice still clean with the tone on, and the squelch tail short</td>
+<td>the tone level; the turn-off burst is not written</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-dmr-receive">7. DMR receive</h2>
+<p>Needs the codec merged: put <code>MD-380-D2.32(AD).bin</code> in <code>codecs/</code>, build, and flash <code>build/md380/rfoundry_md380_codec.bin</code>
+(<a href="../spec/codec-md380.html">codec-md380.md</a>); the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> VERSION line then reports <code>codec=md380-d2032-s11</code>. Without
+it the radio is FM only; the slot engine can still be checked without voice:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On a DMR channel with traffic: &quot;tk&quot; climbs by 33 per second, voice and LC counters move</td>
+<td>the IF path (DMR_SW), the C5000 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> mode (0x10 = 0x6B), interrupts on PC0-PC2</td>
+</tr>
+<tr>
+<td>The caller's ID and talk group show</td>
+<td>the <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">embedded LC</abbr> (<code>hrc6000_voice_lcss</code>), the 0x5F stand-in for <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">DMO</abbr> / <abbr class="gl" tabindex="0" title="DMR through a repeater, which receives on one frequency and transmits on another. The standard calls it RMO." data-more="../dev/glossary.html#t-repeater-mode">RMO</abbr></td>
+</tr>
+<tr>
+<td>With a codec profile: clean voice, &quot;aud blk&quot; climbing, no &quot;ov&quot;</td>
+<td><abbr class="gl" tabindex="0" title="Inter-IC sound: the bus audio samples travel on between chips." data-more="../dev/glossary.html#t-i2s">I2S</abbr> directions and format in <code>audio_md380.c</code>. Unknown 17. The <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> audio route is open: start from <a href="../spec/hardware-md380.html">hardware-md380.md</a> 4.10, which lists what was tried, so it isn't repeated</td>
+</tr>
+<tr>
+<td>No codec profile with the merged image flashed</td>
+<td>the boot check in <code>vocoder_md380.c</code> failed: descriptor, placement or a <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> of the moved codec (codec-md380.md, Hosting)</td>
+</tr>
+<tr>
+<td>After an update with the plain image (keep mode): still <code>codec=md380-d2032-s11v2</code> and clean voice RX and TX</td>
+<td>the update reached the codec sector (11), or the image passed 0x080E0000</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-dmr-transmit-dummy-load-then-a-hotspot-or-repeater">8. DMR transmit (dummy load, then a hotspot or repeater)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The PA (PC5) keys once per 60 ms for 30 ms on a scope, the burst inside the keyed window on an SDR</td>
+<td>the <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> interrupt lead and the TIM7 hold (<code>PA_HOLD_TICKS</code>). Unknown 18</td>
+</tr>
+<tr>
+<td>A hotspot or another radio decodes our ID, talk group and (with the codec) voice</td>
+<td>0x14-0x16 byte order, the <abbr class="gl" tabindex="0" title="Link control start/stop: the 2-bit field of a burst&#x27;s embedded signaling that says which fragment it carries." data-more="../dev/glossary.html#t-lcss">LCSS</abbr> values, the small TX set (<code>hrc5000_dmr_path</code>)</td>
+</tr>
+<tr>
+<td>CSBK / data (SMS) accepted by the other side</td>
+<td>the 10-byte chip-CRC writes (<code>hrc6000_chip_crc_len</code>)</td>
+</tr>
+<tr>
+<td>VHF radios: receive and transmit both work</td>
+<td>the I / Q swap (0x01 = 0xF0). Unknown 19</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-gps">9. GPS</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>If not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G model: &quot;gps yes N/0&quot; with N climbing once per second; APRS shows a position after a fix</td>
+<td>USART3 <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> pin (PD9), <code>GPS_BAUD</code>, the power pin (PD8). Unknown 20</td>
+</tr>
+<tr>
+<td>Non-G model: &quot;gps no 0/0&quot;, no GPS menus, settings and codeplug still work</td>
+<td>nothing may drive PD8 on these radios: if the flash fails after start-up, stop and report</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-after-the-bench">10. After the bench</h2>
+<p>Update <a href="../spec/hardware-md380.html">hardware-md380.md</a>: every confirmed fact from (D / F / ?) to (C) with the date,
+corrected facts with what was measured, and the unknowns table. Update the radios table in the README.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/testing/md380-bringup.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#status-2026-10-18">Status (2026-10-18)</a></li><li class="l2"><a href="#web-installer-from-stock-2026-10-27">Web installer from stock (2026-10-27)</a></li><li class="l2"><a href="#chinese-image">Chinese image</a></li><li class="l2"><a href="#0-before-anything">0. Before anything</a></li><li class="l2"><a href="#1-it-boots">1. It boots</a></li><li class="l2"><a href="#2-display">2. Display</a></li><li class="l2"><a href="#3-keys-channel-switch-power-flash">3. Keys, channel switch, power, flash</a></li><li class="l2"><a href="#4-synthesizer-hr_c5000-calibration">4. Synthesizer, HR_C5000, calibration</a></li><li class="l2"><a href="#5-fm-receive">5. FM receive</a></li><li class="l2"><a href="#6-fm-transmit-dummy-load">6. FM transmit (dummy load)</a></li><li class="l2"><a href="#7-dmr-receive">7. DMR receive</a></li><li class="l2"><a href="#8-dmr-transmit-dummy-load-then-a-hotspot-or-repeater">8. DMR transmit (dummy load, then a hotspot or repeater)</a></li><li class="l2"><a href="#9-gps">9. GPS</a></li><li class="l2"><a href="#10-after-the-bench">10. After the bench</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.0.36 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T10:56Z">2026-12-07 10:56 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=864c152f4b"></script>
+
+</body>
+</html>

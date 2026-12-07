@@ -1,0 +1,485 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USB Network Mode · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="USB Network Mode · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/user/15-usb-network.html">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=864c152f4b">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/user/15-usb-network.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/user/15-usb-network.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/15-usb-network.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/15-usb-network.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/15-usb-network.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=864c152f4b" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=864c152f4b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=864c152f4b">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=864c152f4b">
+<link rel="stylesheet" href="../../../static/css/site.css?v=864c152f4b">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal">
+			<a href="../../../es/index.html">Inicio</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/tools/index.html">Herramientas web</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/docs/index.html" aria-current="page">Documentación DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../docs/user/15-usb-network.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/user/15-usb-network.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/user/15-usb-network.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/user/15-usb-network.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Manual del usuario">
+		<p class="eyebrow"><a href="../../../es/docs/index.html">Documentación</a> / Manual del usuario</p>
+		<ul><li><a href="index.html">RadioFoundry User Manual</a></li><li><a href="01-introduction.html">Introduction</a></li><li><a href="02-installing.html">Installing</a></li><li><a href="03-first-boot.html">First Boot</a></li><li><a href="04-programming.html">Programming the Radio</a></li><li><a href="05-keys-and-navigation.html">Keys and Navigation</a></li><li><a href="06-home-screen.html">The Home Screen</a></li><li><a href="07-channels-zones-vfo.html">Channels, Zones and the VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">Messages, Call Alert and Radio Check</a></li><li><a href="11-emergency.html">Emergency</a></li><li><a href="12-scan.html">Scan and Dual Watch</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">Hotspot Mode</a></li><li><a href="15-usb-network.html" aria-current="page">USB Network Mode</a></li><li><a href="16-battery-and-power.html">Battery and Power</a></li><li><a href="17-settings.html">Settings</a></li><li><a href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></li><li><a href="18-satellite.html">Satellite Tracking</a></li><li><a href="19-moving-from-stock-dm32.html">Moving from Stock DM-32UV Firmware</a></li><li><a href="20-troubleshooting.html">Troubleshooting</a></li><li><a href="21-faq.html">FAQ</a></li><li><a href="22-glossary.html">Glossary</a></li><li><a href="23-radios.html">Radio Reference</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Esta página aún no está traducida; se muestra en inglés.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<h1 id="usb-network-mode">USB Network Mode</h1>
+<p>In USB network mode the radio is a USB network adapter for the computer. It routes IPv4 packets to other radios over
+<abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> packet data. It serves a status page, rig control, <abbr class="gl" tabindex="0" title="A simple protocol between a computer&#x27;s APRS program and a radio modem (TNC)." data-more="22-glossary.html#t-kiss">KISS</abbr>, <abbr class="gl" tabindex="0" title="Trivial File Transfer Protocol: a minimal way to copy files to and from a device." data-more="../spec/tftp.html">TFTP</abbr> and <abbr class="gl" tabindex="0" title="Simple Network Management Protocol: reading a device&#x27;s state over the network." data-more="../spec/snmp.html">SNMP</abbr> to the computer. It is in the images for
+radios with USB. IP over DMR to another radio is host-tested only. Which services have been checked on each radio is
+in the <a href="23-radios.html">Radio reference</a>. A build made without it (<code>CONFIG_DMR_IP_GATEWAY=n</code>) says &quot;USB network: not in
+this build&quot; in <strong>Tools &gt; USB network</strong>.</p>
+<h2 id="switching-the-radio-to-network-mode">Switching the radio to network mode</h2>
+<p>The radio starts as a USB serial port unless <strong>USB network at start</strong> is on (below). To switch it, open <strong>Tools &gt; USB
+network</strong> (<strong>OK</strong>, <strong>6</strong>, <strong>4</strong>). The page says which mode USB is in and what changes. Focus &quot;Switch USB to network&quot;
+and press <strong>OK</strong>. The radio says &quot;USB is a network adapter now&quot; and returns to Home, where the status line shows IP.
+An up and a down arrow appear beside it once the computer has set the adapter up and IP can flow. While USB is a network adapter,
+<abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr>, <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="14-hotspot.html">hotspot</abbr> hosts and the debug link over serial don't reach the radio.</p>
+<p>To get back to serial, open <strong>Tools &gt; USB network</strong> again and choose &quot;Switch USB to serial&quot; (&quot;USB is a serial port
+again&quot;), or restart the radio. The Tools row shows the current mode (serial or network).</p>
+<p>Developers can also switch over the debug link:</p>
+<pre><code>tools/rfoundry_debug.py radio usb network
+</code></pre>
+<p>The radio drops off USB for a moment and comes back as a network adapter (USB ID 1FC9:0096). Linux, macOS, Windows 10
+and 11 use their built-in drivers. If the computer doesn't set the adapter up within 10 s, the radio goes back to
+serial.</p>
+<h2 id="starting-in-network-mode">Starting in network mode</h2>
+<p><strong>Settings &gt; Connections &gt; USB network at start</strong> makes the radio start as a network adapter. If the computer doesn't
+set the adapter up within 10 s of plugging in, the radio becomes a serial port again until it is restarted. This way
+you can always reach it to turn the setting off. The radio waits for a computer. A radio switched on away from a
+computer is still a network adapter when you plug it in later.</p>
+<h2 id="addresses">Addresses</h2>
+<p>The computer gets its address from the radio by DHCP:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The radio</td>
+<td>12.x.y.z, from your <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr> (for example ID 9991234 is 12.152.116.66)</td>
+</tr>
+<tr>
+<td>Your computer</td>
+<td>13.x.y.z, from the same <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> ID (13.152.116.66)</td>
+</tr>
+<tr>
+<td>Another radio</td>
+<td>12.x.y.z from its DMR ID</td>
+</tr>
+<tr>
+<td>A computer on another radio</td>
+<td>13.x.y.z from that radio's DMR ID</td>
+</tr>
+<tr>
+<td>A talkgroup</td>
+<td>225.x.y.z from the <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="22-glossary.html#t-talkgroup">talkgroup</abbr> number</td>
+</tr>
+</tbody>
+</table></div>
+<p>Packets to another radio's or a talkgroup's address go out over the air on the current DMR channel. Packets from other
+radios arrive on the network adapter. DMR packet data is much slower than any wired network. A packet that can't
+go out within 2 s is dropped. Every address in 12.x.y.z other than your radio's own is another radio, so a packet to
+12.152.116.67 goes over the air. The fixed addresses of
+<a href="#control-station-for-dispatch-software">control station mode</a> replace the first two rows.</p>
+<h2 id="serial-tools-in-network-mode">Serial tools in network mode</h2>
+<p>The debug link, the <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="../spec/mmdvm-protocol.html">MMDVM</abbr> <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="14-hotspot.html">hotspot</abbr> protocol and the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="04-programming.html">CPS</abbr> protocol stay reachable over UDP port 3334 at the radio's
+address:</p>
+<pre><code>tools/rfoundry_debug.py --port udp:12.152.116.66 version
+</code></pre>
+<p>MMDVMHost connects the same way (<code>Protocol=udp</code>, <code>ModemAddress=&lt;radio address&gt;</code>, <code>ModemPort=3334</code>). <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr> finds radios
+only by their serial USB ID, so program the radio in serial mode.</p>
+<p>The project's own tools need no address and no change on the radio:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>In network mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools/rfoundry_debug.py</code>, <code>tools/cps_client.py</code>, <code>rfoundry.py</code></td>
+<td>With no <code>--port</code> and no serial radio plugged in, they find the radio on the network link and use it</td>
+</tr>
+<tr>
+<td><code>stub/stubtool.py --rfoundry-enter --write-app ...</code> (no port)</td>
+<td>Updates the firmware and restarts the radio, which comes back in network mode</td>
+</tr>
+<tr>
+<td>The web installer and the codeplug editor</td>
+<td>They ask the radio to become a serial port for the job. Some browsers do it unseen. Otherwise press <strong>Switch the radio to USB serial</strong>: a tab opens on the radio's own page (<code>http://12.255.255.254/</code>, every radio's address on its own USB link) and closes again. Then connect. The radio returns to network mode when it restarts</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the button can't reach the radio (the tab shows an error: the computer hasn't set the adapter up, or sends 12.x
+addresses elsewhere), switch on the radio: <strong>Tools &gt; USB network</strong>.</p>
+<h2 id="finding-the-radio-by-name">Finding the radio by name</h2>
+<p>The radio answers Multicast DNS (Bonjour, Avahi) on the network adapter. Its name is <code>rfoundry-&lt;DMR ID&gt;.local</code>, for
+example <code>rfoundry-9991234.local</code>. It advertises its services. A browser for Bonjour services lists it by your call sign,
+the radio model and your <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr>, for example &quot;Q0TST XR-100UV (9991234)&quot;:</p>
+<pre><code>ping rfoundry-9991234.local
+dns-sd -B _rfoundry-debug._udp            # macOS; avahi-browse -r _rfoundry-debug._udp on Linux
+tools/rfoundry_debug.py --port udp:rfoundry-9991234.local version
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Port</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_rfoundry-debug._udp</code></td>
+<td>3334</td>
+<td>the debug link (and the other serial protocols) over UDP</td>
+</tr>
+<tr>
+<td><code>_mmdvm._udp</code></td>
+<td>3334</td>
+<td>the <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="../spec/mmdvm-protocol.html">MMDVM</abbr> modem, for MMDVMHost</td>
+</tr>
+<tr>
+<td><code>_tftp._udp</code></td>
+<td>69</td>
+<td>the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> over <abbr class="gl" tabindex="0" title="Trivial File Transfer Protocol: a minimal way to copy files to and from a device." data-more="../spec/tftp.html">TFTP</abbr> (below)</td>
+</tr>
+<tr>
+<td><code>_snmp._udp</code></td>
+<td>161</td>
+<td>the <abbr class="gl" tabindex="0" title="Simple Network Management Protocol: reading a device&#x27;s state over the network." data-more="../spec/snmp.html">SNMP</abbr> agent (below)</td>
+</tr>
+<tr>
+<td><code>_http._tcp</code></td>
+<td>80</td>
+<td>the status page</td>
+</tr>
+<tr>
+<td><code>_kiss-tnc._tcp</code></td>
+<td>8001</td>
+<td><abbr class="gl" tabindex="0" title="A simple protocol between a computer&#x27;s APRS program and a radio modem (TNC)." data-more="22-glossary.html#t-kiss">KISS</abbr> over TCP</td>
+</tr>
+<tr>
+<td><code>_rigctld._tcp</code></td>
+<td>4532</td>
+<td>Hamlib rig control</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each one carries the board, the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> ID, the call sign and the firmware version in its TXT record.</p>
+<h2 id="services-on-the-radio">Services on the radio</h2>
+<p>The radio answers at its own address on these TCP ports, over the USB cable only, never over the air.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Port</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80</td>
+<td>The radio's front panel. Open <code>http://&lt;radio address&gt;/</code> in a browser. It shows the radio with its live screen and LEDs, and the channel, frequency, signal and battery. On a mobile radio its hand microphone is drawn too. Click a key or use the keyboard. Side and top keys also have a labeled button outside the radio's edge, and the arrows over the channel knob turn it one step per click (hold to keep turning). Keyboard keys: digits, <code>*</code> and <code>#</code>; the arrows; Enter for select (green key or MENU); Esc or Backspace for back (red key or BACK); <code>[</code> and <code>]</code> (or Page Up and Page Down) turn the channel knob; hold Space to talk. The page lists the keyboard keys your radio has beside the picture. <strong>Listen</strong> plays what the radio <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receives</abbr> (on radios with network audio, <a href="#linking-audio-allstarlink-and-dvswitch">Linking audio</a>); over the programming cable (PPP, below) the page has no Listen, since the cable is too slow for audio. Keys work only from the computer the radio is plugged into; one page at a time controls the radio, and others show the status only. Programs can read <code>/status</code> (JSON) and the debug link's sections at <code>/api/view?section=core</code>. Open the page at the radio's address or its <code>.local</code> name: at a name of your own (a hosts file entry) the page loads but gets no data. Besides the radio's own page, only pages on radiofoundry.org and pages served on your own computer (<code>localhost</code>) can use the radio from a browser</td>
+</tr>
+<tr>
+<td>8001</td>
+<td><abbr class="gl" tabindex="0" title="A simple protocol between a computer&#x27;s APRS program and a radio modem (TNC)." data-more="22-glossary.html#t-kiss">KISS</abbr> over TCP for <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="13-aprs.html">APRS</abbr> programs (APRSdroid, Xastir, YAAC). Set the program's TNC to &quot;KISS over TCP&quot;, the radio's address, port 8001. Turn on <strong>KISS on USB</strong> in Tools &gt; APRS first. The radio sends only packets from your own callsign, and takes them only from your computer. On a radio that can't receive APRS (<a href="23-radios.html">Radio reference</a>), programs see only what they send</td>
+</tr>
+<tr>
+<td>4532</td>
+<td>Hamlib rig control for loggers, SDR and satellite programs. Choose &quot;Hamlib NET rigctl&quot; with the radio's address and port 4532, or run <code>rigctl -m 2 -r &lt;radio address&gt;:4532 f</code>. Programs can read and set the frequency, read the mode and the S meter, and key the transmitter. Setting the frequency of a channel switches to the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr>. <abbr class="gl" tabindex="0" title="Transmit." data-more="22-glossary.html#t-tx">Transmit</abbr> works only from your computer, at most 3 minutes per keying</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="aprs-is-from-the-radio">APRS-IS from the radio</h3>
+<p>The radio can connect to an APRS-IS server itself and send your position there. Your computer must pass the radio's
+traffic on to the Internet:</p>
+<pre><code># macOS (en0: your Internet connection)
+sudo sysctl -w net.inet.ip.forwarding=1
+echo &quot;nat on en0 from 12.152.116.66 to any -&gt; (en0)&quot; | sudo pfctl -ef -
+# Linux (eth0: your Internet connection, usb0: the radio)
+sudo sysctl -w net.ipv4.ip_forward=1
+sudo iptables -t nat -A POSTROUTING -s 12.152.116.66/32 -o eth0 -j MASQUERADE
+sudo iptables -A FORWARD -i usb0 -o eth0 -j ACCEPT
+sudo iptables -A FORWARD -i eth0 -o usb0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+</code></pre>
+<p>Use your radio's address instead of 12.152.116.66. Then give the radio a server's IP address. The radio can't look up
+names. <code>dig +short rotate.aprs2.net</code> gives some addresses. You can also give a range in km for the messages and packets it
+receives:</p>
+<pre><code>curl &quot;http://12.152.116.66/api/aprsis?server=44.31.12.34:14580&amp;range=50&quot;
+curl &quot;http://12.152.116.66/api/aprsis&quot;              # the state
+curl &quot;http://12.152.116.66/api/aprsis?server=off&quot;   # stop
+</code></pre>
+<p>The radio logs in with its APRS callsign and the passcode computed from it. Your beacons go to APRS-IS when <strong>KISS on
+USB</strong> and &quot;to APRS-IS&quot; are on (<code>tools/rfoundry_debug.py aprs set to_is 1</code>).</p>
+<h2 id="selecting-zones-and-channels-from-a-program">Selecting zones and channels from a program</h2>
+<p>A program on your computer or a page in its browser, such as takRF, can choose the radio's zone and channel as a
+knob would. It opens the connection the radio's web page uses, <code>ws://&lt;radio address&gt;/ws</code> (a WebSocket), and sends
+short text messages on it. Zones and channels are counted from 0, in the order the radio shows them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>select?zone=2&amp;pos=5</code></td>
+<td>The third zone, its sixth channel (without <code>pos</code>, its first)</td>
+</tr>
+<tr>
+<td><code>step?channel=1</code></td>
+<td>One channel on; <code>-1</code> one back; it wraps at the zone's ends. From the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr>, the first step goes back to the channel you came from</td>
+</tr>
+<tr>
+<td><code>step?zone=1</code></td>
+<td>One zone on, to its first channel; <code>-1</code> one back; it wraps from the last zone to the first and back</td>
+</tr>
+<tr>
+<td><code>status?changes</code></td>
+<td>Send the status only when the zone or channel changes, not every second; <code>status</code> goes back to every change</td>
+</tr>
+</tbody>
+</table></div>
+<p>The radio sends its status on the same connection: zone, position, zone name, channel, frequency, and on <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> the
+<abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="22-glossary.html#t-color-code">color code</abbr>, <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="22-glossary.html#t-timeslot">timeslot</abbr> and <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="22-glossary.html#t-talkgroup">talkgroup</abbr>. <code>codeplug</code> in it goes up whenever the channels or zones change (on the radio, or a
+<abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> written to it). The radio answers a message only when it refuses it, with <code>{&quot;err&quot;:...}</code>.</p>
+<p>Zones and channels change only from the computer the radio is plugged into, and not while the radio <abbr class="gl" tabindex="0" title="Transmit." data-more="22-glossary.html#t-tx">transmits</abbr> or is a
+<abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="14-hotspot.html">hotspot</abbr>. The radio takes one such connection at a time: while a program has it, the radio's web page shows the status
+only. <code>tools/rfoundry_ws.py --radio &lt;radio address&gt; &quot;select?zone=1&quot;</code> tries it from a terminal. Details:
+<a href="../spec/tcp-services.html">tcp-services.md</a> 5.1 and 8.</p>
+<h3 id="the-radios-gps-on-your-computer">The radio's GPS on your computer</h3>
+<p>On a radio with a GPS, a program on the computer the radio is plugged into can have its position once a second, with
+altitude, speed, course, satellites and the time: it sends <code>gps</code> over the web page's connection (<code>gps?off</code> stops it).
+<code>tools/rfoundry_gps.py</code> does this for you. It prints the positions, or turns them into <abbr class="gl" tabindex="0" title="The text format GPS receivers use to report position and time." data-more="22-glossary.html#t-nmea">NMEA</abbr> sentences for gpsd or a
+mapping program:</p>
+<pre><code>python3 tools/rfoundry_gps.py                            # the positions, one line each
+python3 tools/rfoundry_gps.py --nmea-udp 127.0.0.1:4349  # NMEA for gpsd: gpsd -N udp://127.0.0.1:4349
+</code></pre>
+<p>While the tool runs, takRF can't connect and the radio's web page shows the status only. The position is the radio's own GPS, never one your computer or phone gave the radio, and it is
+exact, whatever the position ambiguity setting. Nothing comes while Settings &gt; Location &gt; GPS is off or without a fix.</p>
+<blockquote>
+<p><strong>Warning: send only to the radio's own address.</strong> The radio passes messages for other addresses in its range to
+the air as DMR data, so a message to another address makes the radio transmit. Messages to the radio's own address
+never go on the air: to a port the radio doesn't serve, your program gets a &quot;port unreachable&quot; error back. Whenever
+the radio is in network mode, keep an antenna or a dummy load on the radio and leave the radio on a channel you may
+transmit on.</p>
+</blockquote>
+<h2 id="linking-audio-allstarlink-and-dvswitch">Linking audio: AllStarLink and DVSwitch</h2>
+<p>The radio speaks the USRP voice protocol on UDP port 34001, the protocol AllStarLink's USRP channel driver and DVSwitch
+Analog_Bridge use. A node on your computer hears what the radio <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receives</abbr> and talks through it, as an <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="22-glossary.html#t-rf">RF</abbr> link:</p>
+<ul>
+<li>AllStarLink: <code>rxchannel = usrp/&lt;radio address&gt;:34001:32001</code> in the node's <code>rpt.conf</code> section.</li>
+<li>Analog_Bridge: <code>txPort = 34001</code>, <code>rxPort = 32001</code>, the radio's address as the destination.</li>
+</ul>
+<p>While the radio receives a signal (the squelch open, or a <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> call playing), it sends the audio to your computer's
+UDP port 32001, with the squelch as the keyup flag. When the program keys up, the radio <abbr class="gl" tabindex="0" title="Transmit." data-more="22-glossary.html#t-tx">transmits</abbr> its audio on the
+current channel: on FM through the radio's own transmit audio (its tone and deviation limit apply), on DMR as a call
+to the channel's contact. The radio stops transmitting when the program unkeys, stops sending, or after 3 minutes.
+Received audio follows the volume knob. <code>tools/usrp_client.py</code> is a small test program
+(<code>tools/usrp_client.py &lt;radio address&gt; tone 1000 3</code> transmits a tone for 3 seconds).</p>
+<p>Which radios can transmit FM this way is in the <a href="23-radios.html">Radio reference</a>; on the others USRP carries DMR only.</p>
+<h2 id="programming-over-the-network">Programming over the network</h2>
+<p>The radio runs a <abbr class="gl" tabindex="0" title="Trivial File Transfer Protocol: a minimal way to copy files to and from a device." data-more="../spec/tftp.html">TFTP</abbr> server at its address. Any TFTP client works:</p>
+<pre><code>curl tftp://rfoundry-9991234.local/codeplug.bin -o backup.bin       # read the codeplug
+curl -T edited.bin tftp://rfoundry-9991234.local/codeplug.bin        # write it
+curl tftp://rfoundry-9991234.local/info.txt                          # board, firmware, IDs, addresses
+</code></pre>
+<p><code>codeplug.bin</code> is the same 716,384-byte image <code>tools/cps_client.py read</code> makes. A file from either one can be
+written with either one. A write is checked before anything is stored. The <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="22-glossary.html#t-radio-check">radio checks</abbr> the size first, then that
+the file is a <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>.
+A wrong file, a transfer that stops half way, or a cable pulled during the transfer leaves the codeplug as it was. A
+power cut while the new codeplug is being stored is finished at the next power on. The radio keeps its own quick
+keys, as with the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="04-programming.html">CPS</abbr>, and re-reads the codeplug right after the write.</p>
+<p>The <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr> database (the names shown for IDs that aren't contacts) has its own file:</p>
+<pre><code>curl tftp://rfoundry-9991234.local/iddb.bin -o iddb.bin             # read the ID database
+curl -T iddb.bin tftp://rfoundry-9991234.local/iddb.bin              # write it
+</code></pre>
+<p><code>iddb.bin</code> holds the database alone. The radio drops its old database as the new one starts arriving and shows names
+again once the whole file is in. A transfer that stops leaves no database until the next try, never a broken one.
+This works without a staging area, so also on radios where <code>codeplug.bin</code> can't be written.</p>
+<p>A <code>codeplug.bin</code> saved by the Codeplug Editor with <strong>Save &gt; For USB Network</strong> also carries the ID database when the
+codeplug has one. The radio takes the database from it only when the client sends the file's size, as <code>curl</code> does.
+Otherwise, and with any older <code>codeplug.bin</code>, the radio keeps the database it has. The codeplug part is written as
+above.</p>
+<p>To stop writes over the network (<code>codeplug.bin</code> and <code>iddb.bin</code>), turn off <strong>Settings &gt; Connections &gt; TFTP codeplug
+write</strong>. Reading stays possible.</p>
+<h2 id="monitoring-the-radio-with-snmp">Monitoring the radio with SNMP</h2>
+<p>The radio answers <abbr class="gl" tabindex="0" title="Simple Network Management Protocol: reading a device&#x27;s state over the network." data-more="../spec/snmp.html">SNMP</abbr> version 2c requests at its address, port 161 (not in builds that leave SNMP out for flash room). Any SNMP manager works. The repository has a
+small one:</p>
+<pre><code>tools/rfoundry_snmp.py walk 12.152.116.66               # everything the radio reports
+tools/rfoundry_snmp.py get 12.152.116.66 rfoundryBatteryVoltage.0 rfoundryChannelName.0
+tools/rfoundry_snmp.py traps                            # events as they happen (needs port 162: root on Linux)
+</code></pre>
+<p>The radio reports its identity (<abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr>, radio name, model, firmware), battery, channel, frequencies, power, the DMR
+call in progress and the last one heard, message and data counters, <abbr class="gl" tabindex="0" title="Automatic Registration Service: a radio tells a presence server it is on the air." data-more="22-glossary.html#t-ars">ARS</abbr> state and the USB network counters. The
+objects are described in <code>docs/spec/RFOUNDRY-MIB.txt</code>. Load it into your manager to see names instead of numbers.</p>
+<p>While USB is a network adapter, the radio also sends events to your computer (port 162): power-up, calls starting
+and ending, text messages received, emergencies, ARS changes and low battery.</p>
+<p>The read community is <code>public</code>. Changing settings needs a write community, which is off until you set one:</p>
+<pre><code>tools/rfoundry_debug.py snmp write MySecret             # over the serial port, before switching to network mode
+tools/rfoundry_snmp.py -c MySecret set 12.152.116.66 sysName.0 s:Q0TST
+tools/rfoundry_debug.py snmp status                     # the agent's settings and counters
+</code></pre>
+<p>Other radios can query this radio over the air at its own 12.x.y.z address (read only unless you allow writes).
+Events over the air go only to a manager radio you name (<code>tools/rfoundry_debug.py snmp set rf_manager &lt;DMR ID&gt;</code>). Apart
+from emergencies, they go at most once a minute. Nothing is encrypted. SNMP community names travel as plain text.</p>
+<h2 id="network-over-the-programming-cable-ppp">Network over the programming cable (PPP)</h2>
+<p>Radios without USB (<a href="23-radios.html">Radio reference</a>) can get the same network over their programming cable with PPP. A
+radio's image includes PPP when the radio has no USB and runs <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr>. Other builds need <code>CONFIG_NET_PPP=y</code>. Run this on the computer as root. pppd comes with macOS and most Linux systems.</p>
+<pre><code>sudo tools/rfoundry_ppp.sh /dev/ttyUSB0                 # Linux
+sudo tools/rfoundry_ppp.sh /dev/cu.usbserial-XXXX       # macOS
+</code></pre>
+<p>The radio switches to PPP by itself when pppd starts. It gives the computer the same address as in USB network mode.
+The services above work the same, only slower (about 10 KB/s at 115200 baud). The front panel page works without its Listen button, and its screen takes up to a few seconds to update on a large color display. <code>sudo tools/rfoundry_ppp.sh --stop</code> hangs
+up, and the cable goes back to programming and the debug link. The details are in <code>docs/spec/ppp.md</code>.</p>
+<h2 id="control-station-for-dispatch-software">Control station for dispatch software</h2>
+<p>Dispatch software (TRBOnet, SmartPTT and similar) can use the radio as its <abbr class="gl" tabindex="0" title="A radio a dispatch program on a computer uses to reach the fleet over the air." data-more="22-glossary.html#t-control-station">control station</abbr>. The computer then sends
+and <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receives</abbr> the fleet's messages, locations and registrations through the radio.</p>
+<ol>
+<li>Turn on <strong>USB network at start</strong> and restart the radio, or switch it in <strong>Tools &gt; USB network</strong>.</li>
+<li>Turn on <strong>PC answers data</strong>. While the computer is connected, text messages, location requests and registration
+answers sent to your radio's <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr> go to the computer only. The radio no longer answers them itself, doesn't put
+messages in its inbox and doesn't register with a presence server. It still confirms data packets that ask for a
+confirmation, and still answers <abbr class="gl" tabindex="0" title="A DMR page that makes another radio ring." data-more="22-glossary.html#t-call-alert">call alerts</abbr> and <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="22-glossary.html#t-radio-check">radio checks</abbr>. Unplug the computer and the radio answers for itself
+again.</li>
+<li>If the software expects fixed addresses, set <strong>USB address</strong> to 192.168.10.x. The radio is then 192.168.10.1 and
+the computer gets 192.168.10.2. Unplug and plug in the cable so the computer picks up the new address.</li>
+</ol>
+<p>In the dispatch software, set:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control station address</td>
+<td>The radio's address: 192.168.10.1, or 12.x.y.z from your <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> ID</td>
+</tr>
+<tr>
+<td>Radio network</td>
+<td>12.0.0.0/8</td>
+</tr>
+<tr>
+<td>Peripheral network (computers on other radios)</td>
+<td>13.0.0.0/8</td>
+</tr>
+<tr>
+<td>Talkgroup network</td>
+<td>225.0.0.0/8</td>
+</tr>
+<tr>
+<td>DMR ID</td>
+<td>Your radio's DMR ID</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the computer sends goes over the air from your radio's DMR ID. Only one radio per computer can use the fixed
+addresses.</p>
+<h2 id="shorter-packets-and-confirmed-delivery">Shorter packets and confirmed delivery</h2>
+<p>UDP packets to other radios go with a compressed header (ETSI's &quot;UDP/IP header compression&quot;). The header is 5 to 9
+bytes instead of 28. Packets with a port in 4000-4099 keep the full header, because <abbr class="gl" tabindex="0" title="Motorola&#x27;s DMR product line. Its extensions (ARS, TMS, LRRP, Capacity Plus) are not in the ETSI standard." data-more="22-glossary.html#t-mototrbo">MOTOTRBO</abbr> text, location and
+presence servers listen there.
+That saves one or two data blocks (60-120 ms on air) per packet. Radios that can't read it are rare. For them, or to
+compress those ports too:</p>
+<pre><code>tools/rfoundry_debug.py data ip-settings off        # always the full header
+tools/rfoundry_debug.py data ip-settings all        # compress every UDP packet
+</code></pre>
+<p>Packets to a radio can also go as <abbr class="gl" tabindex="0" title="DMR packet data the receiving radio acknowledges. What didn&#x27;t arrive is sent again." data-more="22-glossary.html#t-confirmed-data">confirmed data</abbr>. The other radio acknowledges each packet, and the radio sends again
+what didn't arrive. By default it makes 4 tries in all. Name up to two destinations (<abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR IDs</abbr>) or UDP ports:</p>
+<pre><code>tools/rfoundry_debug.py data ip-settings auto rules id=9991234 port=161 tries=4
+</code></pre>
+<p><abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="22-glossary.html#t-talkgroup">Talkgroup</abbr> packets are never confirmed. A packet to a radio that doesn't answer is sent every try before it is dropped,
+so confirm only where it helps. The settings are saved in the radio.</p>
+<h2 id="packet-size">Packet size</h2>
+<p>The network link takes packets of up to 586 bytes. The radio gives this size to the computer by DHCP, and to PPP as
+its MRU (584), and every packet of that size fits in one transmission on the air: up to 558 bytes of UDP data (556 over PPP). There
+is nothing to set on the computer.</p>
+<p>A full-size packet keeps the channel for about 3 seconds (about 4 when it's sent confirmed). Small packets are quicker
+and more likely to get through on a weak channel: a lost burst loses the whole packet.</p>
+<h2 id="other-networks-through-a-gateway-radio">Other networks through a gateway radio</h2>
+<p>By default the radio carries only addresses that stand for a <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr>: 12.x.y.z for a radio and 225.x.y.z for a
+<abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="22-glossary.html#t-talkgroup">talkgroup</abbr>. A packet from the computer to any other address is dropped.</p>
+<p>If another radio in your fleet is a gateway to a network (for example a <abbr class="gl" tabindex="0" title="Motorola&#x27;s DMR product line. Its extensions (ARS, TMS, LRRP, Capacity Plus) are not in the ETSI standard." data-more="22-glossary.html#t-mototrbo">MOTOTRBO</abbr> <abbr class="gl" tabindex="0" title="A radio a dispatch program on a computer uses to reach the fleet over the air." data-more="22-glossary.html#t-control-station">control station</abbr> on a dispatch PC),
+give the radio that radio's <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> ID in <strong>Settings &gt; Connections &gt; Data services &gt; IP gateway</strong> (0 is off), in the
+<a href="04-programming.html">Codeplug Editor</a>, or over the debug link:</p>
+<pre><code>tools/rfoundry_debug.py data ip-settings auto rules gateway=9990500
+tools/rfoundry_debug.py data ip-settings auto rules gateway=0      # off again
+</code></pre>
+<p>The command sets every IP setting at once, so repeat any <code>id=</code>, <code>port=</code> or <code>tries=</code> you use. The setting is saved in
+the radio.</p>
+<p>Then add a route on the computer for that network through the radio's address. For example, on Linux with the radio
+as <code>usb0</code>:</p>
+<pre><code>sudo ip route add 10.20.0.0/16 via 12.152.116.66 dev usb0   # the radio's address (Addresses, above)
+</code></pre>
+<p>Packets to that network go over the air to the gateway radio, with the real destination address in the packet. They
+always use the full header, never the compressed one. Each one loses one from its time to live (TTL), and a packet
+with none left is dropped. The radio passes the time to live it received to the computer, so a packet caught in a
+loop between two gateway radios runs out. Answers come back to your radio's DMR ID with the sender's real address, and the radio
+passes them to the computer.</p>
+</div>
+		<nav class="prev-next"><a class="prev" href="14-hotspot.html">Hotspot Mode</a><a class="next" href="16-battery-and-power.html">Battery and Power</a></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/user/15-usb-network.md">Ver el código fuente de esta página</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="En esta página">
+		<p class="eyebrow">En esta página</p>
+		<ul><li class="l2"><a href="#switching-the-radio-to-network-mode">Switching the radio to network mode</a></li><li class="l2"><a href="#starting-in-network-mode">Starting in network mode</a></li><li class="l2"><a href="#addresses">Addresses</a></li><li class="l2"><a href="#serial-tools-in-network-mode">Serial tools in network mode</a></li><li class="l2"><a href="#finding-the-radio-by-name">Finding the radio by name</a></li><li class="l2"><a href="#services-on-the-radio">Services on the radio</a></li><li class="l3"><a href="#aprs-is-from-the-radio">APRS-IS from the radio</a></li><li class="l2"><a href="#selecting-zones-and-channels-from-a-program">Selecting zones and channels from a program</a></li><li class="l3"><a href="#the-radios-gps-on-your-computer">The radio&#x27;s GPS on your computer</a></li><li class="l2"><a href="#linking-audio-allstarlink-and-dvswitch">Linking audio: AllStarLink and DVSwitch</a></li><li class="l2"><a href="#programming-over-the-network">Programming over the network</a></li><li class="l2"><a href="#monitoring-the-radio-with-snmp">Monitoring the radio with SNMP</a></li><li class="l2"><a href="#network-over-the-programming-cable-ppp">Network over the programming cable (PPP)</a></li><li class="l2"><a href="#control-station-for-dispatch-software">Control station for dispatch software</a></li><li class="l2"><a href="#shorter-packets-and-confirmed-delivery">Shorter packets and confirmed delivery</a></li><li class="l2"><a href="#packet-size">Packet size</a></li><li class="l2"><a href="#other-networks-through-a-gateway-radio">Other networks through a gateway radio</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.36 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T10:56Z">2026-12-07 10:56 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=864c152f4b"></script>
+
+</body>
+</html>
