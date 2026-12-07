@@ -1,0 +1,226 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding a Mode · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="Adding a Mode · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/dev/adding-a-mode.html">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/dev/adding-a-mode.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/dev/adding-a-mode.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/adding-a-mode.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/adding-a-mode.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/adding-a-mode.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
+<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../it/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principale">
+			<a href="../../../it/index.html">Home</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/tools/index.html">Strumenti web</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/dev/adding-a-mode.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/dev/adding-a-mode.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/dev/adding-a-mode.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/dev/adding-a-mode.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Guida per sviluppatori">
+		<p class="eyebrow"><a href="../../../it/docs/index.html">Documentazione</a> / Guida per sviluppatori</p>
+		<ul><li><a href="index.html">Developer Documentation</a></li><li><a href="adding-a-mode.html" aria-current="page">Adding a Mode</a></li><li><a href="adding-a-radio.html">Adding a Radio</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="board-registry.html">The Board Registry</a></li><li><a href="building.html">Building</a></li><li><a href="ci-runners.html">CI Runners and Images</a></li><li><a href="ci.html">Continuous Integration</a></li><li><a href="codec.html">The Codec</a></li><li><a href="codeplug-editor.html">The Codeplug Editor</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="cps-and-codeplug.html">CPS, Codeplug and Settings</a></li><li><a href="debug-link.html">Debug Link</a></li><li><a href="glossary.html">Developer glossary</a></li><li><a href="manual-pdf.html">The User Manual PDF</a></li><li><a href="release.html">Releases</a></li><li><a href="stack-check.html">Stack Check</a></li><li><a href="testing.html">Testing</a></li><li><a href="translating.html">Translating</a></li><li><a href="web-flasher.html">The Web Flasher</a></li><li><a href="website.html">The Web Site</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Questa pagina non è ancora tradotta; è mostrata in inglese.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="adding-a-mode">Adding a Mode</h1>
+<p>How a digital mode beyond FM and <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> gets into the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="cps-and-codeplug.html">codeplug</abbr>, the firmware, the Codeplug Editor and zone sharing. The
+format is <a href="../spec/channel-modes.html">channel-modes.md</a>; this page is the order of work. A mode is a <strong>kind</strong> (what a
+channel is) and, when its channels share a network or an identity, a <strong>system type</strong>. The generic layer never reads a
+mode's bytes: the mode's own module does, in the firmware and in the editor.</p>
+<h2 id="1-plan-the-records">1. Plan the records</h2>
+<p>Write the mode's spec first, <code>docs/spec/&lt;mode&gt;-codeplug.md</code>, linked from the spec index. Answer each row from
+the table at the top of <a href="../spec/channel-modes.html">channel-modes.md</a>, &quot;What a mode needs&quot;:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Home</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What a channel holds beyond its base record (access code, options, a per-channel target)</td>
+<td>The tag's parameter block (2.1): the layout, its default when zeroed, grown only by appending</td>
+</tr>
+<tr>
+<td>Which base record fields the kind keeps using (contact, RX group list, color code...)</td>
+<td>The spec says; the editor shows only those (<code>recordFields</code>)</td>
+</tr>
+<tr>
+<td>Call targets</td>
+<td>The contact list when they fit a 24-bit ID with a call type; else targets (5.2), with the address format</td>
+</tr>
+<tr>
+<td>Radio-wide identity or options</td>
+<td>The kind's radio-wide record, key 0x0A00 + kind (5.5)</td>
+</tr>
+<tr>
+<td>A network, a system ID, sites, control channels, a channel plan</td>
+<td>A system type: its block (identity first), its entry classes and their bodies (7)</td>
+</tr>
+<tr>
+<td>An authentication secret, traffic keys</td>
+<td>The system secret (7.4), traffic keys (5.4) with algorithm ids</td>
+</tr>
+<tr>
+<td>Whether a new channel or system may transmit by default</td>
+<td>The tag's flag bit 0, the system's flag bit 1 (listen only)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every value must read safely when zeroed or short, and unverified standard values stay out of the spec.</p>
+<h2 id="2-claim-the-ids">2. Claim the ids</h2>
+<p>Append one row to each of the three registries in the same change: the tables in
+<a href="../spec/channel-modes.html">channel-modes.md</a> 4, <code>CODEPLUG_KINDS</code> / <code>CODEPLUG_SYSTEM_TYPES</code> in
+<code>core/codeplug/codeplug_modes.h</code>, and <code>KINDS</code> / <code>SYSTEM_TYPES</code> in <code>site/static/js/codeplug/modes.js</code>. A kind and its
+system type share the id. <code>tools/check_modes.py</code> (in <code>tools/ci.sh</code>) fails when the three differ. Ids are never reused.</p>
+<h2 id="3-firmware">3. Firmware</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A switch</td>
+<td><code>CONFIG_&lt;MODE&gt;</code> in <code>config/features.mk</code> and <code>core/config.h</code>, off until the mode runs (<a href="../build-config.html">build-config.md</a>)</td>
+</tr>
+<tr>
+<td>The codec</td>
+<td><code>core/&lt;mode&gt;/&lt;mode&gt;_codeplug.c</code>: decodes the parameter block (<code>codeplug_tag_params</code>), the type's block and entries (<code>codeplug_records.h</code>) into the mode's own structs. Add the switch to <code>CODEPLUG_MODE_RECORDS</code> when it reads those families</td>
+</tr>
+<tr>
+<td>On air</td>
+<td>A mode whose frames the core builds describes its physical layer as an <code>air_profile_t</code> (symbol rate, levels, deviation, sync patterns; <a href="../spec/air-interface.html">air-interface.md</a> 2) and runs its engine on an air session (7). Every board's provider then reports how well it fits (4), with no board change; the mode's radio core checks that fit before it offers the mode. Its <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="glossary.html#t-ram">RAM</abbr> comes from memory an idle part lends (as P25 does, <a href="../spec/p25.html">p25.md</a> 7) where it can</td>
+</tr>
+<tr>
+<td>Built</td>
+<td>The registry row's <code>built</code> column becomes the switch once an engine runs the kind. Until then a channel of the kind is parked (6) on every build</td>
+</tr>
+<tr>
+<td>Host test</td>
+<td>The codec against the shared vectors (<code>tests/vectors/channel-modes.txt</code>), with the switch on and off</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nothing outside the mode's module tests a kind id: the radio core asks the registry (<code>codeplug_kind_built</code>) and the
+mode module.</p>
+<h2 id="4-codeplug-editor">4. Codeplug Editor</h2>
+<p>Add <code>site/static/js/codeplug/mode_&lt;mode&gt;.js</code> and name it in the registry row, with the feature the radio's probe
+reports for the mode. A kind module gives:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>systemType</code></td>
+<td>The kind, and the system type its channels need (null: none)</td>
+</tr>
+<tr>
+<td><code>contacts</code>, <code>recordFields</code></td>
+<td>Whether its targets are contacts; the base record fields it uses</td>
+</tr>
+<tr>
+<td><code>ownFreqs</code></td>
+<td>Whether the channel keeps its own frequencies (false: the system gives them)</td>
+</tr>
+<tr>
+<td><code>defaultTx</code>, <code>fallback</code>, <code>flags</code></td>
+<td><abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">Transmit</abbr> on a new channel; whether it has a fallback channel; its flag bits 4-7 by name</td>
+</tr>
+<tr>
+<td><code>newParams</code>, <code>decode</code>, <code>encode</code></td>
+<td>The parameter block. <code>encode(params, prev)</code> keeps the bytes past what it knows</td>
+</tr>
+<tr>
+<td><code>fields()</code></td>
+<td>The form's fields, declared (<code>editor/modefields.js</code>: int, hex, freq, bool, select, list, hexbytes, text). A select whose options read other fields of the channel, such as its system, sets <code>dynamic: true</code>, so the form rebuilds the list as those fields change</td>
+</tr>
+<tr>
+<td><code>validate</code>, <code>settings</code></td>
+<td>Problems of a channel; the radio-wide record's fields, when it has one</td>
+</tr>
+<tr>
+<td><code>encryptsTx(c, params)</code></td>
+<td>Optional: true when the channel transmits encrypted or scrambled. The editor then warns on a channel that may transmit on an amateur frequency (<code>AMATEUR_HZ</code> in <code>channelmodes.js</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A system type module gives <code>id</code>, <code>idLen</code>, <code>defaultTx</code>, <code>newFields</code>, <code>decode</code>, <code>encode</code>, <code>identity</code> (the text the
+Systems tab shows), <code>fields()</code>, <code>classes</code> (each entry class: its fields, <code>decode</code> and <code>encode</code> of the body, whether
+its entries are control channels), <code>secret</code> (null or its fields and check), <code>ownedKeys</code> (records of the type's own
+family deleted with the system) and <code>validate</code>.</p>
+<p>Text a user reads goes in <code>site/i18n/*.json</code> under <code>editor.&lt;mode&gt;.*</code>. Add the module to <code>site/tests/modes.test.mjs</code>:
+the vectors, a round trip byte for byte, and its validation.</p>
+<h2 id="5-sharing">5. Sharing</h2>
+<p>Zone sharing carries a kind's tag and its system's bytes as they are (<a href="../spec/zone-share.html">zone-share.md</a> 4.2),
+within its limits (a parameter block of 64 octets, a type's block of 200, entry bodies of 64), so a mode that keeps
+within them needs nothing there. A mode whose channels refer to targets needs the target part of zone sharing first.</p>
+<h2 id="6-docs">6. Docs</h2>
+<p>Add the switch to <a href="../feature-matrix.html">feature-matrix.md</a>, and the mode to the user manual's
+<a href="../user/04-programming.html#digital-modes-and-systems">Programming the radio</a> when users see something new.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/dev/adding-a-mode.md">Vedi il sorgente di questa pagina</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="In questa pagina">
+		<p class="eyebrow">In questa pagina</p>
+		<ul><li class="l2"><a href="#1-plan-the-records">1. Plan the records</a></li><li class="l2"><a href="#2-claim-the-ids">2. Claim the ids</a></li><li class="l2"><a href="#3-firmware">3. Firmware</a></li><li class="l2"><a href="#4-codeplug-editor">4. Codeplug Editor</a></li><li class="l2"><a href="#5-sharing">5. Sharing</a></li><li class="l2"><a href="#6-docs">6. Docs</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.34 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T05:54Z">2026-12-07 05:54 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+
+</body>
+</html>
