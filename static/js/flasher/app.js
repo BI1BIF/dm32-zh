@@ -17,51 +17,51 @@
 // on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already runs RadioFoundry, #sim for the
 // first radio on stock firmware. The fake is built from the board's data.
 
-import { hex, sha256, toHex, fromHex, startsWith, sleep } from "./bytes.js?v=81494924d0";
-import { unzip } from "./zip.js?v=81494924d0";
-import * as stockfw from "./stockfw.js?v=81494924d0";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=81494924d0";
-import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=81494924d0";
-import { confirmNoCodec } from "./nocodec.js?v=81494924d0";
-import { makePlan, KEEP, MERGE } from "./plan.js?v=81494924d0";
-import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=81494924d0";
-import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=81494924d0";
-import { verify, segments, forDevBuild } from "./manifest.js?v=81494924d0";
-import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=81494924d0";
-import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=81494924d0";
-import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=81494924d0";
-import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=81494924d0";
-import { Selection } from "./select.js?v=81494924d0";
-import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=81494924d0";
-import { tooBig } from "./buildfit.js?v=81494924d0";
-import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=81494924d0";
-import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=81494924d0";
-import { readBootKey } from "./bootkey.js?v=81494924d0";
-import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=81494924d0";
-import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=81494924d0";
-import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=81494924d0";
-import { stepHistory } from "./stephistory.js?v=81494924d0";
-import * as c7ui from "./c7000ui.js?v=f25d1201";
-import { variantWarning, variantVerdict } from "./iapui.js?v=81494924d0";
-import { groups as variantGroups } from "./variant.js?v=81494924d0";
-import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=f25d1201";
-import { APP_ENTRY } from "./iap.js?v=81494924d0";
-import { slotBytes, locateCodec } from "./c7000.js?v=81494924d0";
-import { Stub, StubError } from "./stub.js?v=81494924d0";
-import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=81494924d0";
-import { f4LoaderReader } from "./readers.js?v=81494924d0";
-import * as openfw from "./openfw.js?v=81494924d0";
-import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=81494924d0";
-import * as diag from "../diag.js?v=81494924d0";
-import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=81494924d0";
-import * as adapter from "./adapter.js?v=81494924d0";
-import * as crumbs from "./trail.js?v=81494924d0";
-import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=81494924d0";
-import { showBetaNotice } from "./beta.js?v=81494924d0";
-import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=81494924d0";
-import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=81494924d0";
-import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=81494924d0";
-import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=81494924d0";
+import { hex, sha256, toHex, fromHex, startsWith, sleep, crc32 } from "./bytes.js?v=81a5fda8db";
+import { unzip } from "./zip.js?v=81a5fda8db";
+import * as stockfw from "./stockfw.js?v=81a5fda8db";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=81a5fda8db";
+import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=81a5fda8db";
+import { confirmNoCodec } from "./nocodec.js?v=81a5fda8db";
+import { makePlan, KEEP, MERGE } from "./plan.js?v=81a5fda8db";
+import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=81a5fda8db";
+import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=81a5fda8db";
+import { verify, segments, forDevBuild } from "./manifest.js?v=81a5fda8db";
+import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=81a5fda8db";
+import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=81a5fda8db";
+import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=81a5fda8db";
+import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=81a5fda8db";
+import { Selection, dm32UpdateProfile, dm32ProfileRemoves } from "./select.js?v=81a5fda8db";
+import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=81a5fda8db";
+import { tooBig } from "./buildfit.js?v=81a5fda8db";
+import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=81a5fda8db";
+import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=81a5fda8db";
+import { readBootKey } from "./bootkey.js?v=81a5fda8db";
+import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=81a5fda8db";
+import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=81a5fda8db";
+import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=81a5fda8db";
+import { stepHistory } from "./stephistory.js?v=81a5fda8db";
+import * as c7ui from "./c7000ui.js?v=81a5fda8db";
+import { variantWarning, variantVerdict } from "./iapui.js?v=81a5fda8db";
+import { groups as variantGroups } from "./variant.js?v=81a5fda8db";
+import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=81a5fda8db";
+import { APP_ENTRY } from "./iap.js?v=81a5fda8db";
+import { slotBytes, locateCodec } from "./c7000.js?v=81a5fda8db";
+import { Stub, StubError } from "./stub.js?v=81a5fda8db";
+import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=81a5fda8db";
+import { f4LoaderReader } from "./readers.js?v=81a5fda8db";
+import * as openfw from "./openfw.js?v=81a5fda8db";
+import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=81a5fda8db";
+import * as diag from "../diag.js?v=81a5fda8db";
+import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=81a5fda8db";
+import * as adapter from "./adapter.js?v=81a5fda8db";
+import * as crumbs from "./trail.js?v=81a5fda8db";
+import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=81a5fda8db";
+import { showBetaNotice } from "./beta.js?v=81a5fda8db";
+import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=81a5fda8db";
+import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=81a5fda8db";
+import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=81a5fda8db";
+import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=81a5fda8db";
 
 // ---------------------------------------------------------------------------------------------------------------
 // strings and DOM
@@ -784,6 +784,8 @@ const transferStep = () => !!S.task && !NO_TRANSFER.has(stepsFor()[S.step]);
 const trail = stepHistory(window, {
 	busy: () => barsRunning() && transferStep(),
 	show: (place) => {
+		S.dm32AutoStart = null;
+		if (S.c7) S.c7.autoInstall = null;
 		if (!place) return reset();
 		const [task, step] = place.split("/");
 		S.task = task;
@@ -830,11 +832,15 @@ function render() {
 	const missing = S.radio && !S.sim && missingApi(S.radio, S.task, step, { usb: usbSupported(), serial: serialSupported(), stub: stubRoute() });
 	const view = (missing && (() => kitView(missing))) || (step === "restore" && bundleBackend(S.bundle)?.views.restore) || (S.radio && backend().views[step])
 		|| { update: updateView, radio: radioView, build: buildView, bundle: bundleView, symptom: symptomView, recover: recoverView, restart: restartView }[step];
-	if (!missing && transferStep()) app.append(h("p", { class: "notice bad" }, h("strong", {}, t("flash.stay_on_page"))));
 	app.append(view());
+	if (!missing && transferStep()) app.append(h("p", { class: "notice bad" }, h("strong", {}, t("flash.stay_on_page"))));
 	app.append(h("div", { class: "nav-bar" },
 		h("div", { class: "nav-back" },
-			S.step > 0 ? button("← " + t("flash.back"), () => { S.step--; render(); }) : null,
+			S.step > 0 ? button("← " + t("flash.back"), () => {
+				S.dm32AutoStart = null;
+				if (S.c7) S.c7.autoInstall = null;
+				S.step--; render();
+			}) : null,
 			h("button", { class: "btn btn-quiet", type: "button", onclick: () => reset() }, t("flash.start_over")),
 			// on every step: a page stuck waiting on the radio shows no error, so no error's report button either
 			// (#446). The done step has its own; the stylesheet hides this one while the step shows another
@@ -1025,20 +1031,50 @@ function updateView() {
 			return;
 		}
 		const p = S.now.probe, cur = S.current;
+		const dm32Backup = release && S.radio.id === "dm32";
 		const backup = h("label", { class: "toggle" },
 			h("input", { type: "checkbox", checked: !!S.updateBackup, onchange: (e) => { S.updateBackup = e.target.checked; S.c7want = null; draw(); } }),
-			h("span", {}, h("b", {}, t("flash.update.backup")), h("span", { class: "why" }, t("flash.update.backup_text"))), h("span"));
+			h("span", {}, h("b", {}, t("flash.update.backup")), h("span", { class: "why" }, t(dm32Backup ? "flash.update.dm32_backup_text" : "flash.update.backup_text"))), h("span"));
 		// The HR_C7000 radios make their backup in the check step.
 		const backupPanel = S.updateBackup && !c7ui.isC7000(S.radio, fb()) && !S.backupDone ? backupNow({ when: "before", onDone: draw }) : null;
 		if (release && S.radio.id === "dm32") {
+			if (!S.dm32Profile) {
+				S.dm32Profile = dm32UpdateProfile(p.features, !!S.data.site.dm32_satellite);
+				if (S.dm32Profile === "satellite") S.selection.set("SATELLITE_TLE", true);
+			}
+			const profiles = S.data.site.dm32_satellite ? h("fieldset", {},
+				h("legend", {}, t("flash.update.dm32_profile")),
+				...["default", "satellite"].map((profile) => h("label", { class: "toggle" },
+					h("input", { type: "radio", name: "dm32-profile", checked: S.dm32Profile === profile,
+						onchange: () => {
+							S.dm32Profile = profile;
+							S.dm32ProfileConfirmed = false;
+							if (profile === "satellite") S.selection.set("SATELLITE_TLE", true);
+							else { S.selection.set("SATELLITE_TLE", false); S.selection.set("DV_TX", true); }
+							S.firmware = null;
+							draw();
+						} }), h("span", {}, t(`flash.update.dm32_profile_${profile}`)))),
+				h("p", { class: "small muted" }, t("flash.update.dm32_profile_warning"))) : null;
+			const removesInstalled = dm32ProfileRemoves(p.features, S.dm32Profile);
+			const confirmChange = removesInstalled ? h("label", { class: "toggle" },
+				h("input", { type: "checkbox", checked: !!S.dm32ProfileConfirmed,
+					onchange: (e) => { S.dm32ProfileConfirmed = e.target.checked; draw(); } }),
+				h("span", {}, t("flash.update.dm32_profile_confirm"))) : null;
 			const image = S.firmware?.prepared ? notice(t("flash.build.image_ready", { what: S.firmware.source }), "ok")
-				: dm32PreparedImage(draw);
+				: h("p", { class: "small muted" }, t("flash.build.dm32_prepared_auto"));
 			out.replaceChildren(panel(heading,
 				h("dl", { class: "kv-list" },
 					h("dt", {}, t("flash.update.radio")), h("dd", {}, S.radio.name),
 					h("dt", {}, t("flash.update.version")), h("dd", {}, t("flash.update.from_to", { from: firmwareName(p.version), to: release.version }))),
-				backup, backupPanel, image, status));
-			S.forward(button(t("flash.update.go"), next, { primary: true, disabled: !S.firmware?.prepared || !!backupPanel }));
+				profiles, confirmChange, backup, backupPanel, image,
+				notice(t("flash.dm32.auto_start_notice"), "warn"), status));
+			S.forward(button(t("flash.update.go"), async () => {
+				if (!S.firmware?.prepared) await loadDm32Prepared(draw, S.dm32Profile);
+				if (S.firmware?.prepared) {
+					S.dm32AutoStart = { task: "update", firmware: S.firmware.image };
+					next();
+				}
+			}, { primary: true, disabled: !!backupPanel || (removesInstalled && !S.dm32ProfileConfirmed) }));
 			return;
 		}
 		// the radio's own build, unless the build step has the selection (edits kept when the user comes back)
@@ -1105,7 +1141,7 @@ function updateView() {
 			: building && S.build.error ? buildErrorNotice(S.build.error)
 			: building ? h("p", { class: "muted", role: "status" }, spinner(), S.build.text) : null;
 		const offline = S.data.site.build_service === false && !S.sim;
-		const localFiles = offline && !S.firmware && !S.editBuild
+		const localFiles = offline && S.board.id !== "dm32" && !S.firmware && !S.editBuild
 			? h("div", { class: "actions" }, dm32PreparedImage(draw),
 				filePicker(t("flash.build.own_image"), ".bin", (f) => loadOwnImage(f, draw))) : null;
 		out.replaceChildren(panel(t("flash.update.title"),
@@ -1114,13 +1150,17 @@ function updateView() {
 				h("dt", {}, t("flash.update.version")), h("dd", {}, t("flash.update.from_to", { from: firmwareName(p.version), to: updateVersion() })),
 				h("dt", {}, t("flash.update.build")), h("dd", {}, buildText, " ", cur.kind === "unknown" ? null : edit)),
 			cur.kind === "unknown" ? notice(t("flash.update.unknown_text", { variant: vtitle(cur.guess) }), "info") : null,
-			S.editBuild ? null : startAsk, S.editBuild ? null : dropped, S.editBuild ? null : asks, S.editBuild ? null : added, S.editBuild ? null : needed, backup, backupPanel, image, localFiles, status));
+			S.editBuild ? null : startAsk, S.editBuild ? null : dropped, S.editBuild ? null : asks, S.editBuild ? null : added, S.editBuild ? null : needed, backup, backupPanel, image, localFiles,
+			S.radio.id === "dm32" && !S.editBuild ? notice(t("flash.dm32.auto_start_notice"), "warn") : null, status));
 		const busy = building && !S.build.error;
 		const go = async () => {
 			if (S.editBuild) return next();
 			if (!S.firmware && S.sim) await ensureFirmware();
 			if (!S.firmware && !S.sim) await requestBuild(draw);
-			if (S.firmware) next();
+			if (S.firmware) {
+				if (S.radio.id === "dm32") S.dm32AutoStart = { task: "update", firmware: S.firmware.image };
+				next();
+			}
 		};
 		S.forward(button(busy ? [spinner(), t("flash.nav.building")] : t(S.editBuild ? "flash.update.to_build" : "flash.update.go"), go,
 			{ primary: true, disabled: busy || (!S.editBuild && (!plan.ready || (offline && !S.firmware))) || (S.updateBackup && !!backupPanel) }),
@@ -1187,6 +1227,8 @@ function selectRadio(r) {
 	S.radio = r;
 	S.board = fb().boards[r.flash.board];
 	S.selection = new Selection(r, S.data.features, S.data.variants);
+	S.dm32Profile = null;
+	S.dm32ProfileConfirmed = false;
 	S.selection.useVariant("full");
 	S.customPicked = false;
 	S.bootProfile = { mode: "fork", pixels: null, name: "" };
@@ -1199,8 +1241,9 @@ function selectRadio(r) {
 // ---------------------------------------------------------------------------------------------------------------
 // install: the build (variant, a la carte)
 
-const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "UI_RESPONSIVE", "RTC_CLOCK",
-	"UI_HOME_IDENTITY", "UI_S_METER", "UI_ARTWORK", "FM_RX_PROFILE", "DV_TX", "STANDBY_LED"];
+const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "CJK_RESOURCE", "UI_RESPONSIVE", "RTC_CLOCK",
+	"UI_HOME_IDENTITY", "UI_S_METER", "UI_SPECTRUM", "UI_ARTWORK", "FM_RX_PROFILE", "DV_TX", "SATELLITE_TLE",
+	"DMR_TRUNK", "DMR_TRUNK_DISCOVERY", "APRS_RX", "APRS_POPUP", "APRS_RESOURCE", "RX_EXT", "STANDBY_LED"];
 
 function bootChoiceView(available, redraw) {
 	const profile = S.bootProfile;
@@ -1275,8 +1318,10 @@ function buildView() {
 			if (!yes) return;
 			if (yes === "release") dropVersion(false);	// and go on with the release
 		}
+		if (!S.firmware && !S.sim && S.data.site.build_service === false && sel.dm32PreparedProfile())
+			await loadDm32Prepared(draw, sel.dm32PreparedProfile());
 		if (!S.firmware && S.sim) await ensureFirmware();
-		if (!S.firmware && !S.sim) await requestBuild(draw);
+		if (!S.firmware && !S.sim && S.data.site.build_service !== false) await requestBuild(draw);
 		if (S.firmware && !S.sim) {
 			try {
 				await applyBootDefaults(S.firmware);
@@ -1285,7 +1330,11 @@ function buildView() {
 				return;
 			}
 		}
-		if (S.firmware || S.sim) next();
+		if (S.firmware || S.sim) {
+			if (S.task === "install" && S.radio.id === "dm32" && S.firmware)
+				S.dm32AutoStart = { task: "install", firmware: S.firmware.image };
+			next();
+		}
 	};
 	const forward = S.forward;
 	const startChoice = () => {
@@ -1325,7 +1374,7 @@ function buildView() {
 		h("span", { class: "small" }, t("flash.build.custom_card_text")),
 		h("span", { class: "small muted" }, t("flash.build.count", { n: [...sel.on].filter((n) => !startCode(n)).length, total: supportedCount }))));
 		const visible = S.data.features.filter((f) => sel.supported(f.name) && !startCode(f.name) && !packCode(f.name));
-		const groups = ["enhanced", ...S.data.groups].map((g) => {
+		const groups = ["enhanced", ...(match ? [] : S.data.groups)].map((g) => {
 			const enhanced = g === "enhanced";
 			const items = enhanced ? enhancements.map((name) => visible.find((f) => f.name === name)).filter(Boolean) :
 				visible.filter((f) => f.group === g && !enhancements.includes(f.name));
@@ -1338,7 +1387,8 @@ function buildView() {
 			h("summary", {}, h("span", { class: "group-name" }, enhanced ? t("flash.enhanced.title") : gtitle(g)),
 				h("span", { class: "group-count" }, t("flash.build.group_count", { on, total: items.length }),
 					changed ? h("span", { class: "muted" }, " · ", t("flash.build.group_changed", { n: changed })) : null)),
-			enhanced ? h("p", { class: "small muted" }, t("flash.enhanced.base")) : null,
+			enhanced ? h("p", { class: "small muted" }, t(match ? "flash.enhanced.prebuilt" : "flash.enhanced.base")) : null,
+			enhanced ? h("p", { class: "small muted" }, t("flash.enhanced.power")) : null,
 			nest(items).map(({ f, depth }) => {
 				const isOn = sel.on.has(f.name);
 				const off = S.data.variants.find((v) => v.id === sel.base)?.off.find((o) => o.name === f.name);
@@ -1353,7 +1403,7 @@ function buildView() {
 				const title = enhanced ? t(`flash.enhanced.${f.name}`) : f.title;
 				return h("div", { class: `toggle${base.includes(f.name) !== isOn ? " changed" : ""}`, style: `--depth: ${depth}` },
 					h("input", { type: "checkbox", id: `f-${f.name}`, checked: isOn,
-						disabled: sel.required(f.name) || (want !== "en" && f.name === "CJK_GLYPHS"),
+						disabled: !!match || sel.required(f.name) || (want !== "en" && f.name === "CJK_GLYPHS"),
 						onchange: (e) => change(f.name, e.target.checked) }),
 					h("div", { class: "feature" },
 						h("label", { for: `f-${f.name}` }, title),
@@ -1379,10 +1429,13 @@ function buildView() {
 		const busy = building && !S.build.error;
 		const missing = buildOptions().find((o) => !S.buildOptions?.[o.name]);
 		const offline = S.data.site.build_service === false && !S.sim;
+		const preparedProfile = sel.dm32PreparedProfile();
+		const availablePrepared = preparedProfile === "default" ? S.data.site.artwork_base :
+			preparedProfile === "satellite" ? S.data.site.dm32_satellite?.path : null;
 		const recipe = sel.makeCommand(S.buildOptions);
-		forward(button(busy ? [spinner(), t("flash.nav.building")] : t(missing ? "flash.nav.choose" : S.firmware || S.sim ? `flash.nav.to_${stepsFor()[S.step + 1]}`
+		forward(button(busy ? [spinner(), t("flash.nav.building")] : t(missing ? "flash.nav.choose" : S.task === "install" && S.board.id === "dm32" ? "flash.dm32.auto_start_button" : S.firmware || S.sim || (offline && (availablePrepared || S.board.id === "dm32")) ? `flash.nav.to_${stepsFor()[S.step + 1]}`
 			: VERSION_REF ? "flash.nav.build_version" : "flash.nav.build", { what: missing?.title.toLowerCase(), ref: VERSION_REF && versionShort() }), go,
-			{ primary: true, disabled: busy || !!missing || (offline && !S.firmware) ||
+			{ primary: true, disabled: busy || !!missing || (offline && !S.firmware && !availablePrepared) ||
 				(S.bootProfile.mode === "custom" && !S.bootProfile.pixels) }), summary);
 		// every image, prebuilt choice or not, comes from the build service (or is the user's own)
 		// the image's state, then building it yourself: one line and a fold under the features, not a card of its own
@@ -1390,12 +1443,11 @@ function buildView() {
 			S.firmware ? notice(t("flash.build.image_ready", { what: S.firmware.source }), "ok")
 				: building && S.build.error ? buildErrorNotice(S.build.error)
 				: building ? h("p", { class: "muted", role: "status" }, spinner(), S.build.text)
-				: h("p", { class: "small muted" }, t(offline ? "flash.build.local_only" : S.sim ? "flash.sim.image"
+				: h("p", { class: "small muted" }, t(offline && availablePrepared ? "flash.build.dm32_prepared_auto" : offline && S.board.id === "dm32" ? "flash.build.dm32_unavailable" : offline ? "flash.build.local_only" : S.sim ? "flash.sim.image"
 					: VERSION_REF ? "flash.build.version_on_request" : "flash.build.on_request", { ref: versionShort() })),
 			offline && S.board.id === "dm32" ? h("div", { class: "actions" },
-				full ? dm32PreparedImage(draw) : null,
 				h("a", { href: HOME + "artwork/index.html" }, t("flash.build.edit_dm32_artwork"))) : null,
-			h("details", { class: "small", open: offline && !S.firmware }, h("summary", {}, t("flash.build.self_title")),
+			S.board.id === "dm32" ? null : h("details", { class: "small", open: offline && !S.firmware }, h("summary", {}, t("flash.build.self_title")),
 				h("p", {}, t("flash.build.self_text")), h("pre", {}, h("code", {}, recipe)),
 				offline ? button(t("flash.build.download_recipe"), () =>
 					download("dm32-zh-build.sh", new TextEncoder().encode(`#!/bin/sh\nset -eu\n${recipe}\n`))) : null,
@@ -1408,11 +1460,12 @@ function buildView() {
 				...options,
 				h("p", {}, t("flash.build.lead")),
 				h("div", { class: "choice-grid", role: "radiogroup" }, cards),
+				offline && S.board.id === "dm32" && !availablePrepared ? notice(t("flash.build.dm32_unavailable"), "info") : null,
 				startChoice(),
 				bootChoiceView(sel.on.has("UI_ARTWORK"), draw),
 				match ? null : h("h3", {}, t("flash.build.features_title")),
-				match ? null : h("div", { class: "feature-groups" }, groups),
-				image));
+				h("div", { class: "feature-groups" }, groups),
+				image, S.task === "install" && S.board.id === "dm32" ? notice(t("flash.dm32.auto_start_notice"), "warn") : null));
 	};
 	draw();
 	// a redraw replaces the buttons: put the focus back on the one that was used
@@ -1551,26 +1604,32 @@ function fitText(fit) {
 // The build step's notice for a failed build: one too big is a plain notice, any other an error with its report
 const buildErrorNotice = (err) => (err.el ||= err.fit ? notice(err.text, "bad") : errorNotice(err.text, { rec: err.rec }));
 
-function dm32PreparedImage(redraw) {
-	const path = S.board.id === "dm32" && S.data.site.artwork_base;
+function dm32PreparedImage(redraw, profile = "default") {
+	const path = S.board.id === "dm32" && (profile === "satellite" ? S.data.site.dm32_satellite?.path : S.data.site.artwork_base);
 	if (!path) return null;
-	const release = S.data.site.dm32_release;
+	const release = profile === "satellite" ? S.data.site.dm32_satellite : S.data.site.dm32_release;
 	const label = release ? t("flash.build.use_dm32_release", { version: release.version }) : t("flash.build.use_dm32_base");
-	return button(label, async () => {
-		try {
-			const selection = localSelectionKey(S.selection);
-			const response = await fetch(ROOT + path + (release ? "?sha=" + release.sha256 : ""));
-			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			const data = new Uint8Array(await response.arrayBuffer());
-			if (release && (data.length !== release.size || await sha256(data) !== release.sha256))
-				throw new Error(t("flash.build.dm32_release_checksum"));
-			if (S.selection && selection === localSelectionKey(S.selection))
-				await loadOwnImage({ name: release ? label : "dm32-zh-artwork.bin", data,
-					prepared: true, version: release?.version }, redraw);
-		} catch (error) {
-			alert(errorText(error));
-		}
-	});
+	return button(label, () => loadDm32Prepared(redraw, profile));
+}
+
+async function loadDm32Prepared(redraw, profile = "default") {
+	const release = profile === "satellite" ? S.data.site.dm32_satellite : S.data.site.dm32_release;
+	const path = profile === "satellite" ? release?.path : S.data.site.artwork_base;
+	if (!path) return;
+	const label = release ? t("flash.build.use_dm32_release", { version: release.version }) : t("flash.build.use_dm32_base");
+	try {
+		const selection = localSelectionKey(S.selection);
+		const response = await fetch(ROOT + path + (release ? "?sha=" + release.sha256 : ""));
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		const data = new Uint8Array(await response.arrayBuffer());
+		if (release && (data.length !== release.size || await sha256(data) !== release.sha256))
+			throw new Error(t("flash.build.dm32_release_checksum"));
+		if (S.selection && selection === localSelectionKey(S.selection))
+			await loadOwnImage({ name: release ? label : "dm32-zh-artwork.bin", data,
+				prepared: true, version: release?.version, features: release?.features }, redraw);
+	} catch (error) {
+		alert(errorText(error));
+	}
 }
 
 async function loadOwnImage(f, redraw) {
@@ -1590,6 +1649,7 @@ async function loadOwnImage(f, redraw) {
 		if (backend().ownImage) f = { ...f, data: await backend().ownImage(fb(), S.radio.flash.board, f.data) };
 		const m = (!f.prepared && S.ownManifest) || await forDevBuild(S.board, f.data);
 		if (f.version) m.version = f.version;
+		if (f.prepared && f.features) m.features = f.features.join(",");
 		const board = await verify(m, f.data, fb(), S.board.id);
 		if (S.selection && localSelection === localSelectionKey(S.selection))
 			S.firmware = { manifest: m, image: f.data, source: f.name, origin: "own", board, localSelection, prepared: f.prepared };
@@ -1605,6 +1665,8 @@ async function ensureFirmware() {
 	if (S.sim) {
 		const img = randomBytes(rng(99), 200 * 1024);
 		img.set(new TextEncoder().encode("RadioFoundry"), 0x1000);	// what a C7000 read recognizes RadioFoundry by
+		if (S.radio?.id === "dm32")
+			img.set(new TextEncoder().encode("CJK_RESOURCE,APRS_RESOURCE,"), 0x1100); // practice the resource workflow
 		img.set([0xFC, 0xFF, 0x01, 0x20], 0);	// a RAM stack pointer, as the STM32 loader checks
 		const fs = S.radio?.flash.first_stage;
 		if (fs) {	// an install image with a first stage: its signature, then RadioFoundry's reset handler after it
@@ -3388,6 +3450,14 @@ async function main() {
 			img.set(new TextEncoder().encode("RadioFoundry"), 0x1000);
 			S.fakeC7.progmem.set(img, sim.c.app_start);
 			S.fakeC7.progmem.set(slotBytes(sim.c, board, await locateCodec(sim.progmem, sim.c, board)), sim.c.boards[board].slot[0]);
+			// Practice a later resource update without ever connecting to a physical device.
+			if (board === "dm32" && /(?:^#|&)sim-resources=old(?:&|$)/.test(location.hash) && S.data.site?.dm32_resources) {
+				const image = await c7ui.loadPublishedResources(S.data.site.dm32_resources);
+				image[0x42000 + 16] ^= 1;
+				new DataView(image.buffer, image.byteOffset, image.byteLength).setUint32(0x42000 + 12, crc32(image.subarray(0x42000 + 16)), true);
+				S.fakeC7.q128.set(image, 0xb00000);
+				S.fakeC7.features = "FM,DMR,CJK_RESOURCE,APRS_RESOURCE";
+			}
 		}
 		S.fakeC7.powerOn();
 	} else if (simRadio) {
@@ -3407,7 +3477,6 @@ async function main() {
 		S.step = 0;
 	} else if (/(?:^#|&)install(?:&|$)/.test(location.hash)) {
 		S.task = "install";
-		document.getElementById("stock-guide").open = true;
 	} else if (r && available(r, "install")) {
 		S.task = "install";
 		selectRadio(r);

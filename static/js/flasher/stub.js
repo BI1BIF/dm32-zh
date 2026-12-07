@@ -12,10 +12,10 @@
 // program flash's application area, 0xC000 up; the bootloader below it is never written, and the boot ROM is in the
 // chip, so a radio can always be loaded again whatever is in its flash.
 
-import { be32, concat, crc32, equal, le32, sleep, u32le } from "./bytes.js?v=81494924d0";
-import { decodeBlock } from "./lz4.js?v=81494924d0";
-import { Link, LinkError } from "./link.js?v=81494924d0";
-import * as protect from "./protect.js?v=81494924d0";
+import { be32, concat, crc32, equal, le32, sleep, u32le } from "./bytes.js?v=81a5fda8db";
+import { decodeBlock } from "./lz4.js?v=81a5fda8db";
+import { Link, LinkError } from "./link.js?v=81a5fda8db";
+import * as protect from "./protect.js?v=81a5fda8db";
 
 // USB-serial chips known to take the boot ROM load well (adapter.js names a cable by these)
 const GOOD_CHIPS = ["FTDI", "CP210x", "PL2303"];
@@ -634,7 +634,7 @@ export class Stub {
 	// one left over from a request cut short could pass for another sector: at the end every sector is checked against
 	// the radio's own CRCs (op 07) and read again until it matches. A NAND sector whose ECC fails is taken as the chip
 	// holds it (nandRaw), without a CRC to check it by; this.ecc lists them after the read. progress(done, total, stats)
-	async dump(mem, start, end, { progress = () => {}, onRetry = () => {}, signal, compress = true } = {}) {
+	async dump(mem, start, end, { progress = () => {}, verifyProgress = () => {}, onRetry = () => {}, signal, compress = true } = {}) {
 		const m = MEM[mem];
 		const size = this.size[mem] || m.size;
 		if (!(start >= 0 && start < end && end <= size)) throw new StubError(`${m.name} range must lie within 0..0x${size.toString(16)}`);
@@ -646,7 +646,7 @@ export class Stub {
 		await this.readSectors(m, full, lo, lo, hi, { compress, signal, stats, ecc,
 			progress: (sa) => progress(Math.min(sa, end) - start, end - start, stats), onRetry });
 		for (let pass = 0; ; pass++) {
-			const bad = await this.verify(mem, full, lo, () => {}, { ecc });
+			const bad = await this.verify(mem, full, lo, verifyProgress, { ecc });
 			if (!bad.length) break;
 			if (pass >= this.retries) throw new StubError(`0x${bad[0].toString(16)}: the read does not match the radio's checksum after ${pass + 1} tries`);
 			this.log(`${bad.length} sector(s) read wrong (first 0x${bad[0].toString(16)}), reading them again`);
@@ -810,7 +810,7 @@ export class Stub {
 	// A protected region of the board (this.protect) refuses the write before anything is erased; with carve (a
 	// restore) its sectors are left as the radio has them instead ("kept") and the rest is written.
 	// onSector(addr, state): "todo" | "same" | "kept" | "writing" | "retry" | "written"
-	async writeProgram(data, start, { appStart, appEnd, onSector = () => {}, signal, carve = false } = {}) {
+	async writeProgram(data, start, { appStart, appEnd, onSector = () => {}, onVerify = () => {}, signal, carve = false } = {}) {
 		if (start % SECTOR || data.length % SECTOR || !data.length) throw new StubError("writes are whole 4 KB sectors");
 		if (start < appStart || start + data.length > appEnd) throw new StubError(`refusing to write outside the application area 0x${appStart.toString(16)}..0x${appEnd.toString(16)}`);
 		if (!carve) {
@@ -823,7 +823,7 @@ export class Stub {
 		const kept = (a) => protect.overlapping(this.protect, "progmem", a, a + SECTOR).length > 0;
 		if (this.v6 && !this.configured) throw new StubError("the loader's radio configuration is not confirmed: refusing to write");
 		await this.checkId("progmem");
-		const todo = (await this.verify("progmem", data, start)).filter((a) => !kept(a));
+		const todo = (await this.verify("progmem", data, start, (done, total) => onVerify(done, total, false))).filter((a) => !kept(a));
 		for (let a = start; a < start + data.length; a += SECTOR) onSector(a, kept(a) ? "kept" : todo.includes(a) ? "todo" : "same");
 		const order = todo.filter((a) => a !== appStart).concat(todo.includes(appStart) ? [appStart] : []);
 		for (const a of order) {
@@ -838,7 +838,7 @@ export class Stub {
 			}
 			onSector(a, "written");
 		}
-		const bad = todo.length ? (await this.verify("progmem", data, start)).filter((a) => !kept(a)) : [];
+		const bad = todo.length ? (await this.verify("progmem", data, start, (done, total) => onVerify(done, total, true))).filter((a) => !kept(a)) : [];
 		if (bad.length) throw new StubError(`verify after write: sectors differ at ${bad.map((x) => "0x" + x.toString(16)).join(", ")}`);
 		return { written: todo.length, same: data.length / SECTOR - todo.length };
 	}

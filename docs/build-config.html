@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/build-config.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81494924d0">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/build-config.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/build-config.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/build-config.html">
-<link rel="icon" href="../static/img/bi1bif-avatar.jpg?v=81494924d0" type="image/jpeg">
-<link rel="icon" href="../static/img/bi1bif-icon-32.png?v=81494924d0" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../static/img/bi1bif-touch-icon.png?v=81494924d0">
-<link rel="stylesheet" href="../static/css/tokens.css?v=81494924d0">
-<link rel="stylesheet" href="../static/css/site.css?v=81494924d0">
+<link rel="icon" href="../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
+<link rel="icon" href="../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
+<link rel="stylesheet" href="../static/css/tokens.css?v=81a5fda8db">
+<link rel="stylesheet" href="../static/css/site.css?v=81a5fda8db">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../" data-home="../" data-gl-more="More">
@@ -248,6 +248,11 @@ below are for an <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; f
 <td>Detailed APRS receive notices on large displays; needs APRS_RX. Smaller displays use the ordinary notice.</td>
 </tr>
 <tr>
+<td><code>CONFIG_APRS_RESOURCE</code></td>
+<td>n</td>
+<td>Experimental read-only APRS icon resource for the popup; needs APRS_POPUP. Uses the board's reserved resource area; installation remains experimental.</td>
+</tr>
+<tr>
 <td><code>CONFIG_GPS_SKY</code></td>
 <td>= GPS</td>
 <td>the GPS screen under Tools &gt; Position: satellites on a sky plot and signal bars, fix quality, grid locator (<code>core/position/nmea_sky.c</code>, <code>core/ui/ui_gps.c</code>; <code>docs/spec/ui.md</code> 2.3). Off, that page is text</td>
@@ -331,6 +336,11 @@ below are for an <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; f
 <td><code>CONFIG_DMR_TRUNK_TX</code></td>
 <td>= DMR_TRUNK</td>
 <td>Tier III access: registration, call requests, answers to the control channel and ending a call (<code>dmr-trunking.md</code>). Off: trunking only listens</td>
+</tr>
+<tr>
+<td><code>CONFIG_DMR_TRUNK_DISCOVERY</code></td>
+<td>n</td>
+<td>Receive-only single-frequency Tier III discovery, Home display and saving; needs DMR_TRUNK and ZONE_EDIT (<a href="spec/dmr-trunking.html#1210-receive-only-discovery">dmr-trunking</a>).</td>
 </tr>
 <tr>
 <td><code>CONFIG_DMR_TRUNK_GW</code></td>
@@ -465,7 +475,7 @@ below are for an <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; f
 <tr>
 <td><code>CONFIG_DV_TX</code></td>
 <td>n</td>
-<td>Experimental two-way YSF DN, D-STAR DV and M17 channels. Needs DMR, MBE2400, and a target C2FX codec archive. See <a href="spec/digital-voice-tx.html#channel-and-build-setup">digital voice</a></td>
+<td>Experimental two-way YSF DN and D-STAR DV channels. Needs DMR and MBE2400. See <a href="spec/digital-voice-tx.html#channel-and-build-setup">digital voice</a></td>
 </tr>
 <tr>
 <td><code>CONFIG_DV_TX_APPROX</code></td>
@@ -758,6 +768,11 @@ below are for an <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; f
 <td>The CJK glyph table (<code>core/ui/cjk_font_data.c</code>, built by <code>tools/cjkfont.py</code>; the face's ~128 KB rodata). Off while <code>CONFIG_LANG_ZH</code> stays on keeps the translated Chinese menus but drops the glyphs, for a board too small to show Chinese (it draws boxes for any Chinese). Needs <code>CONFIG_LANG_ZH</code></td>
 </tr>
 <tr>
+<td><code>CONFIG_CJK_RESOURCE</code></td>
+<td>n</td>
+<td>Experimental read-only fallback to a verified CJK resource; needs <code>CONFIG_CJK_MENU_FONT</code>. Uses the board's reserved resource area; installation remains experimental.</td>
+</tr>
+<tr>
 <td><code>CONFIG_UI_COLOR</code></td>
 <td>y (n on a monochrome radio)</td>
 <td>color screen settings: Theme, Highlight color and Filled status bar in Settings &gt; Display (<code>docs/spec/ui.md</code> 5, 8). Off: no such rows, the dark theme's colors. About 600 B; off for radios whose only screen is monochrome</td>
@@ -948,10 +963,10 @@ name until the set passes them (<abbr class="gl" tabindex="0" title="Digital Mob
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.12 · <a href="../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-04T10:52Z">2026-12-04 10:52 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.0 · <a href="../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T03:39Z">2026-12-07 03:39 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../static/js/site.js?v=81494924d0"></script>
+<script type="module" src="../static/js/site.js?v=81a5fda8db"></script>
 
 </body>
 </html>

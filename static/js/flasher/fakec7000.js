@@ -24,14 +24,14 @@
 //
 // The stock firmware and codec here are random bytes shaped like the real ones: no vendor code is in RadioFoundry.
 
-import { concat, crc32, le32, sha256, sleep, u32le } from "./bytes.js?v=81494924d0";
-import { frame, parseFrames } from "./link.js?v=81494924d0";
-import { ACK, NAK, CRC_REQ, STX, EOT, BLOCK, HEADER_BLOCK, xmodem } from "./bfloader.js?v=81494924d0";
-import { encodeBlock } from "./lz4.js?v=81494924d0";
-import { CRASH_BOOT_SOFT, CRASH_SOFT_MARK, STUB_MAGIC, SSI_PROG, SYS_SOFT_RSTN, TIMER2_VALUE, WDT_EN, ROM_FLAG, hasRomFlag } from "./stub.js?v=81494924d0";
-import { HIJACK, STUB_WINDOW, BUILDS, FLASH_BASE } from "./usmart.js?v=81494924d0";
-import { rng, randomBytes } from "./fake.js?v=81494924d0";
-import { sigBytes } from "./c7000.js?v=81494924d0";
+import { concat, crc32, le32, sha256, sleep, u32le } from "./bytes.js?v=81a5fda8db";
+import { frame, parseFrames } from "./link.js?v=81a5fda8db";
+import { ACK, NAK, CRC_REQ, STX, EOT, BLOCK, HEADER_BLOCK, xmodem } from "./bfloader.js?v=81a5fda8db";
+import { encodeBlock } from "./lz4.js?v=81a5fda8db";
+import { CRASH_BOOT_SOFT, CRASH_SOFT_MARK, STUB_MAGIC, SSI_PROG, SYS_SOFT_RSTN, TIMER2_VALUE, WDT_EN, ROM_FLAG, hasRomFlag } from "./stub.js?v=81a5fda8db";
+import { HIJACK, STUB_WINDOW, BUILDS, FLASH_BASE } from "./usmart.js?v=81a5fda8db";
+import { rng, randomBytes } from "./fake.js?v=81a5fda8db";
+import { sigBytes } from "./c7000.js?v=81a5fda8db";
 
 const SECTOR = 4096, OK = 0x05, BADSUM = 0x0A, BADOP = 0x0B;
 const sum8 = (b) => b.reduce((a, x) => (a + x) & 0xFF, 0);
@@ -282,6 +282,7 @@ export class FakeC7000 {
 		this.variant = variant;			// the hardware code the stock firmware reports ("DBB", "D6T")
 		this.cmdRec = 0x0300E9D8;		// what the console's hijack word holds at boot: its command handler
 		this.build = null;			// the BUILDS entry it runs, when not the first of its number
+		this.features = "FM,DMR";
 		this.loaderId = loaderId;		// the Baofeng updater's ID ("BFUV32-V2"), or null: no such loader
 		this.ram = new Map();			// the console's view of RAM: words written since power-on
 		this.frames = [];			// every console frame received, as text
@@ -508,7 +509,7 @@ export class FakeC7000 {
 		if (fw !== "rfoundry") return 1;			// stock firmware doesn't speak the debug link
 		const reply = (st, p = new Uint8Array(0)) => this.send(frame(f.cmd | 0x80, f.seq, concat(new Uint8Array([st]), p)));
 		if (f.cmd === 0x02) {
-			reply(0, new TextEncoder().encode(`proto=1\ngit=sim1234\nboard=${this.boardName}\nfeatures=FM,DMR\ncodec=${this.codecReport()}\npreset=full\noff=\n`));
+			reply(0, new TextEncoder().encode(`proto=1\ngit=sim1234\nboard=${this.boardName}\nfeatures=${this.features}\ncodec=${this.codecReport()}\npreset=full\noff=\n`));
 		} else if (f.cmd === 0x1A) {
 			if (!this.stubEntry) return reply(3), 1;
 			const p = f.payload, op = p[0];

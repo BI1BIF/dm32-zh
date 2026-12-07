@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/dev/web-flasher.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81494924d0">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/web-flasher.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/web-flasher.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/web-flasher.html">
-<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=81494924d0" type="image/jpeg">
-<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=81494924d0" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=81494924d0">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=81494924d0">
-<link rel="stylesheet" href="../../static/css/site.css?v=81494924d0">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=81a5fda8db">
+<link rel="stylesheet" href="../../static/css/site.css?v=81a5fda8db">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
@@ -1224,6 +1224,8 @@ for its sector, in a read (op 09) or a checksum (op 07). The page then reads tha
 requests (page read, status, read from cache), twice, and keeps them as the chip holds them. The final checksum pass
 sums a window that holds one sector by sector and leaves it out, and <code>backup.json</code> lists those sectors as <code>nand_ecc</code>.
 <code>stub/stubtool.py</code> reads a NAND the same way (<code>Radio.nand_raw</code>) and prints the list after a <code>--nand</code> read.</p>
+<h3 id="dm32-installation-and-update-automation">DM32 installation and update automation</h3>
+<p>Starting a DM32 installation or update explains the backup and possible resource-area overwrite before the radio is connected or programmed. When the selected image supports the font and <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> resources, the installer performs any required program and data backup automatically. The installer verifies the downloaded resource image and the backup's radio identity and resource-area contents before proceeding. With a usable codec and a ready artwork area, it advances to the write step automatically, writes and verifies firmware first, then installs and verifies resources. A missing codec, failed check, disconnected radio or artwork area requiring an explicit reservation stops the automatic path. Leaving the step cancels a pending automatic advance; a failed write is not automatically retried. Updates with an already verified resource layout retain it; an outdated resource package is backed up and checked before replacement. A user-requested full backup is completed before writing. Feature removal and the recovery path retain their separate confirmations.</p>
 <h3 id="the-factory-update-mode">The factory update mode</h3>
 <p>Every <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="glossary.html#t-hr-c7000">HR_C7000</abbr> board has one: <code>update_mode</code> in its <code>data/radios.json</code> <code>flash</code> entry, from the family in
 <code>tools/boards.py</code> (<code>serial-iap</code>: <code>iap</code>; <code>serial-loader</code>: <code>baofeng</code>), entered by the keys in <code>flash.bootloader</code> (the
@@ -1720,7 +1722,7 @@ that step offers the <a href="#the-manual-install-kit">manual install kit</a>. T
 	</article>
 	<aside class="doc-toc" aria-label="On this page">
 		<p class="eyebrow">On this page</p>
-		<ul><li class="l2"><a href="#the-beta-notice">The beta notice</a></li><li class="l2"><a href="#vendor-files">Vendor files</a></li><li class="l3"><a href="#when-a-file-cant-be-used">When a file can&#x27;t be used</a></li><li class="l3"><a href="#sending-a-file">Sending a file</a></li><li class="l3"><a href="#what-an-error-report-says-about-the-file">What an error report says about the file</a></li><li class="l3"><a href="#the-flash-log-and-the-vendor-file">The flash log and the vendor file</a></li><li class="l3"><a href="#breadcrumbs">Breadcrumbs</a></li><li class="l3"><a href="#report-a-problem">Report a Problem</a></li><li class="l2"><a href="#the-update-task">The Update task</a></li><li class="l2"><a href="#the-original-firmware-version">The original firmware version</a></li><li class="l2"><a href="#backup-before-the-install">Backup before the install</a></li><li class="l2"><a href="#radio-access-backends">Radio access backends</a></li><li class="l2"><a href="#backup-bundles-rfoundry-backup1">Backup bundles (rfoundry-backup/1)</a></li><li class="l2"><a href="#channels-after-an-install-migratejs">Channels after an install (migrate.js)</a></li><li class="l3"><a href="#hr_c7000-radios-c7000uijs-bringchannels">HR_C7000 radios (c7000ui.js bringChannels)</a></li><li class="l2"><a href="#another-open-firmware-openfwjs">Another open firmware (openfw.js)</a></li><li class="l2"><a href="#restore">Restore</a></li><li class="l3"><a href="#protected-regions">Protected regions</a></li><li class="l2"><a href="#hr_c7000-radios-the-boot-stub">HR_C7000 radios (the boot stub)</a></li><li class="l3"><a href="#the-factory-update-mode">The factory update mode</a></li><li class="l3"><a href="#a-board-the-boot-rom-starts-directly">A board the boot ROM starts directly</a></li><li class="l3"><a href="#a-board-with-a-first-stage">A board with a first stage</a></li><li class="l2"><a href="#stm32f4-radios-the-loader-route">STM32F4 radios (the loader route)</a></li><li class="l2"><a href="#firmware-images-and-custom-builds">Firmware images and custom builds</a></li><li class="l2"><a href="#version-links">Version links</a></li><li class="l2"><a href="#a-failed-install-the-help-task">A failed install (the help task)</a></li><li class="l2"><a href="#usb-network-mode">USB network mode</a></li><li class="l2"><a href="#the-manual-install-kit">The manual install kit</a></li><li class="l2"><a href="#browser-support">Browser support</a></li></ul>
+		<ul><li class="l2"><a href="#the-beta-notice">The beta notice</a></li><li class="l2"><a href="#vendor-files">Vendor files</a></li><li class="l3"><a href="#when-a-file-cant-be-used">When a file can&#x27;t be used</a></li><li class="l3"><a href="#sending-a-file">Sending a file</a></li><li class="l3"><a href="#what-an-error-report-says-about-the-file">What an error report says about the file</a></li><li class="l3"><a href="#the-flash-log-and-the-vendor-file">The flash log and the vendor file</a></li><li class="l3"><a href="#breadcrumbs">Breadcrumbs</a></li><li class="l3"><a href="#report-a-problem">Report a Problem</a></li><li class="l2"><a href="#the-update-task">The Update task</a></li><li class="l2"><a href="#the-original-firmware-version">The original firmware version</a></li><li class="l2"><a href="#backup-before-the-install">Backup before the install</a></li><li class="l2"><a href="#radio-access-backends">Radio access backends</a></li><li class="l2"><a href="#backup-bundles-rfoundry-backup1">Backup bundles (rfoundry-backup/1)</a></li><li class="l2"><a href="#channels-after-an-install-migratejs">Channels after an install (migrate.js)</a></li><li class="l3"><a href="#hr_c7000-radios-c7000uijs-bringchannels">HR_C7000 radios (c7000ui.js bringChannels)</a></li><li class="l2"><a href="#another-open-firmware-openfwjs">Another open firmware (openfw.js)</a></li><li class="l2"><a href="#restore">Restore</a></li><li class="l3"><a href="#protected-regions">Protected regions</a></li><li class="l2"><a href="#hr_c7000-radios-the-boot-stub">HR_C7000 radios (the boot stub)</a></li><li class="l3"><a href="#dm32-installation-and-update-automation">DM32 installation and update automation</a></li><li class="l3"><a href="#the-factory-update-mode">The factory update mode</a></li><li class="l3"><a href="#a-board-the-boot-rom-starts-directly">A board the boot ROM starts directly</a></li><li class="l3"><a href="#a-board-with-a-first-stage">A board with a first stage</a></li><li class="l2"><a href="#stm32f4-radios-the-loader-route">STM32F4 radios (the loader route)</a></li><li class="l2"><a href="#firmware-images-and-custom-builds">Firmware images and custom builds</a></li><li class="l2"><a href="#version-links">Version links</a></li><li class="l2"><a href="#a-failed-install-the-help-task">A failed install (the help task)</a></li><li class="l2"><a href="#usb-network-mode">USB network mode</a></li><li class="l2"><a href="#the-manual-install-kit">The manual install kit</a></li><li class="l2"><a href="#browser-support">Browser support</a></li></ul>
 	</aside>
 </div>
 
@@ -1730,10 +1732,10 @@ that step offers the <a href="#the-manual-install-kit">manual install kit</a>. T
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.0.12 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-04T10:52Z">2026-12-04 10:52 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.0 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T03:39Z">2026-12-07 03:39 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=81494924d0"></script>
+<script type="module" src="../../static/js/site.js?v=81a5fda8db"></script>
 
 </body>
 </html>

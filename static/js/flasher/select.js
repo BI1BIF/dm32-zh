@@ -5,6 +5,17 @@
 // a prebuilt variant can be flashed right away; any other is a custom build, which the build API makes on request (or
 // the user builds with make).
 
+export function dm32UpdateProfile(features, satelliteAvailable) {
+	const installed = new Set(String(features || "").split(","));
+	return installed.has("SATELLITE_TLE") && !installed.has("DV_TX") && satelliteAvailable ? "satellite" : "default";
+}
+
+export function dm32ProfileRemoves(features, profile) {
+	const installed = new Set(String(features || "").split(","));
+	return (installed.has("SATELLITE_TLE") && profile !== "satellite") ||
+		(installed.has("DV_TX") && profile === "satellite");
+}
+
 export class Selection {
 	constructor(radio, features, variants) {
 		this.radio = radio;
@@ -71,9 +82,30 @@ export class Selection {
 	// Turning a switch on turns on what it needs; off turns off what needs it. Returns the switches that changed.
 	set(name, value) {
 		const before = new Set(this.on);
+		if (this.radio.id === "dm32" && value && name === "SATELLITE_TLE") {
+			this.disable("DV_TX");
+			this.disable("MBE2400");
+		} else if (this.radio.id === "dm32" && value && (name === "DV_TX" || name === "MBE2400")) {
+			this.disable("SATELLITE_TLE");
+		}
 		if (value) this.enable(name);
 		else this.disable(name);
 		return [...new Set([...before, ...this.on])].filter((n) => before.has(n) !== this.on.has(n));
+	}
+
+	// Static DM32 sites publish two exact configurations, not an arbitrary build service.
+	dm32PreparedProfile() {
+		if (this.radio.id !== "dm32") return null;
+		const expected = new Set(this.radio.config.full);
+		if (this.on.has("SATELLITE_TLE")) {
+			expected.add("SATELLITE_TLE");
+			expected.delete("DV_TX");
+			expected.delete("MBE2400");
+		}
+		const actual = [...this.on].filter((n) => !n.startsWith("LANG_DEFAULT_"));
+		const target = [...expected].filter((n) => !n.startsWith("LANG_DEFAULT_"));
+		return actual.length === target.length && target.every((n) => this.on.has(n))
+			? (this.on.has("SATELLITE_TLE") ? "satellite" : "default") : null;
 	}
 
 	enable(name) {
@@ -120,8 +152,8 @@ export class Selection {
 			this.features.filter((f) => this.supported(f.name) && full.has(f.name) !== this.on.has(f.name))
 				.map((f) => `CONFIG_${f.name}=${this.on.has(f.name) ? "y" : "n"}`));
 		if (this.radio.id === "dm32" && this.on.has("DV_TX")) {
-			args.push("CONFIG_DV_TX_APPROX=y", 'C2FX_INCLUDE="${C2FX_INCLUDE:?Set C2FX_INCLUDE to the C2FX headers directory}"',
-				'C2FX_ARCHIVE="${C2FX_ARCHIVE:?Set C2FX_ARCHIVE to the portable target encoder archive}"');
+			args.push("CONFIG_DV_TX_APPROX=y");
+			if (this.on.has("CJK_RESOURCE") && this.on.has("APRS_RESOURCE")) args.push("LTO_3P=1");
 		}
 		return `make BOARD=${this.radio.id}${args.length ? " " + args.join(" ") : ""}`;
 	}

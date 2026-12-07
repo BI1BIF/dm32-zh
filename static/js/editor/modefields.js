@@ -9,14 +9,14 @@
 // A select whose options(r) read other fields of the record (a key list from the channel's system) sets dynamic: the
 // form then rebuilds its list as those fields change, instead of keeping the one built when the form opened.
 
-import { parseFreq, mhz } from "../codeplug/fields.js?v=81494924d0";
+import { parseFreq, mhz } from "../codeplug/fields.js?v=81a5fda8db";
 
 const lim = (v, r) => (typeof v === "function" ? v(r) : v);
 export const label = (t, s) => (typeof s === "string" && s.startsWith("editor.") ? t(s) : s);
 
 // What was typed for spec, for record r: {value} or {error}
 export function parseSpec(spec, raw, t, r = {}) {
-	const s = String(raw ?? "").trim();
+	const s = spec.preserveLeading ? String(raw ?? "").trimEnd() : String(raw ?? "").trim();
 	const lo = lim(spec.min, r), hi = lim(spec.max, r);
 	const range = () => ({ error: t("editor.err.range", { min: spec.type === "hex" ? lo.toString(16).toUpperCase() : lo, max: spec.type === "hex" ? hi.toString(16).toUpperCase() : hi }) });
 	switch (spec.type) {

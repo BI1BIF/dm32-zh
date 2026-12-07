@@ -3,11 +3,29 @@
 // Shared page behavior: the language hint (langhint.js), theme toggle, the narrow-screen menu, the features filter, the home page's carousel, the
 // screenshots page's radio picker.
 
-import { initLanguageHint } from "./langhint.js?v=81494924d0";
+import { initLanguageHint } from "./langhint.js?v=81a5fda8db";
 
 const root = document.documentElement;
 
 initLanguageHint();
+
+// Hover previews the code; clicking keeps it open for scanning or saving.
+const support = document.querySelector(".dm32-support");
+if (support) {
+	let hoverOpen = false;
+	support.addEventListener("pointerenter", (e) => {
+		if (e.pointerType === "mouse" && !support.open) { hoverOpen = true; support.open = true; }
+	});
+	support.addEventListener("pointerleave", (e) => {
+		if (e.pointerType === "mouse" && hoverOpen) { hoverOpen = false; support.open = false; }
+	});
+	support.querySelector("summary").addEventListener("click", (e) => {
+		if (hoverOpen) { e.preventDefault(); hoverOpen = false; }
+	});
+	support.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && support.open) { support.open = false; hoverOpen = false; support.querySelector("summary").focus(); }
+	});
+}
 
 document.querySelector(".theme-toggle")?.addEventListener("click", () => {
 	const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;

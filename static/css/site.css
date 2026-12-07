@@ -266,8 +266,9 @@ details.notice > summary { font-weight: 600; }
 .dm32-release span { border-inline-start: 1px solid var(--border); padding-inline-start: var(--home-link-gap);
 	color: var(--warn); font-size: clamp(.95rem, 1.35vw, 1.1rem); font-weight: 600; }
 .dm32-release span:empty { display: none; }
-.dm32-install { font-size: 1.125rem; min-height: 48px; gap: var(--space-3); padding-inline: 1.5rem; }
+.dm32-install { font-size: 1.125rem; min-height: var(--dm32-action-height); gap: var(--space-3); padding-inline: 1.5rem; }
 .dm32-install .icon { width: 1.15em; height: 1.15em; }
+.dm32-main-actions { --dm32-action-height: 48px; position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 .dm32-task-links { display: flex; flex-wrap: wrap; align-items: center; margin-top: var(--space-2); gap: 0 var(--home-link-gap); }
 .dm32-task-links a, .dm32-tool-row a { display: inline-flex; align-items: center; gap: .65em; min-height: 44px; color: var(--text); text-decoration: none; }
 .dm32-task-links a + a { position: relative; }
@@ -280,8 +281,15 @@ details.notice > summary { font-weight: 600; }
 .dm32-hero .hero-device { margin-block: 0; min-width: 0; }
 .dm32-hero .hero-device figcaption { color: var(--muted); font-size: .95rem; margin-top: var(--space-2); }
 .dm32-hero .hero-radio { width: clamp(13rem, 24vw, 20rem); }
-.dm32-hero .hero-radio-shell { filter: drop-shadow(0 12px 20px rgb(0 0 0 / 24%)); }
-.dm32-hero .hero-radio-screen { animation: none; }
+.dm32-hero .hero-radio-shell { filter: brightness(.82) drop-shadow(0 12px 20px rgb(0 0 0 / 24%)); }
+/* The standby indicator sits next to the logo on the shell image. */
+.hero-radio-beacon { position: absolute; left: 68.3%; top: 22.4%; width: 1.8%; aspect-ratio: 1;
+	border-radius: 50%; background: #73ff8d; box-shadow: 0 0 .45rem .18rem rgb(40 255 100 / 75%);
+	transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+	.hero-radio-beacon { animation: dm32-beacon 6s linear infinite; }
+	@keyframes dm32-beacon { 0%, 8%, 100% { opacity: 0; } 1%, 5% { opacity: 1; } }
+}
 .dm32-tool-row {
 	display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) clamp(1rem, 3vw, 2.5rem);
 	border-block: 1px solid var(--border); padding-block: var(--space-2);
@@ -304,6 +312,28 @@ details.notice > summary { font-weight: 600; }
 .dm32-history-entry { border-block-end: 1px solid var(--border); }
 .dm32-history-entry summary { cursor: pointer; padding: .85rem 0; font-weight: 650; }
 .dm32-history-entry ul { padding-inline-start: 1.25rem; }
+.dm32-support summary {
+	display: inline-flex; align-items: center; gap: .75rem; min-height: var(--dm32-action-height); padding: .4rem 1rem;
+	border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft);
+	color: var(--accent); font-size: 1.1rem; font-weight: 700; cursor: pointer; list-style: none;
+}
+.dm32-support summary::-webkit-details-marker { display: none; }
+.dm32-support summary::after { content: "+"; font-size: 1.3em; line-height: 1; }
+.dm32-support[open] summary::after { content: "−"; }
+.dm32-support summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.dm32-support { position: relative; }
+.dm32-support-panel {
+	position: absolute; z-index: 20; inset-inline-start: 0; top: 100%; width: min(20rem, calc(100vw - 2 * var(--gutter)));
+	max-height: min(36rem, calc(100vh - 6rem)); overflow: auto; padding: var(--space-3);
+	border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow);
+}
+.dm32-support-panel p { margin: 0 0 var(--space-2); }
+.dm32-support-panel p:last-child { margin: var(--space-2) 0 0; }
+.dm32-support img { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) {
+	.dm32-support { position: static; }
+	.dm32-support-panel { inset-inline-start: 0; width: min(20rem, 100%); }
+}
 #backup-restore { scroll-margin-top: 5.5rem; }
 @media (min-width: 761px) {
 	.page-home {
@@ -318,7 +348,8 @@ details.notice > summary { font-weight: 600; }
 	.dm32-release { margin-bottom: var(--space-4); }
 	.dm32-release strong { font-size: clamp(1.25rem, 2.2vw, 1.9rem); }
 	.dm32-release span, .dm32-requirements, .dm32-hero .hero-device figcaption, .dm32-release-links { font-size: .875rem; }
-	.dm32-install { font-size: 1rem; min-height: 44px; padding-inline: var(--space-5); }
+	.dm32-main-actions { --dm32-action-height: 44px; }
+	.dm32-install { font-size: 1rem; padding-inline: var(--space-5); }
 	.dm32-task-links, .dm32-requirements, .dm32-hero .hero-device figcaption { margin-top: var(--space-1); }
 	.dm32-hero .hero-radio { width: clamp(10rem, 19.2vw, 16rem); }
 	.dm32-tool-row { column-gap: clamp(.8rem, 2.4vw, 2rem); padding-block: .4rem; }
@@ -623,6 +654,7 @@ details p { margin: var(--space-2) 0 0; font-weight: 400; }
    pages' program memory map and checklist (c7000ui.js) */
 .c7-grid, .radio-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--space-5); align-items: start; }
 @media (max-width: 760px) { .c7-grid, .radio-grid { grid-template-columns: 1fr; } .c7-grid .radio-top, .radio-grid .radio-top { order: -1; max-width: 240px; margin: 0 auto; } .rt-pic, .radio-pic .rt-img { max-width: 170px; } }
+@media (max-width: 760px) { .c7-priority .radio-top { order: 0; } }
 .radio-top { margin: 0; text-align: center; }
 /* the picture is at most --rt-h high, so a tall portable leaves the step's buttons on the screen: its width follows
    from the drawing's shape (--rt-aspect, width / height, set by radiotop.js); a wide mobile radio is held by max-width */
@@ -642,6 +674,10 @@ details p { margin: var(--space-2) 0 0; font-weight: 400; }
 .radio-top[data-led="off"] .rt-lamp { display: none; }
 .rt-led { fill: #3a3d42; stroke: #000; stroke-width: 1; }
 .rt-glow { fill: transparent; }
+.rt-device-lamp { position: absolute; height: auto; transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
+.rt-device-lamp .rt-led { stroke: none; }
+.rt-device-lamp .rt-glow { filter: blur(2px); }
+.radio-top[data-led="off"] .rt-device-lamp { display: none; }
 .rt-caption { display: grid; gap: var(--space-1); font-size: var(--text-sm); margin: var(--space-2) 0 0; }
 .rt-caption span:first-child { font-weight: 600; }
 .radio-top[data-led="wait"] .rt-led, .radio-top[data-led="wait"] .rt-glow { animation: rt-yellow 1s steps(1) infinite; }

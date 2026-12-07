@@ -8,7 +8,7 @@
 // second while data moves, three green flashes when done), and a caption that says the same in words, so nobody has to
 // read the animation.
 
-import { h, svg, t, ROOT } from "./dom.js?v=81494924d0";
+import { h, svg, t, ROOT } from "./dom.js?v=81a5fda8db";
 
 // The picture's address in the site, or null when the data has none
 export const pictureSrc = (radio) => radio?.installer_visual?.image || radio?.frame_image || null;
@@ -86,11 +86,14 @@ export function radioTop(radio, initial = {}) {
 	const shot = h("img", { alt: "", class: "rt-shot", hidden: true });
 	// what the screen shows, laid over the picture's screen where the data says it is
 	const screen = src && pct ? h("div", { class: "rt-screen", style: `left:${pct.left}%;top:${pct.top}%;width:${pct.width}%;height:${pct.height}%` }, shot) : null;
-	const pic = h("div", { class: "rt-pic", role: "img", style: shapeStyle(radio) }, src ? h("img", { src: ROOT + src, alt: "", class: "rt-img" }) : null, screen);
-	const led = svg("circle", { cx: 12, cy: 12, r: 5, class: "rt-led" });
-	const glow = svg("circle", { cx: 12, cy: 12, r: 11, class: "rt-glow" });
+	const led = svg("circle", { cx: 12, cy: 12, r: 4, class: "rt-led" });
+	const glow = svg("circle", { cx: 12, cy: 12, r: 10, class: "rt-glow" });
+	const ledPct = pictureGeometry(radio)?.led_pct;
+	const lampIcon = svg("svg", { viewBox: "0 0 24 24", width: 24, height: 24, "aria-hidden": "true",
+		...(ledPct ? { class: "rt-device-lamp", style: `left:${ledPct.left}%;top:${ledPct.top}%;width:${ledPct.width}%` } : {}) }, glow, led);
+	const pic = h("div", { class: "rt-pic", role: "img", style: shapeStyle(radio) }, src ? h("img", { src: ROOT + src, alt: "", class: "rt-img" }) : null, screen, ledPct ? lampIcon : null);
 	const label = h("strong", {});
-	const lamp = h("div", { class: "rt-lamp" }, svg("svg", { viewBox: "0 0 24 24", width: 24, height: 24, "aria-hidden": "true" }, glow, led), label);
+	const lamp = h("div", { class: "rt-lamp" }, ledPct ? null : lampIcon, label);
 	const caption = h("p", { class: "rt-caption" });
 	const el = h("figure", { class: "radio-top" }, pic, lamp, caption);
 	const set = ({ led: l = "off", screen: sc = "off", knob = null, note = null } = {}) => {
@@ -106,9 +109,11 @@ export function radioTop(radio, initial = {}) {
 		caption.replaceChildren(...words.map((w) => h("span", {}, w)));
 		pic.setAttribute("aria-label", [radio?.name, ...words].filter(Boolean).join(" "));
 		// restart the animation on every change, so "done" plays its three flashes from the start
-		led.style.animation = "none";
-		void led.getBBox?.();
-		led.style.animation = "";
+		for (const light of [led, glow]) {
+			light.style.animation = "none";
+			void light.getBBox?.();
+			light.style.animation = "";
+		}
 	};
 	set(initial);
 	return { el, set };
