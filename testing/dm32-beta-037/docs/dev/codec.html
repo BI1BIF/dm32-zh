@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Codec · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="The Codec · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/dev/codec.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=b1095fc893">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/dev/codec.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/dev/codec.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/codec.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/codec.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/codec.html">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=b1095fc893" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=b1095fc893" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=b1095fc893">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=b1095fc893">
+<link rel="stylesheet" href="../../static/css/site.css?v=b1095fc893">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="../../index.html">Home</a><a href="../../flash/index.html">Install</a><a href="../../tools/index.html">Web Tools</a><a href="../../screenshots/index.html">Screen Preview</a><a href="../../docs/index.html" aria-current="page">DM32 Docs</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="../../docs/dev/codec.html" aria-current="true" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/docs/dev/codec.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/docs/dev/codec.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/docs/dev/codec.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Developer Guide">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Developer Guide</p>
+		<ul><li><a href="index.html">Developer Documentation</a></li><li><a href="adding-a-mode.html">Adding a Mode</a></li><li><a href="adding-a-radio.html">Adding a Radio</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="board-registry.html">The Board Registry</a></li><li><a href="building.html">Building</a></li><li><a href="ci-runners.html">CI Runners and Images</a></li><li><a href="ci.html">Continuous Integration</a></li><li><a href="codec.html" aria-current="page">The Codec</a></li><li><a href="codeplug-editor.html">The Codeplug Editor</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="cps-and-codeplug.html">CPS, Codeplug and Settings</a></li><li><a href="debug-link.html">Debug Link</a></li><li><a href="glossary.html">Developer glossary</a></li><li><a href="manual-pdf.html">The User Manual PDF</a></li><li><a href="release.html">Releases</a></li><li><a href="stack-check.html">Stack Check</a></li><li><a href="testing.html">Testing</a></li><li><a href="translating.html">Translating</a></li><li><a href="web-flasher.html">The Web Flasher</a></li><li><a href="website.html">The Web Site</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<h1 id="the-codec">The Codec</h1>
+<p><abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> voice needs DVSI's <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="codec.html">AMBE+2</abbr> codec. It is proprietary, so RadioFoundry never contains it: not in the repository, not in a
+release, not in a test vector file. Each radio runs the codec its own vendor firmware carries. The user supplies that
+firmware, and a tool merges the codec into their RadioFoundry image on their own machine.</p>
+<h2 id="per-radio">Per radio</h2>
+<p>Each radio's <code>codec-&lt;id&gt;.md</code> (<a href="../spec/index.html#codecs">the spec index</a>) lists the stock files it accepts, their
+format and where the codec lands. Two hosting schemes exist (<a href="../spec/codec-placement.html">codec-placement.md</a>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Tool</th>
+<th>Hosting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STM32F4 radios</td>
+<td><code>tools/rfoundry</code> (<code>rfoundry/stockfw.py</code>; also <code>tools/codec_extract.py</code>)</td>
+<td>Decrypted; the tables stay at their stock address, the code moves into the last flash sectors, and a descriptor says where. It runs in place, and updates keep it</td>
+</tr>
+<tr>
+<td>HR_C7000 radios</td>
+<td><code>tools/hrc7000_codec.py</code></td>
+<td>Placed in a codec slot at the end of the program flash with a header, behind the first stage and application on a board that has one; copied to its stock <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="glossary.html#t-ram">RAM</abbr> addresses at boot</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each tool checks the stock file by SHA-256 against a profile and refuses anything else, checks the codec's first words
+after carving, and writes the merged image into <code>build/</code> (ignored by git) or a path you choose. For release images,
+rfoundry merges in memory and writes straight to the radio, or keeps the codec already in the radio when the
+firmware reports it (<a href="release.html">release.md</a>, &quot;Codec handling&quot;).</p>
+<p>For source builds, drop the stock file into <code>codecs/</code> and <code>make</code> runs the board's tool after every build
+(<code>tools/codec_auto.py</code>, <a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/codecs/README.md">codecs/README.md</a>).</p>
+<h2 id="in-the-firmware">In the firmware</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The interface the core calls</td>
+<td><code>hal/hal_vocoder.h</code> (<code>board.vocoder</code>)</td>
+</tr>
+<tr>
+<td>STM32 radios' hosting: state init, per-frame calls, the descriptor checks</td>
+<td><code>platform/stm32f4/hrc/vocoder.c</code></td>
+</tr>
+<tr>
+<td>Which stock builds a radio accepts: entry offsets, placement, CRCs</td>
+<td><code>boards/&lt;b&gt;/vocoder_&lt;b&gt;.c</code></td>
+</tr>
+<tr>
+<td>HR_C7000 radios' hosting: the slot header, the copy to RAM</td>
+<td><code>platform/hrc7000/vocoder.c</code>; the slot and windows in the board's linker script, the profile prefix in its <code>board.mk</code></td>
+</tr>
+<tr>
+<td>The window kept free in flash</td>
+<td>the board's linker script</td>
+</tr>
+<tr>
+<td>AMBE frame FEC and the voice path around the codec</td>
+<td><code>core/dmr/ambe</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Without a codec merged, the <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="codec.html">vocoder</abbr> reports itself absent and the radio runs FM only.</p>
+<h2 id="adding-a-radios-codec">Adding a radio's codec</h2>
+<p>The spec side describes the codec in the radio's stock firmware in <code>docs/spec/codec-&lt;b&gt;.md</code>: the stock files and
+their hashes, the container format, the code and table windows, entry points, calling convention, state sizes and
+whether the code is position dependent. Use the existing specs as the model. The clean side then writes the
+merge tool and the hosting from that spec.</p>
+<p>A merge tool must:</p>
+<ul>
+<li>recognize each supported stock file by SHA-256 and refuse others;</li>
+<li>never write the codec or the stock file into the repository;</li>
+<li>write the merged image outside tracked files (default <code>build/</code>);</li>
+<li>leave the flashing to the radio's flash tool.</li>
+</ul>
+<p>The board's <code>board.toml</code> <code>[codec]</code> table names the tool and the route: <code>stock</code>, the SHA-256 of each stock file the
+codec is merged from, or <code>profile</code> for a codec in a linker slot (<a href="board-registry.html#codec">The board registry</a>).
+<code>codecs/</code> and <code>tools/codec_auto.py</code> find the tool there.</p>
+<p>Host tests of the voice path (<code>tests/host/ambeVoiceTest.c</code>) use vectors recorded from the codec's <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="glossary.html#t-fec">FEC</abbr>, not the
+codec itself.</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/dev/codec.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#per-radio">Per radio</a></li><li class="l2"><a href="#in-the-firmware">In the firmware</a></li><li class="l2"><a href="#adding-a-radios-codec">Adding a radio&#x27;s codec</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.37 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T12:01Z">2026-12-07 12:01 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=b1095fc893"></script>
+
+</body>
+</html>
