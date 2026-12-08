@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // The DMR AES-256 mode module of the Codeplug Editor (docs/spec/channel-modes.md): kind 5 and system type 5. The keys
 // are the system's traffic keys (algorithm 0x25), on the shared traffic-key model in channelmodes.js.
-import { grow, hex, unhex } from "./modebytes.js?v=caf742e8b1";
+import { grow, hex, unhex } from "./modebytes.js?v=d0d4c70cee";
 
 export const AES_KIND = 5, AES_ALG = 0x25, AES_KEY_BYTES = 32;
 const RECORD_LEN = 5 + AES_KEY_BYTES;

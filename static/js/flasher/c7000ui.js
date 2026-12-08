@@ -15,32 +15,32 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=caf742e8b1";
-import { crc32, hex, sha256, sleep } from "./bytes.js?v=caf742e8b1";
-import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=caf742e8b1";
-import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, SECTOR, hasRomFlag } from "./stub.js?v=caf742e8b1";
-import * as c7 from "./c7000.js?v=caf742e8b1";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=caf742e8b1";
-import { pickProblem } from "./explain.js?v=caf742e8b1";
-import { upgradeSlot } from "./c7000v1.js?v=caf742e8b1";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=caf742e8b1";
-import { putBlob, getBlob } from "./codecsave.js?v=caf742e8b1";
-import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=caf742e8b1";
+import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=d0d4c70cee";
+import { crc32, hex, sha256, sleep } from "./bytes.js?v=d0d4c70cee";
+import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=d0d4c70cee";
+import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, SECTOR, hasRomFlag } from "./stub.js?v=d0d4c70cee";
+import * as c7 from "./c7000.js?v=d0d4c70cee";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=d0d4c70cee";
+import { pickProblem } from "./explain.js?v=d0d4c70cee";
+import { upgradeSlot } from "./c7000v1.js?v=d0d4c70cee";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=d0d4c70cee";
+import { putBlob, getBlob } from "./codecsave.js?v=d0d4c70cee";
+import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=d0d4c70cee";
 import { ARTWORK_BASE, ARTWORK_AREA, artworkDataUid, artworkStubIO, classifyArtworkBanks, artworkBanksToReserve, planFromArtworkBackup, reserveArtworkBanks, restoreArtworkBanks,
 	RESOURCE_BASE, RESOURCE_AREA, RESOURCE_IMAGE_OLD_SIZE, RESOURCE_IMAGE_SIZE, CHECKED_RESOURCE_IMAGE_SIZE,
 	resourceStubIO, planFromResourceBackup, validateResourceImage, installResourceImage, restoreResourceSectors,
-	paddedResourceImage, resourceChecksumTable, resourceChanges, planResourceUpdate, writeResourceUpdate } from "./artwork-reservation.js?v=caf742e8b1";
-import { register } from "./backends.js?v=caf742e8b1";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=caf742e8b1";
-import { confirmNoCodec } from "./nocodec.js?v=caf742e8b1";
-import { versionText, writable } from "./variant.js?v=caf742e8b1";
-import { Usmart, stockVersion, stockName } from "./usmart.js?v=caf742e8b1";
-import { Iap, checkInstallImage } from "./iap.js?v=caf742e8b1";
-import { BfLoader } from "./bfloader.js?v=caf742e8b1";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=caf742e8b1";
-import * as diag from "../diag.js?v=caf742e8b1";
-import { fromSerialInfo, isCh340 } from "./adapter.js?v=caf742e8b1";
-import * as crumbs from "./trail.js?v=caf742e8b1";
+	paddedResourceImage, resourceChecksumTable, resourceChanges, planResourceUpdate, writeResourceUpdate } from "./artwork-reservation.js?v=d0d4c70cee";
+import { register } from "./backends.js?v=d0d4c70cee";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=d0d4c70cee";
+import { confirmNoCodec } from "./nocodec.js?v=d0d4c70cee";
+import { versionText, writable } from "./variant.js?v=d0d4c70cee";
+import { Usmart, stockVersion, stockName } from "./usmart.js?v=d0d4c70cee";
+import { Iap, checkInstallImage } from "./iap.js?v=d0d4c70cee";
+import { BfLoader } from "./bfloader.js?v=d0d4c70cee";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=d0d4c70cee";
+import * as diag from "../diag.js?v=d0d4c70cee";
+import { fromSerialInfo, isCh340 } from "./adapter.js?v=d0d4c70cee";
+import * as crumbs from "./trail.js?v=d0d4c70cee";
 
 const CH340 = 0x1A86;
 const ROM_WAIT = 180000;		// how long the page listens for the boot ROM per try

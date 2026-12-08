@@ -3,11 +3,14 @@
 // Shared page behavior: the language hint (langhint.js), theme toggle, the narrow-screen menu, the features filter, the home page's carousel, the
 // screenshots page's radio picker.
 
-import { initLanguageHint } from "./langhint.js?v=caf742e8b1";
+import { initLanguageHint } from "./langhint.js?v=d0d4c70cee";
+import { initRadioDemo } from "./home-radio.js?v=d0d4c70cee";
 
 const root = document.documentElement;
 
 initLanguageHint();
+
+initRadioDemo(document.querySelector("[data-demo-base]"));
 
 // Hover previews the code; clicking keeps it open for scanning or saving.
 const support = document.querySelector(".dm32-support");

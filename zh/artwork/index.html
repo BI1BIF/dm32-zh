@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/artwork/">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=caf742e8b1">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/artwork/">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/artwork/">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/artwork/">
-<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=caf742e8b1" type="image/jpeg">
-<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=caf742e8b1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=caf742e8b1">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=caf742e8b1">
-<link rel="stylesheet" href="../../static/css/site.css?v=caf742e8b1">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=d0d4c70cee">
+<link rel="stylesheet" href="../../static/css/site.css?v=d0d4c70cee">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-artwork" data-root="../../" data-home="../../zh/" data-gl-more="更多">
@@ -50,7 +50,7 @@
 </header>
 <main id="main">
 <!-- SPDX-License-Identifier: MIT -->
-<section class="wrap section artwork-workspace" data-artwork data-board-names="DM-32|DM-32UV|dm32"
+<section class="wrap section artwork-workspace" data-artwork data-shell="clear" data-board-names="DM-32|DM-32UV|dm32"
 	data-idle="正常开机后，用写频线连接电脑。" data-no-serial="请在电脑上的 Chrome 或 Edge 打开本页以连接电台。"
 	data-connecting="正在连接并读取图片…" data-connected="已连接 DM32，已读取两项图片设置。"
 	data-disconnecting="正在断开…" data-disconnected="电台已断开。"
@@ -61,54 +61,193 @@
 	data-storage-check-failed="图片存储区检查失败，请检查连接。" data-storage-boot="开机图" data-storage-home="壁纸"
 	data-candidate-checked="检查完成：B=空白，O=图片标记，U=其他数据；N=原生区标记。" data-candidate-banks="候选区" data-native-header="原生区头标记"
 	data-reading="正在读取图片…" data-read-done="已从电台重新读取两项图片设置。" data-read-failed="读取或校验失败，请检查连接后重新读取。"
-	data-preparing="正在生成预览…" data-ready="预览已生成，点「写入电台」应用。" data-bad-artwork="图片无法打开，请选择不超过 20 MB 的 PNG、JPEG 或 WebP。"
+	data-preparing="正在生成预览…" data-ready="预览已生成，点「写入电台」应用。" data-ready-offline="预览已生成。连接电台后即可写入。" data-bad-artwork="图片无法打开，请选择不超过 20 MB 的 PNG、JPEG 或 WebP。"
 	data-writing="正在写入电台并回读校验…" data-write-failed="未能确认写入结果。请重新连接并读取图片，再决定是否重试。"
 	data-boot-saved="开机图已写入并通过回读校验，下次开机时显示。" data-wall-saved="待机壁纸已写入并通过回读校验，回到待机界面即可查看。" data-removed="已恢复默认，并通过回读校验。"
 	data-pending="本地预览，尚未写入" data-on-radio="电台当前图片"
 	data-default-image="使用固件默认画面" data-unread="等待读取">
-	<h1>开机图和待机壁纸</h1>
-	<p class="lead">用写频线连接 DM32，直接读取或更换电台里的开机图和待机壁纸。</p>
-	<p>电台需先安装支持在线换图的 DM32 中文固件。 <a href="../../zh/flash/index.html">刷机</a></p>
-	<div class="actions">
-		<button class="btn btn-primary" data-connect type="button" disabled>连接 DM32</button>
-		<button class="btn" data-disconnect type="button" hidden>断开连接</button>
-		<button class="btn" data-read type="button" disabled>重新读取并显示机内图片</button>
-		<button class="btn" data-inspect type="button" disabled>检查图片区（只读）</button>
-		<button class="btn" data-inspect-candidate type="button" disabled>检查候选空间（只读）</button>
+	<header class="page-head">
+		<h1>开机图和待机壁纸</h1>
+		<p class="lead">用写频线连接 DM32，直接读取或更换电台里的开机图和待机壁纸。</p>
+	</header>
+	<div class="panel artwork-connection">
+		<div class="actions">
+			<button class="btn btn-primary" data-connect type="button" disabled>连接 DM32</button>
+			<button class="btn" data-disconnect type="button" hidden>断开连接</button>
+			<button class="btn" data-read type="button" disabled>重新读取并显示机内图片</button>
+		</div>
+		<p class="small artwork-status" role="status" aria-live="polite">正常开机后，用写频线连接电脑。</p>
+		<details class="artwork-diagnostics small">
+			<summary>图片区诊断</summary>
+			<div class="actions">
+				<button class="btn" data-inspect type="button" disabled>检查图片区（只读）</button>
+				<button class="btn" data-inspect-candidate type="button" disabled>检查候选空间（只读）</button>
+			</div>
+			<p class="muted">电台需先安装支持在线换图的 DM32 中文固件。 <a href="../../zh/flash/index.html">刷机</a></p>
+		</details>
 	</div>
-	<p class="small artwork-status" role="status" aria-live="polite">正常开机后，用写频线连接电脑。</p>
 	<p class="small muted" data-boot-legacy hidden>当前固件的开机图仍使用灰度。更新支持彩色开机图的固件后，请重新上传彩色原图。</p>
 	<p class="small muted" data-wallpaper-legacy hidden>写入彩色壁纸需要升级电台固件。升级后请重新选取原彩色图片。</p>
 	<div class="artwork-choices">
+		<div class="artwork-tabs" role="tablist" aria-label="开机图和待机壁纸">
+			<button class="btn" type="button" id="artwork-boot-tab" data-slot-tab role="tab" aria-selected="true" aria-controls="artwork-boot-panel">开机图</button>
+			<button class="btn" type="button" id="artwork-wall-tab" data-slot-tab role="tab" aria-selected="false" aria-controls="artwork-wall-panel" tabindex="-1">待机壁纸</button>
+		</div>
 		<!-- SPDX-License-Identifier: MIT -->
-<section data-slot>
-	<h2>开机图</h2>
-	<p class="small muted">彩色开机图，下次开机时全屏显示。</p>
-	<div class="artwork-preview">
-		<canvas width="120" height="160" role="img" aria-label="开机图" hidden></canvas>
-		<span data-empty class="small muted">暂无预览</span>
+<section class="panel artwork-editor" id="artwork-boot-panel" role="tabpanel" aria-labelledby="artwork-boot-tab" data-slot>
+	<div class="artwork-source">
+		<div class="artwork-source-actions">
+			<button class="btn" data-presets type="button" aria-expanded="true" aria-controls="artwork-boot-presets" disabled>内置图片预设</button>
+			<button class="btn" data-choose type="button" aria-describedby="artwork-boot-input-hint" disabled>选择本地图片</button>
+			<input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+		</div>
+		<div class="artwork-gallery" id="artwork-boot-presets" data-gallery>
+			<div class="artwork-preset-grid">
+				<button class="artwork-preset" type="button" data-preset="signal" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/signal.png" alt="" width="240" height="320" loading="lazy">
+					<span>电波信号 · 青蓝科技</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="summit" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/summit.png" alt="" width="240" height="320" loading="lazy">
+					<span>山野日出 · 绿金户外</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="orbit" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/orbit.png" alt="" width="240" height="320" loading="lazy">
+					<span>行星轨道 · 紫色星空</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="ink" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/ink.png" alt="" width="240" height="320" loading="lazy">
+					<span>水墨远山 · 黑白留白</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="retro" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/retro.png" alt="" width="240" height="320" loading="lazy">
+					<span>复古调谐 · 琥珀仪表</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="tide" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/tide.png" alt="" width="240" height="320" loading="lazy">
+					<span>月下海面 · 青绿海浪</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="palace" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/palace.png" alt="" width="240" height="320" loading="lazy">
+					<span>朱红宫阙 · 红金国风</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="jade" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/jade.png" alt="" width="240" height="320" loading="lazy">
+					<span>青绿山水 · 千里江山</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="bamboo" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/bamboo.png" alt="" width="240" height="320" loading="lazy">
+					<span>月下竹影 · 青黛雅韵</span>
+				</button>
+			</div>
+		</div>
+		<p class="small muted" id="artwork-boot-input-hint">建议使用 240 × 320 像素的竖图（3:4）。支持 PNG、JPG/JPEG 和 WebP，最大 20 MB。其他比例会居中裁切，图片以 120 × 160 像素存储。</p>
+		<div class="artwork-callsign" data-preset-controls hidden>
+			<label>呼号（可选） <input data-callsign type="text" maxlength="16" placeholder="BI1BIF" spellcheck="false" autocomplete="off" aria-describedby="artwork-boot-callsign-hint" disabled></label>
+			<p class="small muted" id="artwork-boot-callsign-hint">最多 16 位，支持英文字母、数字、/ 和 -，自动转大写、缩放居中。留空则只显示图片。预览在本机完成，写入需连接电台。</p>
+		</div>
 	</div>
-	<p class="small" data-state>等待读取</p>
-	<label>选择图片 <input type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="artwork-boot-input-hint" disabled></label>
-	<p class="small muted" id="artwork-boot-input-hint">建议使用 240 × 320 像素的竖图（3:4）。支持 PNG、JPG/JPEG 和 WebP，最大 20 MB。其他比例会居中裁切，图片以 120 × 160 像素存储。</p>
-	<div class="actions">
+	<div class="artwork-preview-box">
+		<div class="artwork-preview">
+			<div class="hero-radio">
+				<img class="hero-radio-shell artwork-shell-clear" src="../../static/img/dm32-zh/clear-shell.webp" width="1024" height="1536" alt="">
+				<img class="hero-radio-shell artwork-shell-black" src="../../static/img/dm32-zh/black-shell.webp" width="1024" height="1536" alt="" loading="lazy">
+				<div class="hero-radio-screen artwork-screen" data-screen-kind="boot" role="img"
+					aria-label="开机图" aria-describedby="artwork-boot-state">
+					<img class="artwork-screen-default" src="../../static/img/dm32-zh/boot-dm32.png" width="240" height="320" alt="">
+					<canvas width="120" height="160" aria-hidden="true" hidden></canvas>
+				</div>
+			</div>
+		</div>
+		<div class="artwork-shell-options" role="group" aria-label="机身颜色">
+			<span class="small muted" aria-hidden="true">机身颜色</span>
+			<button class="btn" data-case="clear" type="button" aria-pressed="true">透明</button>
+			<button class="btn" data-case="black" type="button" aria-pressed="false">黑色</button>
+		</div>
+	</div>
+	<span data-state id="artwork-boot-state" hidden>等待读取</span>
+	<div class="actions artwork-write-actions">
 		<button class="btn btn-primary" data-write type="button" disabled>写入电台</button>
+		<button class="btn btn-quiet" data-discard-preview type="button" hidden>取消本地预览</button>
 		<button class="btn" data-clear type="button" disabled>恢复默认</button>
 	</div>
 </section>
 <!-- SPDX-License-Identifier: MIT -->
-<section data-slot>
-	<h2>待机壁纸</h2>
-	<p class="small muted">压暗并保留主要色调，显示在待机信息下方。预览使用深色底色。</p>
-	<div class="artwork-preview">
-		<canvas width="120" height="160" role="img" aria-label="待机壁纸" hidden></canvas>
-		<span data-empty class="small muted">暂无预览</span>
+<section class="panel artwork-editor" id="artwork-wall-panel" role="tabpanel" aria-labelledby="artwork-wall-tab" data-slot hidden>
+	<div class="artwork-source">
+		<div class="artwork-source-actions">
+			<button class="btn" data-presets type="button" aria-expanded="true" aria-controls="artwork-wall-presets" disabled>内置图片预设</button>
+			<button class="btn" data-choose type="button" aria-describedby="artwork-wall-input-hint" disabled>选择本地图片</button>
+			<input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+		</div>
+		<div class="artwork-gallery" id="artwork-wall-presets" data-gallery>
+			<div class="artwork-preset-grid">
+				<button class="artwork-preset" type="button" data-preset="signal" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/signal.png" alt="" width="240" height="320" loading="lazy">
+					<span>电波信号 · 青蓝科技</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="summit" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/summit.png" alt="" width="240" height="320" loading="lazy">
+					<span>山野日出 · 绿金户外</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="orbit" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/orbit.png" alt="" width="240" height="320" loading="lazy">
+					<span>行星轨道 · 紫色星空</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="ink" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/ink.png" alt="" width="240" height="320" loading="lazy">
+					<span>水墨远山 · 黑白留白</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="retro" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/retro.png" alt="" width="240" height="320" loading="lazy">
+					<span>复古调谐 · 琥珀仪表</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="tide" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/tide.png" alt="" width="240" height="320" loading="lazy">
+					<span>月下海面 · 青绿海浪</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="palace" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/palace.png" alt="" width="240" height="320" loading="lazy">
+					<span>朱红宫阙 · 红金国风</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="jade" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/jade.png" alt="" width="240" height="320" loading="lazy">
+					<span>青绿山水 · 千里江山</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="bamboo" aria-pressed="false">
+					<img src="../../static/img/artwork-presets/bamboo.png" alt="" width="240" height="320" loading="lazy">
+					<span>月下竹影 · 青黛雅韵</span>
+				</button>
+			</div>
+		</div>
+		<p class="small muted" id="artwork-wall-input-hint">建议使用 240 × 320 像素的竖图（3:4）。支持 PNG、JPG/JPEG 和 WebP，最大 20 MB。其他比例会居中裁切，图片以 120 × 160 像素存储。</p>
+		<div class="artwork-callsign" data-preset-controls hidden>
+			<label>呼号（可选） <input data-callsign type="text" maxlength="16" placeholder="BI1BIF" spellcheck="false" autocomplete="off" aria-describedby="artwork-wall-callsign-hint" disabled></label>
+			<p class="small muted" id="artwork-wall-callsign-hint">最多 16 位，支持英文字母、数字、/ 和 -，自动转大写、缩放居中。留空则只显示图片。预览在本机完成，写入需连接电台。</p>
+		</div>
 	</div>
-	<p class="small" data-state>等待读取</p>
-	<label>选择图片 <input type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="artwork-wall-input-hint" disabled></label>
-	<p class="small muted" id="artwork-wall-input-hint">建议使用 240 × 320 像素的竖图（3:4）。支持 PNG、JPG/JPEG 和 WebP，最大 20 MB。其他比例会居中裁切，图片以 120 × 160 像素存储。</p>
-	<div class="actions">
+	<div class="artwork-preview-box">
+		<div class="artwork-preview">
+			<div class="hero-radio">
+				<img class="hero-radio-shell artwork-shell-clear" src="../../static/img/dm32-zh/clear-shell.webp" width="1024" height="1536" alt="">
+				<img class="hero-radio-shell artwork-shell-black" src="../../static/img/dm32-zh/black-shell.webp" width="1024" height="1536" alt="" loading="lazy">
+				<div class="hero-radio-screen artwork-screen" data-screen-kind="wall" role="img"
+					aria-label="待机壁纸" aria-describedby="artwork-wall-state">
+					<img class="artwork-screen-default" src="../../static/img/dm32-zh/boot-dm32.png" width="240" height="320" alt="">
+					<canvas width="120" height="160" aria-hidden="true" hidden></canvas>
+				</div>
+			</div>
+		</div>
+		<div class="artwork-shell-options" role="group" aria-label="机身颜色">
+			<span class="small muted" aria-hidden="true">机身颜色</span>
+			<button class="btn" data-case="clear" type="button" aria-pressed="true">透明</button>
+			<button class="btn" data-case="black" type="button" aria-pressed="false">黑色</button>
+		</div>
+	</div>
+	<span data-state id="artwork-wall-state" hidden>等待读取</span>
+	<div class="actions artwork-write-actions">
 		<button class="btn btn-primary" data-write type="button" disabled>写入电台</button>
+		<button class="btn btn-quiet" data-discard-preview type="button" hidden>取消本地预览</button>
 		<button class="btn" data-clear type="button" disabled>恢复默认</button>
 	</div>
 </section>
@@ -122,10 +261,10 @@
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.3 · <a href="../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T09:06Z">2026-12-08 09:06 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.3 · <a href="../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=caf742e8b1"></script>
-<script type="module" src="../../static/js/artwork-page.js?v=caf742e8b1"></script>
+<script type="module" src="../../static/js/site.js?v=d0d4c70cee"></script>
+<script type="module" src="../../static/js/artwork-page.js?v=d0d4c70cee"></script>
 </body>
 </html>

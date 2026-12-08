@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/dev/website.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=caf742e8b1">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/website.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/website.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/website.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=caf742e8b1" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=caf742e8b1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=caf742e8b1">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=caf742e8b1">
-<link rel="stylesheet" href="../../../static/css/site.css?v=caf742e8b1">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=d0d4c70cee">
+<link rel="stylesheet" href="../../../static/css/site.css?v=d0d4c70cee">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
@@ -80,18 +80,19 @@ translated titles and explanations before publishing. Describe built-in changes 
 On a prepared image, show its actual enabled features read-only; selecting Custom permits changes. Check the image's
 features against the previous test build and keep existing functionality unless the owner approves a change. Mark
 experimental features and separately installed resources, and distinguish host tests from radio verification.
-The hidden test entry is <code>/zh/test/index.html</code>. Test releases use isolated <code>/testing/</code> assets; they do not
+The DM32 hidden test entry is <code>/zh/test/index.html</code>. Test releases use isolated <code>/testing/</code> assets; they do not
 replace public pages, their shared assets, or the public firmware without the owner's explicit instruction. The hidden
 link is not private access control.
-Every test-site publication increments the firmware version file specified in the project instructions, rebuilds the test image, and verifies that the
-online version and downloaded image hash match its embedded version and advance past the previous publication.</p>
-<h2 id="chinese-firmware-publication">Chinese firmware publication</h2>
+Every DM32 test-site publication increments <code>DM32_ZH_VERSION</code>, rebuilds the test image, and verifies that the
+online version and downloaded image hash match its embedded version. Advance the firmware version when publishing
+a new firmware image.</p>
+<h2 id="dm32-publication">DM32 publication</h2>
 <p>Before each test or formal publication, briefly tell the owner the proposed channel, changes and version, and ask
 whether to publish now. Wait for explicit approval of that publication; the owner may defer it to bundle more fixes.
 Completed work or a handoff is not publication approval. A test publication does not authorize a source push or a
 formal release. Publish the public page and formal firmware only when the owner explicitly requests a formal update.
 The hidden entry is publicly accessible to anyone who has its URL.</p>
-<p>The project instructions name the publication chat (thread
+<p>Publication is coordinated in the Codex conversation <strong>DM32 测试与正式发布中心</strong> (thread
 <code>01a24b7c-0acd-76b1-ae67-b1655e6ed67a</code>, host <code>local</code>). Feature conversations send completed work there, naming the
 channel, exact checkout and changes, checks, outstanding risks, and whether physical hardware was tested. The owner
 authorizes these handoffs. The receiving conversation verifies the current source and release state before building;
@@ -109,22 +110,25 @@ workflow. A handoff does not itself authorize formal publication unless the owne
 <tbody>
 <tr>
 <td>Test</td>
-<td>The hidden test entry in the project instructions and a new isolated <code>/testing/</code> version directory. Do not replace the public page, shared assets or public firmware.</td>
-<td>Increment the last published beta patch for every publication, including website-only changes. Rebuild the test firmware and verify the embedded version.</td>
+<td><code>https://bi1bif.github.io/dm32-zh/zh/test/index.html</code> and an isolated <code>/testing/</code> site directory. Do not replace the public page, shared assets or public firmware.</td>
+<td>For new test firmware, increment the last published beta patch, rebuild and verify the embedded version. A website-only update can use a separate site revision directory at the same firmware version.</td>
 </tr>
 <tr>
 <td>Formal</td>
 <td>The public GitHub Pages entry and its release assets, only on explicit request.</td>
-<td>Use a new, unambiguous formal version newer than the previous formal release; select the formal build kind specified in the project instructions only after the owner requests release. Keep test and formal metadata and assets distinct.</td>
+<td>For new formal firmware, use a version newer than the previous formal firmware and build with <code>DM32_RELEASE_KIND=release</code>. Keep test and formal metadata and assets distinct.</td>
 </tr>
 </tbody>
 </table></div>
+<p>For a website-only update on either channel, build the site with that channel's published application images and
+resource package. Leave <code>DM32_ZH_VERSION</code>, the displayed firmware version and the downloaded image and resource bytes
+unchanged. Update the site asset revision and verify the old firmware and resource checksums online after deployment.</p>
 <p>Before either publication:</p>
 <ol>
 <li>Fetch and identify the current remote revision, both live channel versions, the requested destination, and the exact
 set of changes and features to ship. Preserve existing features unless the owner explicitly removes them. Do not
 substitute the other channel if the requested destination is unavailable.</li>
-<li>Build the matching firmware, website and distributable resource package; verify resource licensing, sizes, hashes,
+<li>Build the website and any changed firmware or distributable resources; verify resource licensing, sizes, hashes,
 metadata, embedded firmware version, and compatibility. Put fork improvements under the prebuilt firmware's
 “优化增强功能” menu with Chinese explanations. Clearly identify incomplete or experimental features.</li>
 <li>Run relevant automated tests and a browser simulation of affected flows. Test first migration, later updates with
@@ -140,11 +144,11 @@ moved. Publish only the intended files; never force-push or replace the other ch
 SHA-256 hashes, resource availability and the browser flow. Confirm the other channel's entry, firmware and shared
 assets remain unchanged. Report the URL, version, test results, known limitations and any deployment failure.</li>
 </ol>
-<p>The test flasher can offer two prepared images on static hosting. Build the default image with satellite tracking
+<p>The DM32 test flasher can offer two prepared images on static hosting. Build the default image with satellite tracking
 off and D-STAR/YSF on, and the optional satellite image with <code>CONFIG_SATELLITE_TLE=y CONFIG_DV_TX=n CONFIG_MBE2400=n</code>. Keep DMR, P25, NXDN, resources and all other supported features identical. Supply both to the site
 generator with <code>--artwork-base DEFAULT.bin --satellite-image SATELLITE.bin</code>; it checks the embedded feature lists,
 version and artwork support, and publishes separate hashes. Verify both choices, installation, update and resource flows
-before publishing. The flasher automatically loads the matching prepared image; it does not accept an arbitrary
+before publishing. The DM32 flasher automatically loads the matching prepared image; it does not accept an arbitrary
 firmware file. Other custom selections cannot be installed on the static page. Show the stock firmware guidance and
 download link at the codec file picker only when the installer needs a codec source.</p>
 <p>Use the resource image builder with <code>--large-cjk</code> to include startup and small glyph-block CRCs. The startup table
@@ -153,11 +157,13 @@ the existing resource area. For ordinary updates the site reads the firmware ver
 on the radio. A matching resource image is retained without downloading it or backing it up. If a compatible
 image differs, the installer can use its verified download for the matching sectors and read only the differing
 sectors to create the existing restore ZIP. Verify the saved checksums of the sectors about to be written and
-check those sectors after writing. On installation, update, and resource restore, stage any affected resource header
-with its validity marker erased. Check the payload before programming the four-byte marker. An unchanged resource
-needs no rewrite. An incomplete write can use the saved backup for recovery. The original small layout still requires a full program and data backup
+check those sectors after writing. The original small layout still requires a full program and data backup
 before expansion. After reboot, the updater confirms the firmware release reported by the radio using the
 same probe that checks the codec.</p>
+<p>The installer and updater ask for authorization to prepare the resource and artwork areas at the start.
+Automatic storage migration also requires a complete backup verified against the connected radio and a
+matching copy read back from browser storage. The page offers those ZIPs for download in Backup and Restore.
+If browser storage is unavailable, the page waits for the owner to save the downloaded ZIP and confirm.</p>
 <p>If a required validation fails, correct it before publishing. If deployment or live verification fails, report the
 actual state and do not claim the update is live. A rollback must preserve the other channel and user data.</p>
 <p>Cloudflare Pages builds and deploys it (see <a href="#hosting">Hosting</a>):</p>
@@ -863,7 +869,7 @@ Sentry; the page then works the same and offers the download only.</p>
 	</article>
 	<aside class="doc-toc" aria-label="In questa pagina">
 		<p class="eyebrow">In questa pagina</p>
-		<ul><li class="l2"><a href="#chinese-firmware-publication">Chinese firmware publication</a></li><li class="l2"><a href="#serving-while-editing">Serving while editing</a></li><li class="l2"><a href="#hosting">Hosting</a></li><li class="l2"><a href="#sources">Sources</a></li><li class="l2"><a href="#the-screenshots-page">The Screenshots page</a></li><li class="l2"><a href="#screenshot-copies">Screenshot copies</a></li><li class="l2"><a href="#layout">Layout</a></li><li class="l2"><a href="#templates-and-design">Templates and design</a></li><li class="l2"><a href="#glossary">Glossary</a></li><li class="l2"><a href="#translating">Translating</a></li><li class="l3"><a href="#plurals-numbers-and-dates">Plurals, numbers and dates</a></li><li class="l3"><a href="#the-check">The check</a></li><li class="l3"><a href="#adding-a-language">Adding a language</a></li><li class="l3"><a href="#what-stays-english">What stays English</a></li><li class="l2"><a href="#radio-images">Radio images</a></li><li class="l2"><a href="#flasher-notices">Flasher notices</a></li><li class="l2"><a href="#error-logging-and-bug-reports">Error logging and bug reports</a></li></ul>
+		<ul><li class="l2"><a href="#dm32-publication">DM32 publication</a></li><li class="l2"><a href="#serving-while-editing">Serving while editing</a></li><li class="l2"><a href="#hosting">Hosting</a></li><li class="l2"><a href="#sources">Sources</a></li><li class="l2"><a href="#the-screenshots-page">The Screenshots page</a></li><li class="l2"><a href="#screenshot-copies">Screenshot copies</a></li><li class="l2"><a href="#layout">Layout</a></li><li class="l2"><a href="#templates-and-design">Templates and design</a></li><li class="l2"><a href="#glossary">Glossary</a></li><li class="l2"><a href="#translating">Translating</a></li><li class="l3"><a href="#plurals-numbers-and-dates">Plurals, numbers and dates</a></li><li class="l3"><a href="#the-check">The check</a></li><li class="l3"><a href="#adding-a-language">Adding a language</a></li><li class="l3"><a href="#what-stays-english">What stays English</a></li><li class="l2"><a href="#radio-images">Radio images</a></li><li class="l2"><a href="#flasher-notices">Flasher notices</a></li><li class="l2"><a href="#error-logging-and-bug-reports">Error logging and bug reports</a></li></ul>
 	</aside>
 </div>
 
@@ -873,10 +879,10 @@ Sentry; the page then works the same and offers the download only.</p>
 	<div class="wrap footer-row">
 		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.3 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T09:06Z">2026-12-08 09:06 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.3 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=caf742e8b1"></script>
+<script type="module" src="../../../static/js/site.js?v=d0d4c70cee"></script>
 
 </body>
 </html>

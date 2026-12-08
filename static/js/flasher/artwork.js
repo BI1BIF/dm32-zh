@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { concat, crc32, equal, le32, startsWith, u32le } from "./bytes.js?v=caf742e8b1";
+import { concat, crc32, equal, le32, startsWith, u32le } from "./bytes.js?v=d0d4c70cee";
 
 export const ART_WIDTH = 120, ART_HEIGHT = 160, ART_BYTES = ART_WIDTH * ART_HEIGHT / 4;
 export const ART_COLOR_BYTES = ART_BYTES + 6;
@@ -222,7 +222,7 @@ export function withBootDefaults(image, { mode, language, pixels }) {
 	return out;
 }
 
-export async function loadArtworkPixels(file, { wallpaper = false, colorBoot = false } = {}) {
+export async function loadArtworkPixels(file, { wallpaper = false, colorBoot = false, callsign = "" } = {}) {
 	if (file.size > 20 * 1024 * 1024) throw new ArtworkError("badArtwork");
 	const image = await createImageBitmap(file);
 	try {
@@ -235,6 +235,17 @@ export async function loadArtworkPixels(file, { wallpaper = false, colorBoot = f
 		ctx.fillStyle = "#000";
 		ctx.fillRect(0, 0, ART_WIDTH, ART_HEIGHT);
 		ctx.drawImage(image, (ART_WIDTH - w) / 2, (ART_HEIGHT - h) / 2, w, h);
+		if (callsign) {
+			let size = 18;
+			do { ctx.font = `bold ${size--}px monospace`; }
+			while (ctx.measureText(callsign).width > ART_WIDTH - 16 && size >= 7);
+			ctx.textAlign = "center";
+			ctx.textBaseline = "middle";
+			ctx.fillStyle = "#000";
+			ctx.fillRect(4, 125, ART_WIDTH - 8, 24);
+			ctx.fillStyle = "#fff";
+			ctx.fillText(callsign, ART_WIDTH / 2, 137);
+		}
 		const rgba = ctx.getImageData(0, 0, ART_WIDTH, ART_HEIGHT).data;
 		return colorBoot ? packBootColor(rgba) : wallpaper ? packWallpaper(rgba) : packGrayscale(rgba);
 	} finally {

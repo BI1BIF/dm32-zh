@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/artwork/">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=caf742e8b1">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/artwork/">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/artwork/">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/artwork/">
-<link rel="icon" href="../static/img/bi1bif-avatar.jpg?v=caf742e8b1" type="image/jpeg">
-<link rel="icon" href="../static/img/bi1bif-icon-32.png?v=caf742e8b1" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../static/img/bi1bif-touch-icon.png?v=caf742e8b1">
-<link rel="stylesheet" href="../static/css/tokens.css?v=caf742e8b1">
-<link rel="stylesheet" href="../static/css/site.css?v=caf742e8b1">
+<link rel="icon" href="../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
+<link rel="icon" href="../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
+<link rel="stylesheet" href="../static/css/tokens.css?v=d0d4c70cee">
+<link rel="stylesheet" href="../static/css/site.css?v=d0d4c70cee">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-artwork" data-root="../" data-home="../" data-gl-more="More">
@@ -50,7 +50,7 @@
 </header>
 <main id="main">
 <!-- SPDX-License-Identifier: MIT -->
-<section class="wrap section artwork-workspace" data-artwork data-board-names="DM-32|DM-32UV|dm32"
+<section class="wrap section artwork-workspace" data-artwork data-shell="clear" data-board-names="DM-32|DM-32UV|dm32"
 	data-idle="Turn on the radio and connect it with the programming cable." data-no-serial="Open this page in desktop Chrome or Edge to connect to the radio."
 	data-connecting="Connecting and reading pictures…" data-connected="DM32 connected. Both picture slots were read."
 	data-disconnecting="Disconnecting…" data-disconnected="Radio disconnected."
@@ -61,54 +61,193 @@
 	data-storage-check-failed="Image storage inspection failed. Check the connection." data-storage-boot="Boot" data-storage-home="Wallpaper"
 	data-candidate-checked="Inspection complete: B=blank, O=image marker, U=other data; N=native marker." data-candidate-banks="Candidate" data-native-header="Native header"
 	data-reading="Reading pictures…" data-read-done="Both picture slots were read." data-read-failed="Could not verify the pictures. Check the connection and read again."
-	data-preparing="Preparing the preview…" data-ready="Preview ready. Select Write to radio to apply it." data-bad-artwork="This image could not be opened. Choose a PNG, JPEG or WebP up to 20 MB."
+	data-preparing="Preparing the preview…" data-ready="Preview ready. Select Write to radio to apply it." data-ready-offline="Preview ready. Connect the radio to write it." data-bad-artwork="This image could not be opened. Choose a PNG, JPEG or WebP up to 20 MB."
 	data-writing="Writing and verifying the picture…" data-write-failed="Could not confirm the write. Reconnect and read the picture before trying again."
 	data-boot-saved="Boot image saved and verified. It will appear at the next startup." data-wall-saved="Wallpaper saved and verified. Return to Home to see it." data-removed="Default restored and verified."
 	data-pending="Local preview" data-on-radio="Image stored on the radio"
 	data-default-image="Using the firmware default" data-unread="Waiting to read">
-	<h1>Boot image and wallpaper</h1>
-	<p class="lead">Connect your DM32 with its programming cable to read or replace the pictures stored on the radio.</p>
-	<p>Online artwork requires a DM32 Chinese Edition build with picture transfer support. <a href="../flash/index.html">Install</a></p>
-	<div class="actions">
-		<button class="btn btn-primary" data-connect type="button" disabled>Connect DM32</button>
-		<button class="btn" data-disconnect type="button" hidden>Disconnect</button>
-		<button class="btn" data-read type="button" disabled>Reload and show the pictures on the radio</button>
-		<button class="btn" data-inspect type="button" disabled>Inspect image storage (read only)</button>
-		<button class="btn" data-inspect-candidate type="button" disabled>Inspect candidate space (read only)</button>
+	<header class="page-head">
+		<h1>Boot image and wallpaper</h1>
+		<p class="lead">Connect your DM32 with its programming cable to read or replace the pictures stored on the radio.</p>
+	</header>
+	<div class="panel artwork-connection">
+		<div class="actions">
+			<button class="btn btn-primary" data-connect type="button" disabled>Connect DM32</button>
+			<button class="btn" data-disconnect type="button" hidden>Disconnect</button>
+			<button class="btn" data-read type="button" disabled>Reload and show the pictures on the radio</button>
+		</div>
+		<p class="small artwork-status" role="status" aria-live="polite">Turn on the radio and connect it with the programming cable.</p>
+		<details class="artwork-diagnostics small">
+			<summary>Picture storage diagnostics</summary>
+			<div class="actions">
+				<button class="btn" data-inspect type="button" disabled>Inspect image storage (read only)</button>
+				<button class="btn" data-inspect-candidate type="button" disabled>Inspect candidate space (read only)</button>
+			</div>
+			<p class="muted">Online artwork requires a DM32 Chinese Edition build with picture transfer support. <a href="../flash/index.html">Install</a></p>
+		</details>
 	</div>
-	<p class="small artwork-status" role="status" aria-live="polite">Turn on the radio and connect it with the programming cable.</p>
 	<p class="small muted" data-boot-legacy hidden>This firmware stores boot images in grayscale. Re-upload the original image after updating to a build with color boot images.</p>
 	<p class="small muted" data-wallpaper-legacy hidden>Update the radio firmware to write color wallpaper. After updating, select the original color image again.</p>
 	<div class="artwork-choices">
+		<div class="artwork-tabs" role="tablist" aria-label="Boot image and wallpaper">
+			<button class="btn" type="button" id="artwork-boot-tab" data-slot-tab role="tab" aria-selected="true" aria-controls="artwork-boot-panel">Boot image</button>
+			<button class="btn" type="button" id="artwork-wall-tab" data-slot-tab role="tab" aria-selected="false" aria-controls="artwork-wall-panel" tabindex="-1">Home wallpaper</button>
+		</div>
 		<!-- SPDX-License-Identifier: MIT -->
-<section data-slot>
-	<h2>Boot image</h2>
-	<p class="small muted">Displayed in color across the panel the next time the radio starts.</p>
-	<div class="artwork-preview">
-		<canvas width="120" height="160" role="img" aria-label="Boot image" hidden></canvas>
-		<span data-empty class="small muted">No preview</span>
+<section class="panel artwork-editor" id="artwork-boot-panel" role="tabpanel" aria-labelledby="artwork-boot-tab" data-slot>
+	<div class="artwork-source">
+		<div class="artwork-source-actions">
+			<button class="btn" data-presets type="button" aria-expanded="true" aria-controls="artwork-boot-presets" disabled>Built-in pictures</button>
+			<button class="btn" data-choose type="button" aria-describedby="artwork-boot-input-hint" disabled>Choose a local picture</button>
+			<input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+		</div>
+		<div class="artwork-gallery" id="artwork-boot-presets" data-gallery>
+			<div class="artwork-preset-grid">
+				<button class="artwork-preset" type="button" data-preset="signal" aria-pressed="false">
+					<img src="../static/img/artwork-presets/signal.png" alt="" width="240" height="320" loading="lazy">
+					<span>Radio waves · Cyan</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="summit" aria-pressed="false">
+					<img src="../static/img/artwork-presets/summit.png" alt="" width="240" height="320" loading="lazy">
+					<span>Mountain sunrise · Green and gold</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="orbit" aria-pressed="false">
+					<img src="../static/img/artwork-presets/orbit.png" alt="" width="240" height="320" loading="lazy">
+					<span>Planet orbit · Violet</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="ink" aria-pressed="false">
+					<img src="../static/img/artwork-presets/ink.png" alt="" width="240" height="320" loading="lazy">
+					<span>Ink mountains · Monochrome</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="retro" aria-pressed="false">
+					<img src="../static/img/artwork-presets/retro.png" alt="" width="240" height="320" loading="lazy">
+					<span>Vintage dial · Amber</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="tide" aria-pressed="false">
+					<img src="../static/img/artwork-presets/tide.png" alt="" width="240" height="320" loading="lazy">
+					<span>Moonlit sea · Teal</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="palace" aria-pressed="false">
+					<img src="../static/img/artwork-presets/palace.png" alt="" width="240" height="320" loading="lazy">
+					<span>Imperial palace · Vermilion and gold</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="jade" aria-pressed="false">
+					<img src="../static/img/artwork-presets/jade.png" alt="" width="240" height="320" loading="lazy">
+					<span>Chinese landscape · Blue and green</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="bamboo" aria-pressed="false">
+					<img src="../static/img/artwork-presets/bamboo.png" alt="" width="240" height="320" loading="lazy">
+					<span>Moonlit bamboo · Indigo and jade</span>
+				</button>
+			</div>
+		</div>
+		<p class="small muted" id="artwork-boot-input-hint">Recommended: a 240 × 320 pixel portrait image (3:4). Supports PNG, JPG/JPEG, and WebP up to 20 MB. Other aspect ratios are center-cropped. Images are stored at 120 × 160 pixels.</p>
+		<div class="artwork-callsign" data-preset-controls hidden>
+			<label>Callsign (optional) <input data-callsign type="text" maxlength="16" placeholder="BI1BIF" spellcheck="false" autocomplete="off" aria-describedby="artwork-boot-callsign-hint" disabled></label>
+			<p class="small muted" id="artwork-boot-callsign-hint">Up to 16 characters: A–Z, 0–9, / and -. Automatically capitalized, sized and centered. Leave blank for the picture alone. Preview is local; writing requires a connected radio.</p>
+		</div>
 	</div>
-	<p class="small" data-state>Waiting to read</p>
-	<label>Choose a picture <input type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="artwork-boot-input-hint" disabled></label>
-	<p class="small muted" id="artwork-boot-input-hint">Recommended: a 240 × 320 pixel portrait image (3:4). Supports PNG, JPG/JPEG, and WebP up to 20 MB. Other aspect ratios are center-cropped. Images are stored at 120 × 160 pixels.</p>
-	<div class="actions">
+	<div class="artwork-preview-box">
+		<div class="artwork-preview">
+			<div class="hero-radio">
+				<img class="hero-radio-shell artwork-shell-clear" src="../static/img/dm32-zh/clear-shell.webp" width="1024" height="1536" alt="">
+				<img class="hero-radio-shell artwork-shell-black" src="../static/img/dm32-zh/black-shell.webp" width="1024" height="1536" alt="" loading="lazy">
+				<div class="hero-radio-screen artwork-screen" data-screen-kind="boot" role="img"
+					aria-label="Boot image" aria-describedby="artwork-boot-state">
+					<img class="artwork-screen-default" src="../static/img/dm32-zh/boot-dm32.png" width="240" height="320" alt="">
+					<canvas width="120" height="160" aria-hidden="true" hidden></canvas>
+				</div>
+			</div>
+		</div>
+		<div class="artwork-shell-options" role="group" aria-label="Case color">
+			<span class="small muted" aria-hidden="true">Case color</span>
+			<button class="btn" data-case="clear" type="button" aria-pressed="true">Clear</button>
+			<button class="btn" data-case="black" type="button" aria-pressed="false">Black</button>
+		</div>
+	</div>
+	<span data-state id="artwork-boot-state" hidden>Waiting to read</span>
+	<div class="actions artwork-write-actions">
 		<button class="btn btn-primary" data-write type="button" disabled>Write to radio</button>
+		<button class="btn btn-quiet" data-discard-preview type="button" hidden>Discard preview</button>
 		<button class="btn" data-clear type="button" disabled>Restore default</button>
 	</div>
 </section>
 <!-- SPDX-License-Identifier: MIT -->
-<section data-slot>
-	<h2>Home wallpaper</h2>
-	<p class="small muted">Muted colors sit behind Home screen information. Preview uses a dark background.</p>
-	<div class="artwork-preview">
-		<canvas width="120" height="160" role="img" aria-label="Home wallpaper" hidden></canvas>
-		<span data-empty class="small muted">No preview</span>
+<section class="panel artwork-editor" id="artwork-wall-panel" role="tabpanel" aria-labelledby="artwork-wall-tab" data-slot hidden>
+	<div class="artwork-source">
+		<div class="artwork-source-actions">
+			<button class="btn" data-presets type="button" aria-expanded="true" aria-controls="artwork-wall-presets" disabled>Built-in pictures</button>
+			<button class="btn" data-choose type="button" aria-describedby="artwork-wall-input-hint" disabled>Choose a local picture</button>
+			<input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+		</div>
+		<div class="artwork-gallery" id="artwork-wall-presets" data-gallery>
+			<div class="artwork-preset-grid">
+				<button class="artwork-preset" type="button" data-preset="signal" aria-pressed="false">
+					<img src="../static/img/artwork-presets/signal.png" alt="" width="240" height="320" loading="lazy">
+					<span>Radio waves · Cyan</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="summit" aria-pressed="false">
+					<img src="../static/img/artwork-presets/summit.png" alt="" width="240" height="320" loading="lazy">
+					<span>Mountain sunrise · Green and gold</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="orbit" aria-pressed="false">
+					<img src="../static/img/artwork-presets/orbit.png" alt="" width="240" height="320" loading="lazy">
+					<span>Planet orbit · Violet</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="ink" aria-pressed="false">
+					<img src="../static/img/artwork-presets/ink.png" alt="" width="240" height="320" loading="lazy">
+					<span>Ink mountains · Monochrome</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="retro" aria-pressed="false">
+					<img src="../static/img/artwork-presets/retro.png" alt="" width="240" height="320" loading="lazy">
+					<span>Vintage dial · Amber</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="tide" aria-pressed="false">
+					<img src="../static/img/artwork-presets/tide.png" alt="" width="240" height="320" loading="lazy">
+					<span>Moonlit sea · Teal</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="palace" aria-pressed="false">
+					<img src="../static/img/artwork-presets/palace.png" alt="" width="240" height="320" loading="lazy">
+					<span>Imperial palace · Vermilion and gold</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="jade" aria-pressed="false">
+					<img src="../static/img/artwork-presets/jade.png" alt="" width="240" height="320" loading="lazy">
+					<span>Chinese landscape · Blue and green</span>
+				</button>
+				<button class="artwork-preset" type="button" data-preset="bamboo" aria-pressed="false">
+					<img src="../static/img/artwork-presets/bamboo.png" alt="" width="240" height="320" loading="lazy">
+					<span>Moonlit bamboo · Indigo and jade</span>
+				</button>
+			</div>
+		</div>
+		<p class="small muted" id="artwork-wall-input-hint">Recommended: a 240 × 320 pixel portrait image (3:4). Supports PNG, JPG/JPEG, and WebP up to 20 MB. Other aspect ratios are center-cropped. Images are stored at 120 × 160 pixels.</p>
+		<div class="artwork-callsign" data-preset-controls hidden>
+			<label>Callsign (optional) <input data-callsign type="text" maxlength="16" placeholder="BI1BIF" spellcheck="false" autocomplete="off" aria-describedby="artwork-wall-callsign-hint" disabled></label>
+			<p class="small muted" id="artwork-wall-callsign-hint">Up to 16 characters: A–Z, 0–9, / and -. Automatically capitalized, sized and centered. Leave blank for the picture alone. Preview is local; writing requires a connected radio.</p>
+		</div>
 	</div>
-	<p class="small" data-state>Waiting to read</p>
-	<label>Choose a picture <input type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="artwork-wall-input-hint" disabled></label>
-	<p class="small muted" id="artwork-wall-input-hint">Recommended: a 240 × 320 pixel portrait image (3:4). Supports PNG, JPG/JPEG, and WebP up to 20 MB. Other aspect ratios are center-cropped. Images are stored at 120 × 160 pixels.</p>
-	<div class="actions">
+	<div class="artwork-preview-box">
+		<div class="artwork-preview">
+			<div class="hero-radio">
+				<img class="hero-radio-shell artwork-shell-clear" src="../static/img/dm32-zh/clear-shell.webp" width="1024" height="1536" alt="">
+				<img class="hero-radio-shell artwork-shell-black" src="../static/img/dm32-zh/black-shell.webp" width="1024" height="1536" alt="" loading="lazy">
+				<div class="hero-radio-screen artwork-screen" data-screen-kind="wall" role="img"
+					aria-label="Home wallpaper" aria-describedby="artwork-wall-state">
+					<img class="artwork-screen-default" src="../static/img/dm32-zh/boot-dm32.png" width="240" height="320" alt="">
+					<canvas width="120" height="160" aria-hidden="true" hidden></canvas>
+				</div>
+			</div>
+		</div>
+		<div class="artwork-shell-options" role="group" aria-label="Case color">
+			<span class="small muted" aria-hidden="true">Case color</span>
+			<button class="btn" data-case="clear" type="button" aria-pressed="true">Clear</button>
+			<button class="btn" data-case="black" type="button" aria-pressed="false">Black</button>
+		</div>
+	</div>
+	<span data-state id="artwork-wall-state" hidden>Waiting to read</span>
+	<div class="actions artwork-write-actions">
 		<button class="btn btn-primary" data-write type="button" disabled>Write to radio</button>
+		<button class="btn btn-quiet" data-discard-preview type="button" hidden>Discard preview</button>
 		<button class="btn" data-clear type="button" disabled>Restore default</button>
 	</div>
 </section>
@@ -122,10 +261,10 @@
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.3 · <a href="../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T09:06Z">2026-12-08 09:06 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.3 · <a href="../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../static/js/site.js?v=caf742e8b1"></script>
-<script type="module" src="../static/js/artwork-page.js?v=caf742e8b1"></script>
+<script type="module" src="../static/js/site.js?v=d0d4c70cee"></script>
+<script type="module" src="../static/js/artwork-page.js?v=d0d4c70cee"></script>
 </body>
 </html>

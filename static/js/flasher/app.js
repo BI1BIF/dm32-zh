@@ -17,51 +17,52 @@
 // on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already runs RadioFoundry, #sim for the
 // first radio on stock firmware. The fake is built from the board's data.
 
-import { hex, sha256, toHex, fromHex, startsWith, sleep, crc32 } from "./bytes.js?v=caf742e8b1";
-import { unzip } from "./zip.js?v=caf742e8b1";
-import * as stockfw from "./stockfw.js?v=caf742e8b1";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=caf742e8b1";
-import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=caf742e8b1";
-import { confirmNoCodec } from "./nocodec.js?v=caf742e8b1";
-import { makePlan, KEEP, MERGE } from "./plan.js?v=caf742e8b1";
-import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=caf742e8b1";
-import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=caf742e8b1";
-import { verify, segments, forDevBuild } from "./manifest.js?v=caf742e8b1";
-import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=caf742e8b1";
-import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=caf742e8b1";
-import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=caf742e8b1";
-import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=caf742e8b1";
-import { Selection, dm32UpdateProfile, dm32ProfileRemoves } from "./select.js?v=caf742e8b1";
-import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=caf742e8b1";
-import { tooBig } from "./buildfit.js?v=caf742e8b1";
-import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=caf742e8b1";
-import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=caf742e8b1";
-import { readBootKey } from "./bootkey.js?v=caf742e8b1";
-import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=caf742e8b1";
-import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=caf742e8b1";
-import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=caf742e8b1";
-import { stepHistory } from "./stephistory.js?v=caf742e8b1";
-import * as c7ui from "./c7000ui.js?v=caf742e8b1";
-import { variantWarning, variantVerdict } from "./iapui.js?v=caf742e8b1";
-import { groups as variantGroups } from "./variant.js?v=caf742e8b1";
-import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=caf742e8b1";
-import { APP_ENTRY } from "./iap.js?v=caf742e8b1";
-import { slotBytes, locateCodec } from "./c7000.js?v=caf742e8b1";
-import { Stub, StubError } from "./stub.js?v=caf742e8b1";
-import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=caf742e8b1";
-import { f4LoaderReader } from "./readers.js?v=caf742e8b1";
-import * as openfw from "./openfw.js?v=caf742e8b1";
-import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=caf742e8b1";
-import * as diag from "../diag.js?v=caf742e8b1";
-import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=caf742e8b1";
-import * as adapter from "./adapter.js?v=caf742e8b1";
-import * as crumbs from "./trail.js?v=caf742e8b1";
-import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=caf742e8b1";
-import { showBetaNotice } from "./beta.js?v=caf742e8b1";
-import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=caf742e8b1";
-import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=caf742e8b1";
-import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=caf742e8b1";
-import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=caf742e8b1";
+import { hex, sha256, toHex, fromHex, startsWith, sleep, crc32 } from "./bytes.js?v=d0d4c70cee";
+import { unzip } from "./zip.js?v=d0d4c70cee";
+import * as stockfw from "./stockfw.js?v=d0d4c70cee";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=d0d4c70cee";
+import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=d0d4c70cee";
+import { confirmNoCodec } from "./nocodec.js?v=d0d4c70cee";
+import { makePlan, KEEP, MERGE } from "./plan.js?v=d0d4c70cee";
+import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=d0d4c70cee";
+import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=d0d4c70cee";
+import { verify, segments, forDevBuild } from "./manifest.js?v=d0d4c70cee";
+import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=d0d4c70cee";
+import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=d0d4c70cee";
+import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=d0d4c70cee";
+import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=d0d4c70cee";
+import { Selection, dm32UpdateProfile, dm32ProfileRemoves } from "./select.js?v=d0d4c70cee";
+import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=d0d4c70cee";
+import { tooBig } from "./buildfit.js?v=d0d4c70cee";
+import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=d0d4c70cee";
+import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=d0d4c70cee";
+import { ARTWORK_PRESETS, loadPresetPixels, normalizeCallsign } from "./artwork-presets.js?v=d0d4c70cee";
+import { readBootKey } from "./bootkey.js?v=d0d4c70cee";
+import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=d0d4c70cee";
+import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=d0d4c70cee";
+import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=d0d4c70cee";
+import { stepHistory } from "./stephistory.js?v=d0d4c70cee";
+import * as c7ui from "./c7000ui.js?v=d0d4c70cee";
+import { variantWarning, variantVerdict } from "./iapui.js?v=d0d4c70cee";
+import { groups as variantGroups } from "./variant.js?v=d0d4c70cee";
+import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=d0d4c70cee";
+import { APP_ENTRY } from "./iap.js?v=d0d4c70cee";
+import { slotBytes, locateCodec } from "./c7000.js?v=d0d4c70cee";
+import { Stub, StubError } from "./stub.js?v=d0d4c70cee";
+import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=d0d4c70cee";
+import { f4LoaderReader } from "./readers.js?v=d0d4c70cee";
+import * as openfw from "./openfw.js?v=d0d4c70cee";
+import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=d0d4c70cee";
+import * as diag from "../diag.js?v=d0d4c70cee";
+import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=d0d4c70cee";
+import * as adapter from "./adapter.js?v=d0d4c70cee";
+import * as crumbs from "./trail.js?v=d0d4c70cee";
+import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=d0d4c70cee";
+import { showBetaNotice } from "./beta.js?v=d0d4c70cee";
+import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=d0d4c70cee";
+import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=d0d4c70cee";
+import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=d0d4c70cee";
+import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=d0d4c70cee";
 
 // ---------------------------------------------------------------------------------------------------------------
 // strings and DOM
@@ -1250,12 +1251,41 @@ const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "CJK_RESOURCE", "UI_RESPONS
 
 function bootChoiceView(available, redraw) {
 	const profile = S.bootProfile;
+	const updatePreset = async (id, callsign, typing = false) => {
+		const pending = { mode: "custom", preset: id, callsign, pixels: null, name: "" };
+		S.bootProfile = pending;
+		const restoreFocus = () => {
+			const input = document.getElementById("boot-preset-callsign");
+			if (typing && input) { input.focus(); input.setSelectionRange(callsign.length, callsign.length); }
+		};
+		redraw();
+		restoreFocus();
+		const field = document.getElementById("boot-preset-callsign");
+		try {
+			const pixels = await loadPresetPixels(id, callsign, { colorBoot: true });
+			if (S.bootProfile !== pending) return;
+			S.bootProfile = { ...pending, pixels };
+		} catch {
+			if (S.bootProfile !== pending) return;
+			S.bootProfile = { ...pending, failed: true };
+		}
+		if (!field?.isConnected) return;
+		typing = document.activeElement?.id === "boot-preset-callsign";
+		redraw();
+		restoreFocus();
+	};
 	const choose = h("select", { onchange: (e) => {
-		S.bootProfile = { ...profile, mode: e.target.value };
+		if (e.target.value.startsWith("preset:")) {
+			updatePreset(e.target.value.slice(7), profile.callsign || "");
+			return;
+		}
+		S.bootProfile = { ...profile, mode: e.target.value,
+			...(profile.preset ? { preset: null, pixels: null, name: "" } : {}) };
 		redraw();
 	} }, ["fork", "upstream", "custom"].map((mode) => h("option", {
-		value: mode, selected: profile.mode === mode, disabled: mode !== "fork" && !available,
-	}, t(`flash.boot_choice.${mode}`))));
+		value: mode, selected: !profile.preset && profile.mode === mode, disabled: mode !== "fork" && !available,
+	}, t(`flash.boot_choice.${mode}`))), h("optgroup", { label: t("artwork.presets") }, ARTWORK_PRESETS.map((id) =>
+		h("option", { value: `preset:${id}`, selected: profile.preset === id, disabled: !available }, t(`artwork.preset.${id}`)))));
 	const canvas = profile.mode === "custom" && profile.pixels ? h("canvas", {
 		width: ART_WIDTH, height: ART_HEIGHT, "aria-label": t("flash.boot_choice.custom"),
 	}) : null;
@@ -1265,7 +1295,14 @@ function bootChoiceView(available, redraw) {
 	return h("div", { class: "boot-options" },
 		h("label", {}, h("b", {}, t("flash.boot_choice.title")), " ", choose),
 		h("p", { class: "small muted" }, t(available ? "flash.boot_choice.help" : "flash.boot_choice.needs")),
-		profile.mode === "custom" ? h("label", {}, t("flash.boot_choice.upload"), " ",
+		profile.preset ? h("div", { class: "preset-controls" },
+			h("label", {}, t("artwork.callsign"), h("input", { id: "boot-preset-callsign", type: "text", value: profile.callsign || "",
+				maxlength: 16, placeholder: "BI1BIF", spellcheck: "false", autocomplete: "off", "aria-describedby": "boot-callsign-hint",
+				oninput: (e) => updatePreset(profile.preset, normalizeCallsign(e.target.value), true) })),
+			h("p", { id: "boot-callsign-hint", class: "small muted" }, t("artwork.callsign_hint")),
+			!profile.pixels ? h("p", { role: profile.failed ? "alert" : "status", class: "small" },
+				t(profile.failed ? "flash.boot_choice.bad_image" : "artwork.preparing")) : null) : null,
+		profile.mode === "custom" && !profile.preset ? h("label", {}, t("flash.boot_choice.upload"), " ",
 			h("input", { type: "file", accept: "image/png,image/jpeg,image/webp", "aria-describedby": "boot-input-hint", onchange: async (e) => {
 				const file = e.target.files[0];
 				if (!file) return;
@@ -1354,7 +1391,8 @@ function buildView() {
 		const full = sel.matches(startCode) === "full";
 		const match = !S.customPicked && full ? "full" : null;
 		if (!sel.on.has("UI_ARTWORK") && S.bootProfile.mode !== "fork")
-			S.bootProfile = { ...S.bootProfile, mode: "fork" };
+			S.bootProfile = S.bootProfile.preset ? { mode: "fork", pixels: null, name: "" }
+				: { ...S.bootProfile, mode: "fork" };
 		// an image built for another selection no longer applies
 		if (S.firmware?.selection && S.firmware.selection !== selectionKey(sel)) S.firmware = null;
 		if (S.firmware?.localSelection && S.firmware.localSelection !== localSelectionKey(sel)) S.firmware = null;
