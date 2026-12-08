@@ -1,0 +1,930 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMR modem behavior and the `dmr_modem` HAL contract · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="DMR modem behavior and the `dmr_modem` HAL contract · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/dmr-modem.html">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=c30925b861">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/dmr-modem.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/dmr-modem.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/dmr-modem.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/dmr-modem.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/dmr-modem.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=c30925b861" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=c30925b861" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=c30925b861">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=c30925b861">
+<link rel="stylesheet" href="../../../static/css/site.css?v=c30925b861">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../it/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principale">
+			<a href="../../../it/index.html">Home</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/tools/index.html">Strumenti web</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/spec/dmr-modem.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/dmr-modem.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/dmr-modem.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/dmr-modem.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifiche">
+		<p class="eyebrow"><a href="../../../it/docs/index.html">Documentazione</a> / Specifiche</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html">D-STAR and System Fusion voice</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html" aria-current="page">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Questa pagina non è ancora tradotta; è mostrata in inglese.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<h1 id="dmr-modem-behavior-and-the-dmr_modem-hal-contract">DMR modem behavior and the <code>dmr_modem</code> HAL contract</h1>
+<p>What a fresh <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> <abbr class="gl" tabindex="0" title="The conventional DMR tier of the standard (TS 102 361-2): repeaters and direct mode without trunking." data-more="../dev/glossary.html#t-tier-ii">Tier II</abbr> stack must do on top of any baseband modem (Hongrui <abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr>, <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr>, HR_C5000, a
+future software modem), and the interface a modem driver offers it. Protocol facts are from <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS</abbr> 102 361-1 (air
+interface), -2 (voice and generic services) and -3 (packet data); clause numbers are given where useful. Modem
+facts come from <code>modem-hrc6000.md</code> (HR_C6000) and <code>modem-hrc7000.md</code> (HR_C7000), and are marked as such. Which radios
+carry which modem, and what has been checked on each, is in <a href="../feature-matrix.html">feature-matrix.md</a>.</p>
+<p>Terms: <strong>slot</strong> = one 30 ms <abbr class="gl" tabindex="0" title="Time division multiple access. A DMR channel carries two conversations by alternating them in 30 ms slots." data-more="../dev/glossary.html#t-tdma">TDMA</abbr> timeslot; <strong>frame</strong> = two slots (60 ms); <strong>superframe</strong> = six voice bursts A-F on
+one slot (360 ms); <strong>inbound</strong> = <abbr class="gl" tabindex="0" title="Mobile station: the radio, as opposed to the base station (BS)." data-more="../dev/glossary.html#t-ms">MS</abbr> to <abbr class="gl" tabindex="0" title="Base station: the repeater or modem side of a DMR link, as opposed to the radio (MS)." data-more="../dev/glossary.html#t-bs">BS</abbr> (repeater input); <strong>outbound</strong> = BS to MS; <strong><abbr class="gl" tabindex="0" title="DMR through a repeater, which receives on one frequency and transmits on another. The standard calls it RMO." data-more="../dev/glossary.html#t-repeater-mode">RMO</abbr></strong> = through a repeater,
+<strong><abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">DMO</abbr></strong> = direct mode (no repeater).</p>
+<hr />
+<h2 id="1-air-interface-facts-the-stack-relies-on">1. Air interface facts the stack relies on</h2>
+<h3 id="11-physical-layer-ts-102-361-1-clause-10">1.1 Physical layer (TS 102 361-1 clause 10)</h3>
+<ul>
+<li>4FSK, 4800 symbols/s, 9600 bit/s gross, 12.5 kHz channel. Deviation +-648 / +-1944 Hz (dibits 01/00/10/11 map to
++3, +1, -1, -3).</li>
+<li>One slot carries one burst: 264 bits (27.5 ms) plus 2.5 ms that is either the <abbr class="gl" tabindex="0" title="Common announcement channel: 24 bits ahead of each burst a repeater sends. It carries the slot number and short link control." data-more="../dev/glossary.html#t-cach">CACH</abbr> (<abbr class="gl" tabindex="0" title="Base station: the repeater or modem side of a DMR link, as opposed to the radio (MS)." data-more="../dev/glossary.html#t-bs">BS</abbr> outbound, 24 bits) or guard
+time for the <abbr class="gl" tabindex="0" title="Power amplifier: the stage that boosts the transmit signal to the output power." data-more="../dev/glossary.html#t-pa">PA</abbr> ramp (<abbr class="gl" tabindex="0" title="Mobile station: the radio, as opposed to the base station (BS)." data-more="../dev/glossary.html#t-ms">MS</abbr> inbound, and <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">direct mode</abbr>).</li>
+<li>The modem does symbol timing, sync search, burst framing and <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr>. The stack never handles symbols.</li>
+</ul>
+<h3 id="12-burst-layout-clause-42-6">1.2 Burst layout (clause 4.2, 6)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Burst</th>
+<th>First half</th>
+<th>Middle 48 bits</th>
+<th>Second half</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voice with sync (burst A)</td>
+<td>108 bits <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr></td>
+<td>voice sync</td>
+<td>108 bits AMBE</td>
+</tr>
+<tr>
+<td>Voice with embedded signaling (B-F)</td>
+<td>108 bits AMBE</td>
+<td>8 <abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr> + 32 embedded signaling + 8 EMB</td>
+<td>108 bits AMBE</td>
+</tr>
+<tr>
+<td>Data / control</td>
+<td>98 bits info</td>
+<td>10 slot type + 48 data sync + 10 slot type</td>
+<td>98 bits info</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Voice payload: 216 bits = three 72-bit AMBE+2 frames (20 ms each, with their FEC). The modem drivers exchange it as
+27 bytes.</li>
+<li>Slot type: <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr> (4) + data type (4) + Golay(20,8) parity.</li>
+<li>EMB: color code (4), <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI</abbr> (1), <abbr class="gl" tabindex="0" title="Link control start/stop: the 2-bit field of a burst&#x27;s embedded signaling that says which fragment it carries." data-more="../dev/glossary.html#t-lcss">LCSS</abbr> (2), QR(16,7) parity. This PI is the pre-emption and power control indicator
+(clause 9.3.2): set with a single fragment, the embedded field carries a reverse channel (<abbr class="gl" tabindex="0" title="Reverse channel: signaling the receiver sends back to the transmitter during a call, in space the burst leaves free." data-more="../dev/glossary.html#t-rc">RC</abbr>) in place of
+<abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">embedded LC</abbr> (6.4.2). It is not privacy.</li>
+<li>Data info: 196 bits = <abbr class="gl" tabindex="0" title="Block product turbo code: the error correction on DMR headers and control blocks." data-more="../dev/glossary.html#t-bptc">BPTC</abbr>(196,96) for 96-bit payloads (rate 1/2, headers, <abbr class="gl" tabindex="0" title="Control signaling block: a one-burst DMR message for signaling such as call alert, radio check and Tier III control." data-more="dmr-data.html">CSBK</abbr>, LC), trellis rate 3/4 for 144-bit
+payloads, no FEC for 192-bit rate 1 payloads (rate 1 fails on any single bit error).</li>
+</ul>
+<h3 id="13-sync-patterns-clause-911">1.3 Sync patterns (clause 9.1.1)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Voice</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BS</td>
+<td>755FD7DF75F7</td>
+<td>DFF57D75DF5D</td>
+</tr>
+<tr>
+<td>MS</td>
+<td>7F7D5DD57DFD</td>
+<td>D5D7F77FD757</td>
+</tr>
+<tr>
+<td>TDMA direct mode TS1</td>
+<td>5D577F7757FF</td>
+<td>F7FDD5DDFD55</td>
+</tr>
+<tr>
+<td>TDMA direct mode TS2</td>
+<td>7DFFD5F55D5F</td>
+<td>D7557F5FF7F5</td>
+</tr>
+<tr>
+<td>RC (MS)</td>
+<td>77D55F7DFD77</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The receiver must accept MS, BS and both direct mode sync families (and say which one it heard): BS sync means a
+repeater's outbound; MS sync is used both inbound to a repeater and, by most radios, in simplex; <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS1</abbr>/TS2 sync is
+<abbr class="gl" tabindex="0" title="Time division multiple access. A DMR channel carries two conversations by alternating them in 30 ms slots." data-more="../dev/glossary.html#t-tdma">TDMA</abbr> direct mode (dual capacity direct mode, <abbr class="gl" tabindex="0" title="Dual Capacity Direct Mode: Motorola&#x27;s direct mode that carries two calls on one frequency, one per timeslot." data-more="../dev/glossary.html#t-dcdm">DCDM</abbr>, and some <abbr class="gl" tabindex="0" title="Single frequency repeater. It repeats a call from one timeslot on the other timeslot of the same frequency. In MMDVM SFR the hotspot repeats, turned on by its host. In standalone SFR a channel set up in the codeplug repeats on its own, or talks through one." data-more="sfr.html">SFR</abbr> framings).</p>
+<h3 id="14-data-types-slot-type-clause-936">1.4 Data types (slot type, clause 9.3.6)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>DT</th>
+<th>Burst</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>PI header</td>
+<td>96 bits (privacy)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>voice LC header</td>
+<td>72-bit LC + RS(12,9) with mask 0x969696</td>
+</tr>
+<tr>
+<td>2</td>
+<td>terminator with LC</td>
+<td>72-bit LC + RS(12,9) with mask 0x999999</td>
+</tr>
+<tr>
+<td>3</td>
+<td>CSBK</td>
+<td>80 bits + CRC-16 mask 0xA5A5</td>
+</tr>
+<tr>
+<td>4 / 5</td>
+<td><abbr class="gl" tabindex="0" title="Multi block control: a DMR signaling message that spans several bursts." data-more="../dev/glossary.html#t-mbc">MBC</abbr> header / continuation</td>
+<td>80 bits + CRC-16 mask 0xAAAA (last block: <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> over the whole MBC)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>data header</td>
+<td>80 bits + CRC-16 mask 0xCCCC</td>
+</tr>
+<tr>
+<td>7</td>
+<td>rate 1/2 data</td>
+<td>96 bits</td>
+</tr>
+<tr>
+<td>8</td>
+<td>rate 3/4 data</td>
+<td>144 bits</td>
+</tr>
+<tr>
+<td>9</td>
+<td>idle</td>
+<td>96 bits</td>
+</tr>
+<tr>
+<td>10</td>
+<td>rate 1 data</td>
+<td>192 bits</td>
+</tr>
+<tr>
+<td>11</td>
+<td>unified single block data</td>
+<td>96 bits</td>
+</tr>
+<tr>
+<td>12-15</td>
+<td>reserved</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>PI header CRC mask: 0x6969.</p>
+<h3 id="15-full-lc-ts-102-361-2-clause-711">1.5 Full LC (TS 102 361-2 clause 7.1.1)</h3>
+<p>Nine bytes: <abbr class="gl" tabindex="0" title="Full link control opcode: the field of a link control message that says its kind." data-more="../dev/glossary.html#t-flco">FLCO</abbr> + <abbr class="gl" tabindex="0" title="Protect flag: the bit in link control that marks a protected (encrypted) call." data-more="../dev/glossary.html#t-pf">PF</abbr> (byte 0: protect flag bit 7, FLCO bits 5-0), <abbr class="gl" tabindex="0" title="Feature set ID: the byte that says whether a message is standard or manufacturer specific." data-more="../dev/glossary.html#t-fid">FID</abbr> (byte 1), service options (byte 2), destination
+(bytes 3-5), source (bytes 6-8). FLCO 0 = group voice, 3 = unit to unit (private). Service options: bit 7 emergency,
+bit 6 privacy, bit 3 broadcast, bit 2 open voice call mode, bits 1-0 priority. Embedded data uses other FLCOs: 4 talker
+alias header, 5-7 <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr> blocks 1-3, 8 GPS info (TS 102 361-2 7.1.1.3-7.1.1.4).</p>
+<h3 id="16-timing-structure">1.6 Timing structure</h3>
+<ul>
+<li><strong>Slot</strong> 30 ms; <strong>frame</strong> 60 ms (TS1 then TS2); a talker on one slot sends one burst every 60 ms.</li>
+<li><strong>Superframe</strong>: bursts A (sync) and B-F (EMB) = 360 ms. The embedded LC (72 bits + 5-bit checksum, BPTC(128,77))
+is spread over bursts B-E as 4 x 32 bits (LCSS 1 first, 3 continuation, 2 last); F carries null embedded data, the
+reverse channel or privacy information. The color code and PI are in every EMB.</li>
+<li><strong>CACH</strong> (BS outbound only): 24 bits per slot: <abbr class="gl" tabindex="0" title="The 7 bits at the start of a CACH: AT, TC, LCSS and Hamming parity." data-more="../dev/glossary.html#t-tact">TACT</abbr> = <abbr class="gl" tabindex="0" title="Access type: the TACT bit that tells a radio whether the slot is free to transmit in." data-more="../dev/glossary.html#t-at">AT</abbr> (1), <abbr class="gl" tabindex="0" title="TDMA channel: the TACT bit that names the timeslot, so a radio can tell TS1 from TS2." data-more="../dev/glossary.html#t-tc">TC</abbr> (1), LCSS (2) + Hamming(7,4) parity; 17 bits of a
+short LC fragment. <strong>TC</strong> says which timeslot follows (0 = TS1, 1 = TS2): it is the only way an MS learns the slot
+number. <strong>AT</strong> (access type) says whether the inbound slot that starts one slot later is busy (1) or idle (0)
+(-1 4.5 figure 4.8). Repeaters run aligned timing (-1 5.1.1, table 5.1: a subscriber on TSx <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmits</abbr> under
+outbound TSx), so the AT before outbound TSx is the other channel's: an MS on TSx reads its busy state from the CACH
+before the other outbound slot (<code>split-duplex.md</code> 5.2 and 7).</li>
+<li><strong>Voice call on air</strong>: one or more voice LC headers (<abbr class="gl" tabindex="0" title="Data type: the field of a burst&#x27;s slot type that says what the burst carries (header, terminator, rate 1/2 block and so on)." data-more="../dev/glossary.html#t-dt">DT</abbr> 1), optionally a PI header (DT 0) for privacy, then
+superframes, then one or more terminators with LC (DT 2). Calls should end at a superframe boundary (after F).</li>
+<li><strong>Repeater outbound</strong>: continuous while active; after a call the repeater keeps the outbound up for the <abbr class="gl" tabindex="0" title="How long after a call a repeater or radio keeps the call&#x27;s talkgroup ready for a reply." data-more="../user/22-glossary.html#t-hang-time">hang time</abbr>
+(idle bursts / terminators with the call's LC), then drops it.</li>
+</ul>
+<h3 id="17-channel-access-ts-102-361-1-clause-52">1.7 Channel access (TS 102 361-1 clause 5.2)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Rule before transmitting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>impolite</td>
+<td>transmit regardless</td>
+</tr>
+<tr>
+<td>polite to own color code</td>
+<td>don't transmit while the channel carries our CC (other CCs are ignored)</td>
+</tr>
+<tr>
+<td>polite to all</td>
+<td>don't transmit while the channel carries any <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> or <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> activity</td>
+</tr>
+</tbody>
+</table></div>
+<p>Through a repeater, &quot;busy&quot; is the AT bit for our channel (in the CACH before the other outbound slot, above), plus
+decoded activity on our slot. In direct mode, &quot;busy&quot; is decoded activity with our CC (or carrier, for polite to all).
+A data or voice transmission that waits for the channel must time out (a few seconds, configurable) rather than wait
+forever.</p>
+<h3 id="18-soft-decision-decoding-of-bptc19696-coredmrfecdmrsoftbptch">1.8 Soft decision decoding of BPTC(196,96) (<code>core/dmr/fec/dmrSoftBptc.h</code>)</h3>
+<p>A receiver that has a reliability for each bit (a sample tap through the soft modem, or a modem's soft symbols) can
+decode bursts the hard decoder gives up on. The hard decoder (<code>dmrFecBptcDecode</code>) corrects one error per row and column, columns and rows at once on the packed matrix (one 16-bit word a row, the column syndromes as four <abbr class="gl" tabindex="0" title="Exclusive or: a bit operation that flips bits where the other operand has a 1." data-more="../dev/glossary.html#t-xor">XOR</abbr> sums); the soft decoder
+weighs each bit by how sure the receiver is of it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>One LLR per info bit in burst order (bits 0-97, then 166-263), positive for a 1, in eighths of a natural log ratio, clamped to +-127</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>Exact only for true LLRs: the caller scales by its own noise estimate. For 4FSK sliced at +-2 with noise variance s2 (symbol levels +-1, +-3): the first bit of a symbol v has LLR -2v / s2, the second -2(2 - abs(v)) / s2</td>
+</tr>
+<tr>
+<td>First step</td>
+<td>The hard decisions go to the hard decoder. A burst that decodes and passes accept costs no soft work (returns 0)</td>
+</tr>
+<tr>
+<td>Iterations</td>
+<td>Each one decodes every row (Hamming(15,11)) and then every column (Hamming(13,9), shortened), soft in and soft out, exactly over the 16 words of the code's dual (Hartmann-Rudolph). The extrinsic LLRs of one pass feed the other</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>After each iteration the decisions go to the hard decoder; its payload ends the decoding once accept takes it. Default 4 iterations at most (<code>DMR_SOFT_BPTC_ITERS</code>: on Gaussian noise 98 % of what 20 decode)</td>
+</tr>
+<tr>
+<td>Accept</td>
+<td>The payload's own check (CRC-CCITT with the data type's mask, or the LC's Reed-Solomon). Required: after the first iteration, a codeword the hard decoder reaches is often wrong</td>
+</tr>
+<tr>
+<td>R(3)-R(0)</td>
+<td>R(3) is outside every codeword and comes from its own decision; R(2)-R(0) sit in row 0's codeword and are read from the final decisions</td>
+</tr>
+<tr>
+<td>Arithmetic</td>
+<td>Fixed point, no divide: tanh(L / 2) from a table in Q31, products in Q31 through <code>fxp_mulhr</code> (<code>core/dsp/fxp.h</code>: one instruction on a core with a 32 x 32 multiply), sums in Q27, the log ratio from a log2 table. Q15 is not enough: for a row of sure bits that disagree, the two sums cancel to 1e-4 or less</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>A row or column: the 15 dual-code words' products by groups of four columns (63 products, no branches), one 16-point Walsh-Hadamard transform for every bit's sums, then one product and two table logs a bit. On a 72 MHz Cortex-M4: about 1,900 cycles a row and 1,700 a column, 81,000 for a hard try, one iteration and a hard try; 282,000 for 4 iterations that fail. Work memory 588 bytes, owned by the caller</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>The tables (about 0.6 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr>) go to CPU-only <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> where the platform has some (<code>RFOUNDRY_CPU_DATA</code>, <code>core/config.h</code>); the work memory should too (<code>RFOUNDRY_CPU_RAM</code>). Built <code>-O2</code> (<code>HOT_SRC</code> in the Makefile)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Gain over the hard decoder on Gaussian noise (the host test, 1000 bursts at sigma 0.85 on +-1): hard decoding 3 %,
+soft decoding 75 % with 4 iterations at most, no wrong payload accepted.</p>
+<hr />
+<h2 id="2-mobile-station-states">2. Mobile station states</h2>
+<pre><code>                    +--------- carrier / sync lost (timeout) ----------+
+                    v                                                  |
+  IDLE (listen) --sync+CC--&gt; RX_SYNCING --slot locked--&gt; RX_VOICE / RX_DATA --terminator / timeout--&gt; IDLE
+     |                                                       |
+     | PTT / data queued                                     | PTT while hearing repeater hang time
+     v                                                       v
+  [RMO, repeater not heard] --&gt; BS_ACTIVATION --repeater heard--&gt; TX_ALIGN --&gt; TX_HEADER --&gt; TX_VOICE --&gt; TX_TERMINATOR
+  [RMO, repeater heard / DMO] -------------------------------------^             \--&gt; TX_DATA ---------------^
+                                                                                               |
+                                                                      HANG (listen on own slot) &lt;---------+
+</code></pre>
+<p>This is a behavioral diagram, not a structure to copy. The states and what they require:</p>
+<h3 id="21-idle--listen">2.1 Idle / listen</h3>
+<ul>
+<li>The modem <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receives</abbr> every slot (no slot lock yet), with sync detection for all four families.</li>
+<li><abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">Color code</abbr>: either fixed (only bursts with the channel's CC are deframed) or &quot;follow&quot;: accept a new CC when it is
+seen repeatedly (<abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr> practice: 8 consecutive matching reports, under 200 ms apart, with an <abbr class="gl" tabindex="0" title="Signal to noise ratio." data-more="../dev/glossary.html#t-snr">SNR</abbr> margin of 5 dB or
+more; held while audio is heard, released after 5 s idle).</li>
+<li>A burst with matching CC moves to RX.</li>
+</ul>
+<h3 id="22-receiving">2.2 Receiving</h3>
+<ul>
+<li><strong>Mode detection</strong>: <abbr class="gl" tabindex="0" title="Base station: the repeater or modem side of a DMR link, as opposed to the radio (MS)." data-more="../dev/glossary.html#t-bs">BS</abbr> sync =&gt; <abbr class="gl" tabindex="0" title="DMR through a repeater, which receives on one frequency and transmits on another. The standard calls it RMO." data-more="../dev/glossary.html#t-repeater-mode">RMO</abbr> reception (slot number from <abbr class="gl" tabindex="0" title="Common announcement channel: 24 bits ahead of each burst a repeater sends. It carries the slot number and short link control." data-more="../dev/glossary.html#t-cach">CACH</abbr> <abbr class="gl" tabindex="0" title="TDMA channel: the TACT bit that names the timeslot, so a radio can tell TS1 from TS2." data-more="../dev/glossary.html#t-tc">TC</abbr>). <abbr class="gl" tabindex="0" title="Mobile station: the radio, as opposed to the base station (BS)." data-more="../dev/glossary.html#t-ms">MS</abbr> / <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS1</abbr> / TS2 sync =&gt; <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">DMO</abbr> reception
+(unless the channel forces DMO, or the radio is an <abbr class="gl" tabindex="0" title="Single frequency repeater. It repeats a call from one timeslot on the other timeslot of the same frequency. In MMDVM SFR the hotspot repeats, turned on by its host. In standalone SFR a channel set up in the codeplug repeats on its own, or talks through one." data-more="sfr.html">SFR</abbr> user/repeater, which stays DMO).</li>
+<li><strong>Slot lock</strong> (RMO): track TC; a stable count of agreements (more than 4) gives the slot phase; then receive only
+the wanted slot. Too many disagreements (more than 3) =&gt; resync. If the slot filter is off, the &quot;captured&quot; slot is
+the first one carrying a call; after the capture timeout of silence on it, try the other slot.</li>
+<li><strong>Slot lock</strong> (DMO): lock to the slot of the first valid burst; receive one slot in two.</li>
+<li><strong>Filters</strong> applied to every burst: color code; timeslot (RMO, if the slot filter is on); destination
+(<abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">talkgroup</abbr> / receive group / <abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">private call</abbr> to us / <abbr class="gl" tabindex="0" title="DMR talkgroup 16777215, heard by every radio on the slot." data-more="../user/22-glossary.html#t-all-call">all call</abbr> 0xFFFFFF passes everything); privacy (voice of a call
+whose <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> has the privacy service option or that had a <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI header</abbr> is only played when privacy is configured for it).</li>
+<li><strong>Start of call</strong>: a voice LC header with good <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, or late entry (2.4). Do not announce the caller from the LC
+until it is known to be this call's (modems may hold the previous call's LC: see 2.4).</li>
+<li><strong>During voice</strong>: every burst A-F is handed to the <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr> in order; a missing burst is replaced by silence; the
+embedded LC is re-checked each superframe (the talker may change between overs on a repeater without a header).</li>
+<li><strong>End of call</strong>: terminator with LC (DMO only: through a repeater, the MS hears its own terminators echoed and
+must not end its next reception on them; use the timeout), or no valid burst on the slot for about 390 ms (13 slot
+ticks), or loss of slot timing.</li>
+<li><strong>Data</strong>: <abbr class="gl" tabindex="0" title="Control signaling block: a one-burst DMR message for signaling such as call alert, radio check and Tier III control." data-more="dmr-data.html">CSBK</abbr>, <abbr class="gl" tabindex="0" title="Multi block control: a DMR signaling message that spans several bursts." data-more="../dev/glossary.html#t-mbc">MBC</abbr>, data headers and blocks on our slot are passed to the data service. Blocks are taken even with
+a CRC error (the packet CRC-32 decides). Headers and CSBKs with a bad CRC go up flagged too (<code>crc_ok</code> false; for a
+voice LC header or terminator <code>lc_valid</code> false, and no call state changes): the receivers drop them, unless the
+channel is set to accept an invalid CRC (<a href="dmr-trunking.html">dmr-trunking.md</a> 6, <a href="dmr-voice.html">dmr-voice.md</a>).</li>
+</ul>
+<h4 id="221-soft-combining">2.2.1 Soft combining</h4>
+<p>A control channel sends the same few CSBKs over and over. A CSBK, MBC or data header whose CRC failed is decoded
+again from the modem's soft values, summed with the earlier copies (<code>core/dmr/fec/dmrSoftComb.c</code>, built with
+<abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr>). Modems that give soft values per info bit take part; the others pass bursts up as before.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage</td>
+<td>On reception, the driver copies the burst's 196 soft values (int8, positive for a 1) to a staging buffer. Only for the burst types above with a failed CRC</td>
+</tr>
+<tr>
+<td>Join</td>
+<td>At task level the burst joins the set of its slot whose hard bits are within 50 of its own; else the burst replaces the empty or longest unused set. 4 sets per slot. A set halves after 6 bursts, so a message that changes is followed</td>
+</tr>
+<tr>
+<td>Decode</td>
+<td><abbr class="gl" tabindex="0" title="Block product turbo code: the error correction on DMR headers and control blocks." data-more="../dev/glossary.html#t-bptc">BPTC</abbr> on the joined set. A burst that joined no set keeps the chip's payload</td>
+</tr>
+<tr>
+<td>Choose</td>
+<td>The chip's payload and the set's decode are re-encoded (with the reserved bits R(3)-R(0) the decode found) and scored against the set's sums. The set's decode replaces the chip's payload only on a higher score</td>
+</tr>
+</tbody>
+</table></div>
+<p>The burst's own BPTC decode is not a candidate: through heavy noise BPTC miscorrects to a codeword that fits one
+burst's soft values better than the chip's right decode (the chip decodes with soft values of its own).</p>
+<p><code>crc_ok</code> stays false: the receivers check the CRC of what they take, and a channel set to accept an invalid CRC takes
+a payload only on a repeat. A wrong decode doesn't repeat, since the sets keep changing.</p>
+<p>The sums live in about 2 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr> that the modem glue allocates when DMR starts and frees when DMR stops.
+Counters: <code>soft</code> in the modem's diag line (taken, combined, changed, stale).</p>
+<h3 id="23-repeater-mode-vs-direct-mode-timing">2.3 Repeater mode vs direct mode timing</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>RMO</th>
+<th>DMO (simplex, MS sync)</th>
+<th>DMO (<abbr class="gl" tabindex="0" title="Time division multiple access. A DMR channel carries two conversations by alternating them in 30 ms slots." data-more="../dev/glossary.html#t-tdma">TDMA</abbr> direct, <abbr class="gl" tabindex="0" title="Dual Capacity Direct Mode: Motorola&#x27;s direct mode that carries two calls on one frequency, one per timeslot." data-more="../dev/glossary.html#t-dcdm">DCDM</abbr>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who sets the slot clock</td>
+<td>the repeater (CACH, outbound bursts)</td>
+<td>the first talker; the receiver follows its bursts</td>
+<td>the first talker; both slots usable</td>
+</tr>
+<tr>
+<td>Slot number known from</td>
+<td>CACH TC</td>
+<td>not known (only &quot;the slot heard&quot;)</td>
+<td>sync family (TS1 / TS2 sync)</td>
+</tr>
+<tr>
+<td>Our TX slot</td>
+<td>the channel's TS, aligned to the outbound</td>
+<td>the slot phase we start in, or the one heard (reply aligned to the talker)</td>
+<td>the channel's TS, aligned to the other slot's traffic if heard</td>
+</tr>
+<tr>
+<td>Busy from</td>
+<td><abbr class="gl" tabindex="0" title="Access type: the TACT bit that tells a radio whether the slot is free to transmit in." data-more="../dev/glossary.html#t-at">AT</abbr> bit + decoded traffic</td>
+<td>decoded traffic</td>
+<td>decoded traffic on our slot</td>
+</tr>
+<tr>
+<td>End of call</td>
+<td>timeout (echoes)</td>
+<td>terminator or timeout</td>
+<td>terminator or timeout</td>
+</tr>
+<tr>
+<td>Modem timing mode</td>
+<td>passive (follow received)</td>
+<td>active (own) when starting, passive when receiving</td>
+<td>passive when the other slot is busy, otherwise active</td>
+</tr>
+</tbody>
+</table></div>
+<p>A single-frequency repeater (SFR, <abbr class="gl" tabindex="0" title="Motorola&#x27;s style of single frequency repeater, with different inbound and outbound color codes." data-more="../dev/glossary.html#t-erdm">ERDM</abbr>) user is DMO framed but must <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> in the slot opposite to the one it hears
+from the repeater, aligned to it (see the SFR spec). The modem must therefore support &quot;start
+transmitting in the slot after the next one, in phase with the bursts being received&quot;.</p>
+<h3 id="24-late-entry">2.4 Late entry</h3>
+<ul>
+<li>A receiver that missed the header acquires the call from the embedded LC: needs bursts B-E of one superframe, so
+360-720 ms after the first burst heard.</li>
+<li>Some modems announce it (HR_C6000: post-access interrupt), others only report voice bursts with embedded LC.
+The stack must handle both: voice bursts with no preceding header start a call once the embedded LC is complete.</li>
+<li><strong>Stale LC</strong>: the HR_C6000 (and likely the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">C7000</abbr>) keeps the previous call's LC in its RX LC buffer until a new one is
+decoded. The stack must not attribute the new call to that LC: either wait two superframes (two bursts A) after the
+slot lock, or compare with the LC that was present when the reception began and only accept a different one, or
+accept after more than one superframe. This is the driver's job, done once: it knows its chip's buffer, and a
+voice burst's embedded LC marked valid is this reception's (6.1 rule 4). The HR_C6000 driver captures the buffer when
+a reception starts and accepts an unchanged LC after more than one superframe of voice; the HR_C7000 hands over
+only LCs its late-LC interrupt reports with a good checksum. The stack must not add its own stale check on top
+(for example against the previous call's LC): the same talker calling again then costs a superframe more for
+each layer (<abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr> 2026-10-10: a late entry joined at burst 9 of 36 played 7 bursts instead of 13).</li>
+<li>Skip the first two bursts A of a late entry before playing audio, unless the source is already known and isn't us.</li>
+<li>A call that faded or lost its sync (no terminator) and comes back within 1.5 s (<code>DMR_CALL_RESUME_MS</code>) with the same
+LC, on the same slot, is one call with a hole in it: the sink sees it end and begin, <code>rx_calls</code> counts it once and
+<code>rx_calls_resumed</code> counts the return. The return is a late entry, or headers only when the modem lost the channel
+before the call had any voice (<code>DMR_EV_SYNC_LOST</code>: a receiver restart at the call's start). Headers after a call
+that had voice are the same talker's next over: a new call. A burst with no slot number (ts 0, a receiver
+resynchronizing) matches either slot. The LC reaching the stack is still the driver's to prove: an LC in a sticky
+buffer doesn't show the same call is on air (<a href="modem-hrc6000.html">modem-hrc6000.md</a> 5.6).</li>
+<li>A lone voice burst (noise, a stray) must not start a call: require a B 60 ms after an A (SFR practice). An LC that
+comes with the first burst is held with that burst until the next burst makes the pair, then both are played. The
+HR_C7000 reports voice only once it has the LC, so its first burst carries it (HIL 2026-10-15: dropping that LC cost a
+superframe, 13 bursts played instead of 18).</li>
+<li>A PI header missed =&gt; privacy parameters come from the embedded / F-burst privacy info (risk for privacy schemes).</li>
+</ul>
+<h3 id="25-transmitting-voice">2.5 Transmitting voice</h3>
+<p>The call stack configures the modem with the channel's transmit color code even when the receive filter accepts
+any CC (any-CC listening, polite-to-all access, or a dual-CC SFR user). <code>set_cc_filter</code> changes reception only.
+The CC fields are defined by TS 102 361-1 9.1.2 (<abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr>), 9.1.3 (slot type) and 9.3.1 (CC).</p>
+<ol>
+<li><strong>Channel access</strong> per the policy (1.7). Busy =&gt; wait (with timeout) or refuse.</li>
+<li><strong>RMO, repeater not heard</strong>: BS activation (2.7).</li>
+<li><strong>Alignment</strong>: RMO: wait until the slot tracking is stable, then transmit in the slot after the next one that
+carries our TS. DMO: start on the modem's own timing; if a call is being heard (a reply), align to it.</li>
+<li><strong>Headers</strong>: three voice LC headers on our slot (one per 60 ms: 180 ms of lead-in). Optionally a PI header for
+privacy schemes that need one.</li>
+<li><strong>Voice</strong>: superframes A-F; burst A has the voice sync; B-E carry the embedded LC (or <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr> / GPS embedded
+data in alternating superframes); F carries null embedded or privacy data. If the encoder has no frame ready,
+send AMBE silence (B9 E8 81 52 61 73 00 2A 6B per 20 ms frame).</li>
+<li><strong>End</strong>: PTT release takes effect at the next superframe boundary; send the terminator with LC on our slot.</li>
+<li><strong>Hang</strong>: after transmitting, hold the slot on our TS (capture timeout) so the reply is heard on it.</li>
+<li><strong>TX timeout timer</strong> (user setting) forces the end.</li>
+</ol>
+<h3 id="26-transmitting-data-and-csbk">2.6 Transmitting data and CSBK</h3>
+<ul>
+<li>A list of bursts (CSBK preambles, data header, blocks; or single CSBKs) goes out one per frame on our slot. No
+voice header, no terminator. Same channel access and BS activation as voice. Up to 64 bursts per transmission
+(<code>DMR_DATA_MAX_BURSTS</code>); a timeout of 10 s + 60 ms per burst covers a wake-up.</li>
+<li>The data service needs a &quot;send this payload verbatim, I supplied the CRC&quot; option (raw passthrough of CSBK / data
+headers from a host). On modems that always compute the CSBK / data header CRC (HR_C7000, HR_C5000), raw
+passthrough of a burst with an intentionally wrong CRC is not possible; the stack must then give the payload without
+its CRC and let the modem add it.</li>
+</ul>
+<h3 id="27-bs-activation-repeater-wake-up">2.7 BS activation (repeater wake-up)</h3>
+<ul>
+<li>Send a <abbr class="gl" tabindex="0" title="The CSBK that tells a repeater to start transmitting. It wakes a repeater." data-more="../dev/glossary.html#t-bs-dwn-act">BS_Dwn_Act</abbr> CSBK (<abbr class="gl" tabindex="0" title="CSBK opcode: the field of a CSBK that says its kind." data-more="../dev/glossary.html#t-csbko">CSBKO</abbr> 0x38, <abbr class="gl" tabindex="0" title="Last block: the flag that marks the final block of a CSBK or data message." data-more="../dev/glossary.html#t-lb">LB</abbr>=1, <abbr class="gl" tabindex="0" title="Feature set ID: the byte that says whether a message is standard or manufacturer specific." data-more="../dev/glossary.html#t-fid">FID</abbr> 0, BS address 0 = any, source = own ID). Octets: B8 00 00 00 00 00 00
+<ul>
+<li>source (3). HR_C7000 practice: in two consecutive slots with the <abbr class="gl" tabindex="0" title="Power amplifier: the stage that boosts the transmit signal to the output power." data-more="../dev/glossary.html#t-pa">PA</abbr> keyed; HR_C6000 practice: one burst.</li>
+</ul>
+</li>
+<li>Then listen: the repeater is up when a burst of its outbound (BS sync, our color code) is heard after the CSBK went.</li>
+<li>No answer within 600 ms: send again, up to the configured number of attempts; then report failure to the user.</li>
+<li>The CSBK goes on our own timing (<code>DMR_TIMING_OWN</code>): no repeater is heard, so there is nothing to align to. On the
+timing the modem last had, from a repeater that had just dropped, the HR_C6000 sent nothing: its passive timing had
+no repeater left to follow. A CSBK whose transmission ends without going on air (<code>DMR_EV_TX_DONE</code> with no
+<code>DMR_EV_TX_SLOT_STARTED</code>, the modem no longer sending) is sent again at once, as the next attempt
+(<code>call.tx_wake_lost</code>).</li>
+<li>While a key-up waits for its first slot (the wake-up queued, or the aligned voice start not yet on the air), the
+modem's slot numbers don't count as the repeater heard: the modem labels slots from the timing it last had, which
+kept a repeater that had dropped &quot;up&quot;. A repeater that dropped as the hang ended then got no wake-up.</li>
+<li>A voice start through a repeater that the modem gives up before its first burst (<code>DMR_EV_TX_REJECTED</code> or
+<code>DMR_EV_TX_DONE</code> with nothing sent: no slot timing to align to) wakes the repeater again instead of being refused:
+once per key-up, and only while PTT is held, with the whole wake-up's attempts. A second such start is refused. The
+refused start's own <code>DMR_EV_TX_DONE</code> comes after its rejection, so a wake-up waits for its CSBK's
+<code>DMR_EV_TX_SLOT_STARTED</code> before taking a <code>DMR_EV_TX_DONE</code> as its own.</li>
+<li>Where the modem reports the repeater's bursts (received, or heard between ours), only those say it is up; its slot
+numbers don't. They run on from the timing it last had, so a repeater that had dropped counted as up for a key-up
+0.6 s later, and a second wake-up counted as answered by them.</li>
+<li>Slot numbers never bring a repeater up on their own, on any channel: only its bursts (BS sync, our color code) do.
+The slot numbers only hold a repeater its bursts showed up through our own over, when nothing is heard between our
+bursts. The HR_C6000 labels slots from its CACH TC reads, which noise gives too: on a duplex channel with nothing
+on its output, a repeater no burst had shown counted as up 7 to 19 s after the channel was selected, and a key-up
+skipped its wake-up (issue 721). A neighbor's repeater of another color code doesn't count either.</li>
+<li>Our own ID as the source while a key-up lasts is our echo: the repeater replays an over it heard while down once a
+wake-up starts it. It never makes the channel busy.</li>
+<li>A start through a repeater that never gets a slot (no timing at all, so the modem's own wait never runs out) is cut
+by the stall timeout; it wakes the repeater again as above instead of being refused.</li>
+<li>A short PTT press still runs the whole wake-up (the user only starts the call; other radios do the same). On release the
+stack keeps listening and retrying. If the repeater answers after release, nothing is sent and the call view's
+<code>wake_admits</code> counter goes up, so the radio plays its talk permit tone. If no repeater is heard in the last attempt, the
+call ends with <code>DMR_TX_ERR_NO_REPEATER</code> and the radio plays its deny tone.</li>
+</ul>
+<h3 id="28-hang-time-and-tx-hold-off">2.8 Hang time and TX hold-off</h3>
+<ul>
+<li>
+<p>The repeater can drop under our over: its hang ended just as we keyed, and it took our voice as nothing. Learning
+its hang to predict that is not general (hangs differ per repeater and per call type), so the stack reacts instead.
+Where the radio's <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> can receive the repeater's outbound between our bursts on a split channel (the modem's
+<code>tx_listen_split</code>; <code>DMR_CALL_TX_LISTEN</code>, <code>dmr_call_set_tx_listen</code>), a voice over through a repeater listens there.
+A repeater burst is BS sync on our color code: a neighbor's on another one (heard where the modem doesn't filter
+the color code) is not ours. No repeater burst for <code>DMR_CALL_TX_DROP_MS</code> (240 ms) once our bursts are on the air
+means it dropped
+(<code>call.tx_rpt_drops</code>): the over ends with a terminator, not an abort (an abort mid-voice left the next CSBK
+undecodable on the HR_C5000), the repeater is woken again (2.7, once per key-up) and the voice starts again. After
+that wake-up only the repeater's own bursts count as its answer. Before our first burst the same holds: an aligned
+start waits for the repeater's slot, and one that dropped as we keyed (its last bursts taken as up, or as the
+answer to our wake-up) gives none. With no repeater burst for <code>DMR_CALL_TX_START_DROP_MS</code> (540 ms) since the start,
+the start is aborted and the repeater woken, not left to the modem's own 1.5 s timeout, longer than a short key-up.
+Longer than under the over: after our wake-up the HR_C5000 at times hears nothing of a repeater that is up until
+the modem searches again (every 240 ms, <a href="modem-hrc6000.html">modem-hrc6000.md</a> 5), so the modem gets two searches
+first. <code>call.rx_in_tx</code> and <code>call.rx_bs_in_tx</code> count what was heard while sending. A radio whose RF can't (the
+modem's <code>tx_listen_split</code> NULL or false) sends as before and doesn't see the drop. Nor does a modem that hears the
+repeater in only some of the listen slots, at times none for seconds (<code>tx_listen_gaps</code>): it listens for the <abbr class="gl" tabindex="0" title="Reverse channel: signaling the receiver sends back to the transmitter during a call, in space the burst leaves free." data-more="../dev/glossary.html#t-rc">RC</abbr>
+only, and silence there is not a drop.</p>
+</li>
+<li>
+<p>Reverse channel (<abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> TS 102 361-1 5.1.5, 6.4.2; TS 102 361-4 6.4.14, 6.4.15.2): a radio that listens between its
+bursts also hears an RC the BS sends on the other slot, either a dedicated RC burst or one in voice burst F (EMB
+<abbr class="gl" tabindex="0" title="Link control start/stop: the 2-bit field of a burst&#x27;s embedded signaling that says which fragment it carries." data-more="../dev/glossary.html#t-lcss">LCSS</abbr> 00, PI 1). The modem reports its 11 RC info bits (<code>DMR_EV_RC</code>, <code>DMR_RC_EMBEDDED</code> for burst F); the stack
+checks the CRC-7 (<code>dmrFecRcInfoDecode</code>). A cease command (0100) or cease request (0101) heard twice within
+<code>DMR_CALL_RC_CONFIRM_MS</code> (1 s) while our voice goes out ends the over after burst F with a terminator, like the TX
+time-out: <code>tx_error</code> ceased, PTT released before the next over. Twice, because burst F's null fragment passes the
+CRC one time in 128, and the BS repeats an RC every 360 ms. A request is always accepted. Power commands (0000-0011)
+are only counted: the power stays as set. <code>call.rc_good</code>, <code>call.rc_bad</code>, <code>call.rc_ceased</code>, <code>call.rc_last</code> in the
+diagnostics and the <code>dmr_call</code> view section. The HR_C6000 engine reads the RC info from 0x53 / 0x54 at a class 3 report, or a burst F report with
+LCSS 00 (<a href="hrc6000-registers.html">hrc6000-registers.md</a> 2.2). A dedicated RC burst has no sync, and the chips report
+nothing for it. After each listen slot the engine reads the chip's receive tap instead (the HR_C5000 and HR_C6000:
+<code>hrc_chip_t</code> <code>tap_addr</code>, <code>tap_field</code>; the HR_C7000: <a href="modem-hrc7000.html">modem-hrc7000.md</a> 5.4): the burst received,
+a voice-layout burst's 48-bit sync / EMB / RC field first. It decodes the field (<code>dmrFecRcFromField</code>) when its EMB
+has our color code, PI 1 and LCSS 00. Only an area that changed since its last read is decoded, and none the chip
+reported itself in that listen slot, so one burst counts once. <code>rct</code> in the modem diagnostics: RCs found / areas
+changed.</p>
+</li>
+<li>
+<p>Repeater call <abbr class="gl" tabindex="0" title="How long after a call a repeater or radio keeps the call&#x27;s talkgroup ready for a reply." data-more="../user/22-glossary.html#t-hang-time">hang time</abbr>: the repeater keeps the outbound up after a call; an MS that keys in it does not need BS
+activation and should reply on the same slot (and talkgroup, if group hang applies).</p>
+</li>
+<li>
+<p>After hearing a call on our slot, a polite MS waits for the terminator / timeout before keying; an impolite one keys
+at the next aligned slot.</p>
+</li>
+<li>
+<p>Talk permit before keying (<code>dmr_call_config_t.permit_hold_ms</code>): on a radio whose beeps can't sound on air, an
+admitted voice call (the channel free, the repeater up) waits in <code>TX_PERMIT</code>, still receiving, while the radio plays
+its talk permit tone. It keys after at least <code>permit_hold_ms</code> and once <code>permit_busy()</code> is false, at most
+<code>DMR_CALL_PERMIT_MAX_MS</code> (400 ms) after the hold began. The call view counts each hold in <code>permit_seq</code> and shows
+it as its own phase (<code>DMR_CALL_PHASE_TX_PERMIT</code>; the screen says ADMITTED). Releasing PTT in the hold ends the
+call, as in TX access. A call heard in the hold sends it back to TX access, as if it had been there at PTT: it is
+refused, or waits out <code>access_wait_ms</code> and holds again with a new permit. Through a repeater the key-up is
+impolite, so without this it would go over the call.</p>
+</li>
+<li>
+<p>After our own transmission, the receiver keeps the slot lock and the call's destination for the capture timeout.</p>
+</li>
+</ul>
+<hr />
+<h2 id="3-privacy-hooks">3. Privacy hooks</h2>
+<ul>
+<li><strong><abbr class="gl" tabindex="0" title="A fixed voice scrambling from Motorola and Anytone radios. Not encryption." data-more="../user/22-glossary.html#t-basic-privacy">Basic privacy</abbr></strong> (Motorola-style, Anytone 16-bit): the voice <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> carries the privacy bit (service options bit 6)
+and a manufacturer <abbr class="gl" tabindex="0" title="Feature set ID: the byte that says whether a message is standard or manufacturer specific." data-more="../dev/glossary.html#t-fid">FID</abbr>; the <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr> bits of each burst are XORed with a key-derived pattern that depends on the burst
+position (A-F). The modem must give the stack the raw 27-byte AMBE before decoding and take raw AMBE for
+transmission, with the burst position. Privacy is told by the service options and <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI headers</abbr> only, never by the <abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr>
+PI bit: that is the pre-emption and power control indicator (<abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS</abbr> 102 361-1 9.3.2), which a repeater sets on burst F
+when it carries a reverse channel (6.4.2), in clear calls too. It is clear on the voice bursts of the AES-256 calls
+measured on air.</li>
+<li><strong>Receivers without the key</strong>: drop the voice of a call with the privacy service option or a PI header (do not play
+it).</li>
+<li><strong>Enhanced / AES schemes</strong>: need a PI header (<abbr class="gl" tabindex="0" title="Data type: the field of a burst&#x27;s slot type that says what the burst carries (header, terminator, rate 1/2 block and so on)." data-more="../dev/glossary.html#t-dt">DT</abbr> 0) before the voice and the algorithm / key ID in burst F's
+embedded field (<a href="dmr-voice.html">dmr-voice.md</a> 5.1). The modem must let the stack send a PI header burst (a host <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>
+burst, mask 0x6969) and set burst F's field before key-up (<code>set_burst_f</code>; the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> driver has it, the
+<abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr>'s is #864). A late entry's <abbr class="gl" tabindex="0" title="Message indicator: the value that changes with each call and keys its encryption. It travels in the PI header." data-more="../dev/glossary.html#t-mi">MI</abbr> is carried in the voice frames' late-entry bits, not in burst F; our <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr>
+doesn't read it yet (#863).</li>
+<li>The HR_C6000 has its own &quot;end-to-end encryption&quot; interrupts (TX-start sub-status bit 5); not used.</li>
+</ul>
+<hr />
+<h2 id="4-talker-alias-and-embedded-data">4. Talker alias and embedded data</h2>
+<ul>
+<li><abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr>: in alternate superframes, replace the <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">embedded LC</abbr> with one <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr> block (the header, <abbr class="gl" tabindex="0" title="Full link control opcode: the field of a link control message that says its kind." data-more="../dev/glossary.html#t-flco">FLCO</abbr> 4, carries the
+format and length and the first 6 characters; blocks 1-3, FLCO 5-7, carry 7 characters each) or a GPS embedded LC
+(FLCO 8, 25-bit longitude scaled 2^25/360, 24-bit latitude scaled 2^24/180). The modem must accept a new embedded LC per superframe.</li>
+<li><abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr>: the modem reports each assembled embedded LC (FLCO 0, 3, 4-8) once per superframe; the stack assembles the
+alias and decodes the GPS.</li>
+</ul>
+<hr />
+<h2 id="5-what-the-modems-provide">5. What the modems provide</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr></th>
+<th><abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr></th>
+<th>HR_C5000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host interface</td>
+<td>external chip; config <abbr class="gl" tabindex="0" title="Serial peripheral interface: the 4-wire bus the processor uses to talk to chips such as the modem." data-more="../dev/glossary.html#t-spi">SPI</abbr> (page/register) + voice SPI + <abbr class="gl" tabindex="0" title="Inter-IC sound: the bus audio samples travel on between chips." data-more="../dev/glossary.html#t-i2s">I2S</abbr></td>
+<td>on-chip peripheral of the CK803S <abbr class="gl" tabindex="0" title="System on chip: the processor and its on-chip peripherals." data-more="../dev/glossary.html#t-soc">SoC</abbr>, memory-mapped 32-bit registers</td>
+<td>external; like the C6000 but config page 0</td>
+</tr>
+<tr>
+<td>Interrupts</td>
+<td><abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr>, system, <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> (RF <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> not routed on the <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; family of ARM microcontrollers. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-stm32">STM32</abbr> radios)</td>
+<td>system (vector 61), TX timeslot (62), RX timeslot (63), RF TX (64)</td>
+<td>timeslot, system, RF</td>
+</tr>
+<tr>
+<td>RF TX lead</td>
+<td>not measured</td>
+<td>3.1 ms before the burst with its RF control register at 0x41F1A (1.0 ms with 0x40A0A)</td>
+<td></td>
+</tr>
+<tr>
+<td>PA off</td>
+<td><abbr class="gl" tabindex="0" title="Microcontroller: the processor that runs the firmware." data-more="../dev/glossary.html#t-mcu">MCU</abbr>, at the next timeslot interrupt (&gt;20 ms after on) or a 29 ms <abbr class="gl" tabindex="0" title="A talk target used for one call and its reply window." data-more="../user/22-glossary.html#t-one-shot">one-shot</abbr></td>
+<td>one-shot timer, 28 ms default (user setting)</td>
+<td>30 ms timer</td>
+</tr>
+<tr>
+<td>Burst status</td>
+<td>one byte: data type / voice A-F (1-6 + voice bit), sync class, <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> flag, <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI</abbr>; separate <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">CC</abbr>/CACH and sync type registers</td>
+<td>one 32-bit word: data type bits 11-8, voice type bits 14-12, sync class bits 1-0, error flags bits 30-24</td>
+<td>similar to the C6000</td>
+</tr>
+<tr>
+<td>Reports per voice burst</td>
+<td>two (<abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr>, then burst)</td>
+<td>the manual's EMB report exists too</td>
+<td></td>
+</tr>
+<tr>
+<td>CRC of CSBK / data header</td>
+<td>chip or MCU (CRC_MCU_Control)</td>
+<td>chip only</td>
+<td>chip only</td>
+</tr>
+<tr>
+<td>Vocoder</td>
+<td><abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr> on the MCU (binary blob), <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> over I2S</td>
+<td>AMBE blob run in place from flash, tables in modem <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr></td>
+<td>AMBE on the MCU</td>
+</tr>
+<tr>
+<td>Timing modes</td>
+<td>passive / active per register; &quot;send next slot&quot; / &quot;receive next slot&quot; / &quot;resync&quot; per slot</td>
+<td>same model (LAYER2 control / TX-RX control / slot-on registers)</td>
+<td>same model</td>
+</tr>
+<tr>
+<td>RX restart</td>
+<td>TX+RX enable passive, then sync-fail, clear, sync-fail, receive-next</td>
+<td>slot-on off, sync-fail, receive-next, slot-on (RX+TX)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Common model across all three: <strong>the host decides, at each slot boundary, what the slot after next does</strong> (send a
+burst of a given type, receive, or nothing), and the chip frames, codes and times it. That is the model the <abbr class="gl" tabindex="0" title="Hardware abstraction layer: the interfaces the core uses instead of touching a chip." data-more="../dev/architecture.html">HAL</abbr> keeps.</p>
+<hr />
+<h2 id="6-the-dmr_modem-hal-contract-proposal">6. The <code>dmr_modem</code> HAL contract (proposal)</h2>
+<p>The driver owns the chip, its interrupts and the per-slot register work. The <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> stack owns calls, filters, policy and
+the data service. They meet through queues and events so that the stack runs at task level, never inside the slot
+interrupt.</p>
+<h3 id="61-principles">6.1 Principles</h3>
+<ol>
+<li><strong>The driver keeps the slot clock.</strong> It numbers slots with a free-running counter and, when known, the <abbr class="gl" tabindex="0" title="Time division multiple access. A DMR channel carries two conversations by alternating them in 30 ms slots." data-more="../dev/glossary.html#t-tdma">TDMA</abbr> slot
+(<abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS1</abbr>/TS2) and whether we are in step with a received signal.</li>
+<li><strong>Lookahead <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> queue.</strong> The stack queues bursts ahead of time, each tagged with its target (our slot / a given slot
+number). The driver pops one at each of our slots and sets it up from its own interrupt. Deadline for the stack: a
+burst for slot N must be queued before the boundary of slot N-1 (30-60 ms ahead). An empty queue in the middle of a
+voice call means &quot;send <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr> silence&quot;; in data, &quot;end of list&quot;.</li>
+<li><strong><abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> bursts are copied out by the driver</strong> in the interrupt (the modem buffers are overwritten every slot) and
+delivered as events; the stack has no hard deadline beyond the queue depth (at least 8 bursts).</li>
+<li><strong>The driver de-duplicates</strong> modem quirks: one report per burst (drops the <abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">C6000</abbr>'s <abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr> double report), voice burst
+index 0-5, <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> flag normalized, stale <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> flagged.</li>
+<li><strong>&quot;Transmitting&quot; is the driver's slot state</strong>, from the first burst set up to the end of the last burst's slot,
+never the <abbr class="gl" tabindex="0" title="Power amplifier: the stage that boosts the transmit signal to the output power." data-more="../dev/glossary.html#t-pa">PA</abbr> state (the PA switches per burst).</li>
+</ol>
+<h3 id="62-events-driver-to-stack">6.2 Events (driver to stack)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Contents</th>
+<th>Timing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slot_tick</code></td>
+<td>slot counter, TS if known (from <abbr class="gl" tabindex="0" title="Common announcement channel: 24 bits ahead of each burst a repeater sends. It carries the slot number and short link control." data-more="../dev/glossary.html#t-cach">CACH</abbr> <abbr class="gl" tabindex="0" title="TDMA channel: the TACT bit that names the timeslot, so a radio can tell TS1 from TS2." data-more="../dev/glossary.html#t-tc">TC</abbr> or sync family), what this slot is (ours TX / RX / none), CACH <abbr class="gl" tabindex="0" title="Access type: the TACT bit that tells a radio whether the slot is free to transmit in." data-more="../dev/glossary.html#t-at">AT</abbr> (busy) if heard</td>
+<td>every 30 ms; delivered within 2 ms of the boundary; informative (the stack must not need to answer it in time)</td>
+</tr>
+<tr>
+<td><code>burst_rx</code></td>
+<td>kind (voice A-F index / data type / LC-only), sync family (<abbr class="gl" tabindex="0" title="Mobile station: the radio, as opposed to the base station (BS)." data-more="../dev/glossary.html#t-ms">MS</abbr>/BS/TS1/TS2), <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr>, CRC ok, <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI</abbr>, TS if known, in-step flag (report 2-10 ms after the boundary), <abbr class="gl" tabindex="0" title="Received signal strength indicator: how strong the received signal is, in dBm." data-more="../user/22-glossary.html#t-rssi">RSSI</abbr> if available, payload (LC 9+3 bytes, data 12/18/24 bytes, voice 27 bytes + the embedded LC if complete)</td>
+<td>within 10 ms after the burst's slot ends</td>
+</tr>
+<tr>
+<td><code>call_acquired</code></td>
+<td>late entry announced by the modem (optional; the stack must also work without it)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>voice_lost</code></td>
+<td>voice sync lost on a slot (the next voice frame should be silence)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tx_slot_started</code> / <code>tx_slot_ended</code></td>
+<td>per transmitted burst (<abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> keyed / unkeyed), for diagnostics and RF switching on boards where the driver doesn't own it</td>
+<td>at the RF TX interrupt / PA off</td>
+</tr>
+<tr>
+<td><code>tx_rejected</code></td>
+<td>the modem refused to send (channel busy under a polite policy)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tx_done</code></td>
+<td>the last queued burst's slot has ended (terminator included); the driver is back in receive</td>
+<td>after the last burst's slot, not before</td>
+</tr>
+<tr>
+<td><code>sync_lost</code></td>
+<td>no slot tick for 200 ms while not idle, or the timing was found out of step; the driver has restarted the receiver</td>
+<td></td>
+</tr>
+<tr>
+<td><code>short_lc</code></td>
+<td>a <abbr class="gl" tabindex="0" title="Base station: the repeater or modem side of a DMR link, as opposed to the radio (MS)." data-more="../dev/glossary.html#t-bs">BS</abbr>'s CACH short LC (<abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> TS 102 361-1 7.1.4) as the chip assembled it: 28 bits and the CRC-8 received. The stack checks the CRC (<code>dmr_call_short_lc</code>). Optional: only while both slots of a BS signal are received (a trunked control channel), from chips whose short LC location is known</td>
+<td>when it changes; a new one every 120 ms</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="63-commands-stack-to-driver">6.3 Commands (stack to driver)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configure</code></td>
+<td>own <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr>, channel's transmit color code and initial receive filter, sync families to detect, default access policy (impolite / polite to CC / polite to all), <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">DMO</abbr> / <abbr class="gl" tabindex="0" title="DMR through a repeater, which receives on one frequency and transmits on another. The standard calls it RMO." data-more="../dev/glossary.html#t-repeater-mode">RMO</abbr> framing</td>
+</tr>
+<tr>
+<td><code>rx_start</code> / <code>rx_restart</code></td>
+<td>receive every slot, passive timing; restart = drop sync and search again. The radio core restarts at every new DMR frequency with the stack running (a scan or channel step): a chip may keep the last transmitter's slot timing otherwise (<a href="gotchas.html">gotchas</a> 17.2)</td>
+</tr>
+<tr>
+<td><code>rx_lock_slot(slot or none)</code></td>
+<td>receive only our slot / both</td>
+</tr>
+<tr>
+<td><code>tx_begin(timing)</code></td>
+<td>start a transmission: own timing (DMO), aligned to the received signal on the next slot carrying a given TS (RMO, <abbr class="gl" tabindex="0" title="Single frequency repeater. It repeats a call from one timeslot on the other timeslot of the same frequency. In MMDVM SFR the hotspot repeats, turned on by its host. In standalone SFR a channel set up in the codeplug repeats on its own, or talks through one." data-more="sfr.html">SFR</abbr> user), or as soon as possible; with the access policy for this transmission</td>
+</tr>
+<tr>
+<td><code>tx_queue_burst</code></td>
+<td>one burst: type (voice header, voice A-F with 27-byte AMBE, terminator, PI header, <abbr class="gl" tabindex="0" title="Control signaling block: a one-burst DMR message for signaling such as call alert, radio check and Tier III control." data-more="dmr-data.html">CSBK</abbr>, data header / block, idle, raw <abbr class="gl" tabindex="0" title="Data type: the field of a burst&#x27;s slot type that says what the burst carries (header, terminator, rate 1/2 block and so on)." data-more="../dev/glossary.html#t-dt">DT</abbr>), payload, &quot;host supplied CRC&quot; flag, embedded LC for B-E (voice), sync family override (SFR outbound)</td>
+</tr>
+<tr>
+<td><code>tx_end</code></td>
+<td>no more bursts: finish the queued ones (a voice call ends at the superframe boundary with its terminator, which the stack has queued), then <code>tx_done</code></td>
+</tr>
+<tr>
+<td><code>tx_abort</code></td>
+<td>stop at the next slot (emergency, timeout)</td>
+</tr>
+<tr>
+<td><code>set_embedded_lc</code></td>
+<td>the LC (or <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr> / GPS embedded LC) the modem spreads over B-E from the next superframe</td>
+</tr>
+<tr>
+<td><code>set_cc_filter(cc or any)</code></td>
+<td>receive color code deframing; keeps the configured transmit color code</td>
+</tr>
+<tr>
+<td><code>is_transmitting</code></td>
+<td>slot-state based (6.1 point 5)</td>
+</tr>
+<tr>
+<td><code>set_audio_path</code></td>
+<td>vocoder <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> in / out routing and gains (where the modem owns the codec)</td>
+</tr>
+<tr>
+<td><code>power(on/off)</code></td>
+<td>chip power down / up with its init sequence</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="64-timing-requirements-on-a-driver">6.4 Timing requirements on a driver</h3>
+<ul>
+<li>Slot ticks every 30.000 ms +- 1.25 ms when following a signal (the chip's real-time sync correction window), with no
+missed tick while receiving or sending.</li>
+<li>Bursts set up from the driver's own interrupt for the slot after next (no stack round trip).</li>
+<li>RF keyed before the burst (<abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">C7000</abbr>: 3.1 ms lead) and unkeyed after it (within the 2.5 ms guard time); burst length on
+air about 27.5-31 ms with sub-millisecond ramps.</li>
+<li>A <code>burst_rx</code> event for every burst heard on a slot being received, within 10 ms of its slot.</li>
+<li><code>tx_done</code> only once the final burst (terminator, last data block) has left the antenna.</li>
+<li>Receiving again within a few milliseconds of the last burst: a <abbr class="gl" tabindex="0" title="DMR packet data the receiving radio acknowledges. What didn&#x27;t arrive is sent again." data-more="../user/22-glossary.html#t-confirmed-data">confirmed data</abbr> response comes in the next frame,
+30 ms after our terminator (<a href="dmr-data.html">dmr-data.md</a> 12.9). The glue keeps a back-to-receive flag: set when the
+last burst switch, or <code>tx_done</code> on a board that keeps the synthesizer on TX between bursts, put the receiver back;
+cleared by the next burst, a new channel and entering or leaving DMR. The core ends the transmission through
+<code>hal_radio_t.dmr_tx_end</code> (<code>hrc_dmr_tx_end</code>, <code>stm32_hrc_dmr_tx_end</code>): while the flag is set, the board's <code>tx_end</code>
+hook ends it and leaves the receiver as it is on the same channel; otherwise the core calls <code>tx_off()</code>. <code>rx()</code> is
+always a full set-up (<a href="gotchas.html">gotchas.md</a> 3.14).</li>
+<li>Recovery: a stalled modem (no tick for 200 ms) re-initialized by the driver, reported as <code>sync_lost</code>.</li>
+</ul>
+<h3 id="65-what-the-stack-must-not-assume">6.5 What the stack must not assume</h3>
+<ul>
+<li>That the modem tells it about late entry (it may only see voice bursts).</li>
+<li>That the LC buffer is fresh at the start of a call.</li>
+<li>That reports about received bursts are reliable while it transmits (HR_C6000: CRC, CC, sync type and header info
+bits are corrupt while sending).</li>
+<li>That the PA state means &quot;transmitting&quot;.</li>
+<li>That the modem can send a CSBK or data header with a wrong CRC (C7000, C5000).</li>
+<li>That voice burst numbering is 0-5 or 1-6 (the driver normalizes to 0-5).</li>
+</ul>
+<hr />
+<h2 id="7-gaps-and-uncertainties">7. Gaps and uncertainties</h2>
+<ul>
+<li>The <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> facts come from the chip's manual and the port. What has been seen on air is in the &quot;Checked on each radio&quot; records of <a href="../feature-matrix.html#checked-on-each-radio">feature-matrix.md</a>.</li>
+<li><abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> interrupt lead on the <abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr> has not been measured.</li>
+<li>Whether the C7000 has the double voice report and the stale <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> behavior (assumed, as it derives from the C6000).</li>
+<li><abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="How long after a call a repeater or radio keeps the call&#x27;s talkgroup ready for a reply." data-more="../user/22-glossary.html#t-hang-time">hang time</abbr> and wake-up retry timings are configuration in practice; the 600 ms retry is a common vendor value.</li>
+<li>AES-256 (<abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI header</abbr>, burst F field) is sent through the HR_C7000 driver only; the HR_C6000 driver has no
+<code>set_burst_f</code> yet (#864).</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/dmr-modem.md">Vedi il sorgente di questa pagina</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="In questa pagina">
+		<p class="eyebrow">In questa pagina</p>
+		<ul><li class="l2"><a href="#1-air-interface-facts-the-stack-relies-on">1. Air interface facts the stack relies on</a></li><li class="l3"><a href="#11-physical-layer-ts-102-361-1-clause-10">1.1 Physical layer (TS 102 361-1 clause 10)</a></li><li class="l3"><a href="#12-burst-layout-clause-42-6">1.2 Burst layout (clause 4.2, 6)</a></li><li class="l3"><a href="#13-sync-patterns-clause-911">1.3 Sync patterns (clause 9.1.1)</a></li><li class="l3"><a href="#14-data-types-slot-type-clause-936">1.4 Data types (slot type, clause 9.3.6)</a></li><li class="l3"><a href="#15-full-lc-ts-102-361-2-clause-711">1.5 Full LC (TS 102 361-2 clause 7.1.1)</a></li><li class="l3"><a href="#16-timing-structure">1.6 Timing structure</a></li><li class="l3"><a href="#17-channel-access-ts-102-361-1-clause-52">1.7 Channel access (TS 102 361-1 clause 5.2)</a></li><li class="l3"><a href="#18-soft-decision-decoding-of-bptc19696-coredmrfecdmrsoftbptch">1.8 Soft decision decoding of BPTC(196,96) (core/dmr/fec/dmrSoftBptc.h)</a></li><li class="l2"><a href="#2-mobile-station-states">2. Mobile station states</a></li><li class="l3"><a href="#21-idle--listen">2.1 Idle / listen</a></li><li class="l3"><a href="#22-receiving">2.2 Receiving</a></li><li class="l3"><a href="#23-repeater-mode-vs-direct-mode-timing">2.3 Repeater mode vs direct mode timing</a></li><li class="l3"><a href="#24-late-entry">2.4 Late entry</a></li><li class="l3"><a href="#25-transmitting-voice">2.5 Transmitting voice</a></li><li class="l3"><a href="#26-transmitting-data-and-csbk">2.6 Transmitting data and CSBK</a></li><li class="l3"><a href="#27-bs-activation-repeater-wake-up">2.7 BS activation (repeater wake-up)</a></li><li class="l3"><a href="#28-hang-time-and-tx-hold-off">2.8 Hang time and TX hold-off</a></li><li class="l2"><a href="#3-privacy-hooks">3. Privacy hooks</a></li><li class="l2"><a href="#4-talker-alias-and-embedded-data">4. Talker alias and embedded data</a></li><li class="l2"><a href="#5-what-the-modems-provide">5. What the modems provide</a></li><li class="l2"><a href="#6-the-dmr_modem-hal-contract-proposal">6. The dmr_modem HAL contract (proposal)</a></li><li class="l3"><a href="#61-principles">6.1 Principles</a></li><li class="l3"><a href="#62-events-driver-to-stack">6.2 Events (driver to stack)</a></li><li class="l3"><a href="#63-commands-stack-to-driver">6.3 Commands (stack to driver)</a></li><li class="l3"><a href="#64-timing-requirements-on-a-driver">6.4 Timing requirements on a driver</a></li><li class="l3"><a href="#65-what-the-stack-must-not-assume">6.5 What the stack must not assume</a></li><li class="l2"><a href="#7-gaps-and-uncertainties">7. Gaps and uncertainties</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.42 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T14:20Z">2026-12-08 14:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=c30925b861"></script>
+
+</body>
+</html>
