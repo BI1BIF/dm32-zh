@@ -2,8 +2,8 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // The flasher page's DOM helpers and strings, shared by app.js and the views beside it (c7000ui.js).
 
-import { note } from "../diag.js?v=60e588b57a";
-import { page, LANG } from "../i18n.js?v=60e588b57a";
+import { note } from "../diag.js?v=caf742e8b1";
+import { page, LANG } from "../i18n.js?v=caf742e8b1";
 
 // the page's strings (../i18n.js): t(key, fmt), tOr(key, repository text), num(n) and date(d, options) in its language
 export const { t, num } = page;
@@ -86,14 +86,14 @@ export function stopBars() {
 }
 
 // stay: the warning to keep the page in front, shown only while the bar moves (a radio transfer; false for a download)
-export function progressBar({ stay = true } = {}) {
+export function progressBar({ stay = true, label: name } = {}) {
 	const bar = h("span");
 	const text = h("span", { class: "small muted" });
 	const wait = h("span", { class: "small muted progress-wait", role: "status", hidden: true });
-	const track = h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100 }, bar);
+	const track = h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": name }, bar);
 	const warn = stay ? h("p", { class: "notice bad progress-stay", hidden: true }, h("strong", {}, t("flash.stay_on_page"))) : null;
 	const el = h("div", {}, track, text, wait, warn);
-	let timer = null, changed = 0, key = "";
+	let timer = null, changed = 0, key = "", pulse = false;
 	const stop = () => {
 		clearInterval(timer);
 		timer = null;
@@ -106,22 +106,30 @@ export function progressBar({ stay = true } = {}) {
 		if (!el.isConnected) return stop();
 		const s = Math.floor((Date.now() - changed) / 1000);
 		wait.hidden = s < STALL_S;
-		if (!wait.hidden) wait.textContent = t("flash.progress.waiting", { s });
+		if (!wait.hidden) wait.textContent = t(pulse ? "flash.progress.elapsed" : "flash.progress.waiting", { s });
+	};
+	const activate = (now, indeterminate) => {
+		if (now !== key || !timer) { key = now; changed = Date.now(); wait.hidden = true; }
+		pulse = indeterminate;
+		track.className = indeterminate ? "progress indeterminate" : "progress active";
+		if (warn) warn.hidden = false;
+		if (!timer) { timer = setInterval(tick, 1000); running.add(stop); }
 	};
 	return {
-		el,
+		el, stop,
+		start(label) {
+			bar.style.width = "";
+			track.removeAttribute("aria-valuenow");
+			text.textContent = label;
+			activate(label, true);
+		},
 		set(done, total, label = "") {
 			const pct = total ? Math.round((100 * done) / total) : 0;
 			bar.style.width = pct + "%";
 			track.setAttribute("aria-valuenow", pct);
 			text.textContent = `${label} ${pct}%`.trim();
-			// any new position or wording counts as life
-			const now = `${done}/${total}/${label}`;
-			if (now !== key) { key = now; changed = Date.now(); wait.hidden = true; }
 			if (pct >= 100) return stop();
-			track.className = "progress active";
-			if (warn) warn.hidden = false;
-			if (!timer) { timer = setInterval(tick, 1000); running.add(stop); }
+			activate(`${done}/${total}/${label}`, false);
 		},
 	};
 }

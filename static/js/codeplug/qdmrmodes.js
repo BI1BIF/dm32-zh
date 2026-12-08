@@ -5,10 +5,10 @@
 // modes' radio-wide settings; a channel's block holds its mode and its Accept Invalid CRC setting. Generic: every
 // field is written as the mode module (modes.js) names it, so a new mode needs nothing here. Keys are never written.
 
-import { flow, Raw } from "./yaml.js?v=60e588b57a";
-import { KINDS, SYSTEM_TYPES, kindRow, typeRow } from "./modes.js?v=60e588b57a";
-import { newSystem, identityKey, systemTx, SHARE } from "./channelmodes.js?v=60e588b57a";
-import { sameValue } from "./modebytes.js?v=60e588b57a";
+import { flow, Raw } from "./yaml.js?v=caf742e8b1";
+import { KINDS, SYSTEM_TYPES, kindRow, typeRow } from "./modes.js?v=caf742e8b1";
+import { newSystem, identityKey, systemTx, SHARE } from "./channelmodes.js?v=caf742e8b1";
+import { sameValue } from "./modebytes.js?v=caf742e8b1";
 
 const SHARING = Object.fromEntries(Object.entries(SHARE).map(([k, v]) => [v, k]));
 const list = (f) => (typeof f === "function" ? f() : f ?? []);

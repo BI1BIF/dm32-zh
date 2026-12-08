@@ -4,11 +4,11 @@
 // editing model (model.js); the database is written into a new image that replaces the model's base, so undo can put
 // the old one back.
 
-import * as iddb from "../iddb.js?v=60e588b57a";
-import { LIMITS } from "../records.js?v=60e588b57a";
-import { newContact } from "../model.js?v=60e588b57a";
-import { format } from "./radioid.js?v=60e588b57a";
-import { foldLetters } from "../fields.js?v=60e588b57a";
+import * as iddb from "../iddb.js?v=caf742e8b1";
+import { LIMITS } from "../records.js?v=caf742e8b1";
+import { newContact } from "../model.js?v=caf742e8b1";
+import { format } from "./radioid.js?v=caf742e8b1";
+import { foldLetters } from "../fields.js?v=caf742e8b1";
 
 // The room for the ID database: a radio's codeplug end as an image address (radios.json codeplug {base, end})
 export function iddbEnd(radio) {

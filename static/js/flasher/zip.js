@@ -3,7 +3,7 @@
 // A small zip writer and reader for backup bundles: stored or deflated entries (the browser's CompressionStream),
 // no zip64, so a bundle stays under 4 GB (a full backup is about 17 MB before compression).
 
-import { concat, crc32 } from "./bytes.js?v=60e588b57a";
+import { concat, crc32 } from "./bytes.js?v=caf742e8b1";
 
 const enc = new TextEncoder();
 

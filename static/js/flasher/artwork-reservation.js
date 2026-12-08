@@ -2,9 +2,9 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Plan a minimal reservation against a verified full data-flash backup, without modifying the radio.
 
-import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=60e588b57a";
-import { openBundle } from "./backup.js?v=60e588b57a";
-import { SECTOR, WINDOW } from "./stub.js?v=60e588b57a";
+import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=caf742e8b1";
+import { openBundle } from "./backup.js?v=caf742e8b1";
+import { SECTOR, WINDOW } from "./stub.js?v=caf742e8b1";
 
 export const ARTWORK_BASE = 0xff0000, ARTWORK_AREA = 0x10000, ARTWORK_BANK = 8192;
 export const RESOURCE_BASE = 0xb00000, RESOURCE_BANK = 0x4a000, RESOURCE_AREA = 0x288000;
@@ -423,10 +423,11 @@ async function matchesResourceBytes(io, sectors, field) {
 	return true;
 }
 
-async function writeResourcePlan(io, sectors, verify, progress, total = sectors.length * SECTOR) {
+async function writeResourcePlan(io, sectors, verify, progress, total = sectors.length * SECTOR, phase = () => {}) {
 	const headers = sectors.filter(({ markers }) => markers.length);
 	// Keep the primary large-font header invalid before writing its last sector, which also holds
 	// the boot-check marker. Program the four marker bytes without erasing their verified sectors.
+	if (headers.length) phase("invalidate");
 	for (const header of headers) {
 		if (!equal(header.before, header.staged)) await io.write(header.addr, header.staged);
 		if (!await verify(io, [header], "staged"))
@@ -434,29 +435,33 @@ async function writeResourcePlan(io, sectors, verify, progress, total = sectors.
 	}
 	let done = total - sectors.length * SECTOR;
 	const body = sectors.filter(({ markers }) => !markers.length);
+	if (body.length) phase("writing");
 	for (const part of body) {
 		await io.write(part.addr, part.staged);
 		progress(done += SECTOR, total);
 	}
+	if (body.length) phase("verify");
 	if (!await verify(io, body, "staged"))
 		throw new Error("resource payload did not verify; keep the backup for recovery");
+	if (headers.length) phase("commit");
 	for (const { markers } of [...headers].reverse())
 		for (const { addr, bytes } of markers)
 			if (!bytes.every((byte) => byte === 0xff)) await io.commitResourceMarker(addr, bytes);
+	if (headers.length) phase("verify");
 	if (!await verify(io, headers, "after"))
 		throw new Error("resource markers did not verify; keep the backup for recovery");
 	if (total && (headers.length || !sectors.length)) progress(total, total);
 }
 
-export async function writeResourceUpdate(io, plan, progress = () => {}) {
+export async function writeResourceUpdate(io, plan, progress = () => {}, phase = () => {}) {
 	if (await io.uid() !== plan.uid) throw new Error("radio changed after preparing the resource update");
 	if (!await resourceDeltaMatches(io, plan.sectors, "before"))
 		throw new Error("a resource sector changed after the backup");
-	await writeResourcePlan(io, plan.sectors, resourceDeltaMatches, progress);
+	await writeResourcePlan(io, plan.sectors, resourceDeltaMatches, progress, undefined, phase);
 }
 
 // Explicit initial installation with rollback through the saved full backup. No automatic A/B update yet.
-export async function installResourceImage(io, file, image, confirm, progress = () => {}) {
+export async function installResourceImage(io, file, image, confirm, progress = () => {}, phase = () => {}) {
 	validateResourceImage(image);
 	const backup = await verifiedResourceBackup(file, await io.uid());
 	const current = await io.read(RESOURCE_BASE, RESOURCE_AREA);
@@ -467,7 +472,8 @@ export async function installResourceImage(io, file, image, confirm, progress = 
 	if (await io.uid() !== backup.uid || !equal(await io.read(RESOURCE_BASE, RESOURCE_AREA), current))
 		throw new Error("radio or resource area changed after confirmation");
 	const plan = resourceWritePlan(current, padded);
-	await writeResourcePlan(io, plan, matchesResourceBytes, progress, size);
+	await writeResourcePlan(io, plan, matchesResourceBytes, progress, size, phase);
+	phase("readback");
 	if (!equal(await io.read(RESOURCE_BASE, size), padded))
 		throw new Error("resource image did not verify; keep the backup for recovery");
 	return { cancelled: false, written: plan.map(({ addr }) => addr) };

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 
-import { CMD } from "./flasher/link.js?v=60e588b57a";
-import { tleEpochMilliseconds } from "./satellite-tle.js?v=60e588b57a";
+import { CMD } from "./flasher/link.js?v=caf742e8b1";
+import { tleEpochMilliseconds } from "./satellite-tle.js?v=caf742e8b1";
 
 const COMMAND = 0x26;
 const OP = Object.freeze({ INFO: 0, LIST: 1, DATA: 3, COMMIT: 4, ABORT: 5,
