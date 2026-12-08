@@ -1,0 +1,256 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从原厂 MD-380 固件迁移 · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="从原厂 MD-380 固件迁移 · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/user/18-moving-from-stock-md380.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=e1e8498ae0">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/user/18-moving-from-stock-md380.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/user/18-moving-from-stock-md380.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/18-moving-from-stock-md380.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/18-moving-from-stock-md380.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/18-moving-from-stock-md380.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=e1e8498ae0" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=e1e8498ae0" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=e1e8498ae0">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=e1e8498ae0">
+<link rel="stylesheet" href="../../../static/css/site.css?v=e1e8498ae0">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../../zh/index.html">首页</a><a href="../../../zh/flash/index.html">刷机</a><a href="../../../zh/tools/index.html">网页工具</a><a href="../../../zh/screenshots/index.html">界面预览</a><a href="../../../zh/docs/index.html" aria-current="page">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/user/18-moving-from-stock-md380.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/user/18-moving-from-stock-md380.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/user/18-moving-from-stock-md380.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/user/18-moving-from-stock-md380.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="用户手册">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 用户手册</p>
+		<ul><li><a href="index.html">RadioFoundry 用户手册</a></li><li><a href="01-introduction.html">简介</a></li><li><a href="02-installing.html">安装</a></li><li><a href="03-first-boot.html">首次启动</a></li><li><a href="04-programming.html">为电台编程</a></li><li><a href="05-keys-and-navigation.html">按键与导航</a></li><li><a href="06-home-screen.html">主屏幕</a></li><li><a href="07-channels-zones-vfo.html">信道、区域与 VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">消息、呼叫提示与电台检查</a></li><li><a href="11-emergency.html">紧急</a></li><li><a href="12-scan.html">扫描与双守候</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">热点模式</a></li><li><a href="15-usb-network.html">USB 网络模式</a></li><li><a href="16-battery-and-power.html">电池与供电</a></li><li><a href="17-settings.html">设置</a></li><li><a href="18-moving-from-stock-md380.html" aria-current="page">从原厂 MD-380 固件迁移</a></li><li><a href="18-satellite.html">卫星跟踪</a></li><li><a href="19-moving-from-stock-dm32.html">从原厂 DM-32UV 固件迁移</a></li><li><a href="20-troubleshooting.html">故障排查</a></li><li><a href="21-faq.html">常见问题</a></li><li><a href="22-glossary.html">术语表</a></li><li><a href="23-radios.html">电台参考</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<h1 id="moving-from-stock-md-380-firmware">从原厂 MD-380 固件迁移</h1>
+<p>本章适用于运行 <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="22-glossary.html#t-tyt">TYT</abbr> 原厂固件的 TYT MD-380、MD-390 或 Retevis RT3。一个程序 <code>md380_migrate.py</code> 完成整个迁移：</p>
+<ol>
+<li>从电台读取你的电台频率：信道、区域、联系人、接收组列表、你的 <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr>。</li>
+<li>刷写 RadioFoundry。</li>
+<li>写回电台频率，以及 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> ID（呼号）数据库。</li>
+</ol>
+<p>网页安装器做同样的事：备份电台、安装 RadioFoundry，然后转换电台频率并写回（<a href="02-installing.html">安装</a>）。电台频率编辑器可稍后转换备份（<a href="04-programming.html#files">为电台编程</a>）。要从命令行连同 ID 数据库一起完成，请使用本程序。电台上已验证的内容见<a href="23-radios.html#tyt-md-380">电台参考</a>。请保留原厂固件文件，以便用 TYT 的升级工具回到原厂。</p>
+<h2 id="what-you-need">你需要什么</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 3.8 或更新</td>
+<td>macOS 和 Linux 仅用文件测试过，Windows 未测试</td>
+</tr>
+<tr>
+<td>qdmr 0.12 或更新</td>
+<td>提供转换电台频率的 <code>dmrconf</code> 命令。macOS：<code>brew install qdmr</code>。Linux：发行版的 <code>qdmr</code> 包。Windows：dm3mat.darc.de/qdmr 的安装程序</td>
+</tr>
+<tr>
+<td><code>pip install pyusb pyserial</code> 和 libusb</td>
+<td>libusb：macOS <code>brew install libusb</code>，Linux <code>apt install libusb-1.0-0</code></td>
+</tr>
+<tr>
+<td>适用于你频段的 RadioFoundry 镜像</td>
+<td><code>rfoundry_md380_codec.bin</code>（含编解码器），或配合 <code>--stock</code> 的 <code>rfoundry_md380.bin</code>（工具会合并编解码器）。<abbr class="gl" tabindex="0" title="Ultra high frequency: 300 MHz to 3 GHz. The amateur 70 cm band is UHF." data-more="22-glossary.html#t-uhf">UHF</abbr> 电台用 UHF 镜像，<abbr class="gl" tabindex="0" title="Very high frequency: 30 to 300 MHz. The amateur 2 m band is VHF." data-more="22-glossary.html#t-vhf">VHF</abbr> 电台用 VHF 镜像。见<a href="#getting-the-image">获取镜像</a></td>
+</tr>
+<tr>
+<td>TYT 的 <code>MD-380-D2.32(AD).bin</code>，或引导程序密钥文件</td>
+<td>工具从原厂文件推导引导程序密钥并校验。密钥文件（<code>--key</code>）也可用</td>
+</tr>
+<tr>
+<td>编程线</td>
+<td>电台的 USB 线</td>
+</tr>
+</tbody>
+</table></div>
+<p>原厂文件从哪里获取：<abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="22-glossary.html#t-tyt">TYT</abbr> 下载页（<a href="https://www.tyt888.com/download.html">tyt888.com/download.html</a>）把固件更新打包成 Windows 程序，<code>.bin</code> 在其中。<a href="https://md380.org/firmware/orig/">md380.org/firmware/orig</a> 的归档以普通文件形式提供所有已知 MD-380 发行版。请使用 <strong>D2.32</strong>（<code>MD-380-D2.32(AD).bin</code>）：它同时提供引导程序密钥和语音编解码器。D2.30 只提供密钥。网页刷机工具也直接接受 TYT 的下载 zip，并按 SHA-256 校验每个文件。</p>
+<p>测试包（<code>md380_migrate.py package</code>）是一个文件夹，含脚本、辅助文件、镜像、<code>README.txt</code> 和 <code>requirements.txt</code>。</p>
+<h2 id="getting-the-image">获取镜像</h2>
+<p>发行页面提供各频段的镜像。自行构建（<a href="../dev/building.html">构建</a>）：</p>
+<pre><code>make BOARD=md380                                         # UHF：build/md380/rfoundry_md380.bin
+make BOARD=md380 BAND=vhf                                # VHF：build/md380-vhf/rfoundry_md380.bin
+</code></pre>
+<p>把 <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="22-glossary.html#t-tyt">TYT</abbr> 的 <code>MD-380-D2.32(AD).bin</code> 放入 <code>codecs/</code> 后，构建还会写出合并了编解码器的 <code>rfoundry_md380_codec.bin</code>。</p>
+<h2 id="run-it">运行</h2>
+<p>先查看每一步。此操作只读文件，不触碰任何东西：</p>
+<pre><code>python3 md380_migrate.py all --image rfoundry_md380_codec.bin --stock &quot;MD-380-D2.32(AD).bin&quot; --dry-run
+</code></pre>
+<p>然后实际运行：</p>
+<pre><code>python3 md380_migrate.py all --image rfoundry_md380_codec.bin --stock &quot;MD-380-D2.32(AD).bin&quot;
+</code></pre>
+<p>程序在需要你在电台旁操作的每一步之前询问：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>你要做</th>
+<th>程序会做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. 检查</td>
+<td>无</td>
+<td>检查 dmrconf、USB 库、镜像和密钥。若有缺失，会在触碰电台前停止</td>
+</tr>
+<tr>
+<td>1. 备份</td>
+<td>正常开机，插好线</td>
+<td>读取电台频率（<code>backup-stock.dfu</code>、<code>backup-stock.yaml</code>），为 RadioFoundry 转换并显示前后数量</td>
+</tr>
+<tr>
+<td>2. 刷写</td>
+<td>关机。按住 <strong>PTT</strong> 和<strong>上侧键</strong>，开机。屏幕保持黑屏</td>
+<td>显示 USB 设备并再次询问，然后写入 RadioFoundry</td>
+</tr>
+<tr>
+<td>3. 设置区</td>
+<td>等待 RadioFoundry 主屏幕</td>
+<td>确认电台运行 RadioFoundry。原厂固件的数据位于 RadioFoundry 保存设置的位置，因此它会询问、把该区域保存到文件，并交给 RadioFoundry</td>
+</tr>
+<tr>
+<td>4. 电台频率</td>
+<td>无</td>
+<td>写入电台频率，等待重启，读回并比较</td>
+</tr>
+<tr>
+<td>5. ID 数据库</td>
+<td>无</td>
+<td>写入 <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr> 数据库。较大的数据库需要几分钟</td>
+</tr>
+</tbody>
+</table></div>
+<p>它把所有内容保存在 <code>~/RadioFoundry-MD380-migration/&lt;日期时间&gt;/</code>，绝不删除这些文件。某步失败时会停止并说明原因。若失败发生在刷写之后，它会打印继续执行的命令：</p>
+<pre><code>python3 md380_migrate.py restore --workdir ~/RadioFoundry-MD380-migration/20261011-101500
+</code></pre>
+<h2 id="your-codeplug-from-a-file">从文件使用你的电台频率</h2>
+<p>如果你已有电台频率文件，程序无需先读取电台。用 <code>--from</code> 提供：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.rdt</code>（262,709 字节）</td>
+<td><abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="22-glossary.html#t-tyt">TYT</abbr> <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="04-programming.html">CPS</abbr></td>
+</tr>
+<tr>
+<td><code>.dfu</code></td>
+<td>dmrconf</td>
+</tr>
+<tr>
+<td><code>.yaml</code></td>
+<td><abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>python3 md380_migrate.py all --from my-codeplug.rdt --image rfoundry_md380_codec.bin --stock &quot;MD-380-D2.32(AD).bin&quot;
+</code></pre>
+<p><code>md380_migrate.py backup --from FILE</code> 只转换并检查，无需电台。</p>
+<h2 id="what-fits">容量</h2>
+<p>RadioFoundry 支持 1024 个信道、68 个区域（每区 80 个信道）、1024 个联系人和 76 个接收组列表。原厂 MD-380 最多支持 250 个区域和 250 个接收组列表。若你的超出，程序会列出将被略去的内容（最后那些），并在刷写前询问。要自行选择，请在 <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr> 中打开 <code>backup-stock.yaml</code> 并删除不需要的内容。保存后，用 <code>--from</code> 指向保存的文件再次运行。</p>
+<p>程序还会整理接收组列表。<abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="22-glossary.html#t-tyt">TYT</abbr> <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="04-programming.html">CPS</abbr> 只收听信道列表中的通话组，因此许多电台频率为每个信道建一个只含该信道通话组的列表。RadioFoundry 总是收听信道通话的通话组，因此这些列表会被删除，空列表、重复列表和未使用的列表也一样。每个信道保留其通话组。<code>--no-cleanup</code> 保持列表原样。</p>
+<p>RadioFoundry 使用<a href="04-programming.html">为电台编程</a>中列出的电台频率部分。扫描列表、GPS 系统以及 TYT 的菜单和按键设置不会迁移。</p>
+<h2 id="the-dmr-id-database">DMR ID 数据库</h2>
+<p>程序以两种方式之一写入 RadioFoundry 的 <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="22-glossary.html#t-dmr-id">DMR ID</abbr> 数据库：</p>
+<ul>
+<li>默认情况下，dmrconf 下载公开的 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> 用户数据库，并选取与你最接近的 ID（需要互联网）。</li>
+<li><code>--users FILE</code> 改用用户 <abbr class="gl" tabindex="0" title="Comma separated values: a table as plain text, as programming software exports it." data-more="22-glossary.html#t-csv">CSV</abbr>：radioid.net 的 <code>user.csv</code>。程序会显示它读取的前几条记录。若文件没有表头且列看起来不对，请用 <code>--users-columns id,callsign,fname,surname,city,state,country</code> 给出顺序。</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--db-limit N</code></td>
+<td>最多 N 条记录</td>
+</tr>
+<tr>
+<td><code>--id-prefix</code></td>
+<td>按你所在国家的 ID 前缀选取记录</td>
+</tr>
+<tr>
+<td><code>--no-db</code></td>
+<td>不写数据库</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="going-back-to-stock">回到原厂</h2>
+<p><abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="22-glossary.html#t-tyt">TYT</abbr> 的升级文件通过同一个引导程序刷写：</p>
+<pre><code>python3 md380_migrate.py flash --image &quot;MD-380-D2.32(AD).bin&quot;
+</code></pre>
+<p>然后用 TYT <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="04-programming.html">CPS</abbr> 或 <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr>（<code>dmrconf write --radio md390</code>）写入你的 <code>backup-stock.rdt</code> 或 <code>backup-stock.dfu</code>。</p>
+<h2 id="limits-and-notes">限制与说明</h2>
+<ul>
+<li>一些早期 <abbr class="gl" tabindex="0" title="Very high frequency: 30 to 300 MHz. The amateur 2 m band is VHF." data-more="22-glossary.html#t-vhf">VHF</abbr> 电台只有 1 MB 的小闪存。RadioFoundry 可在其上运行，但不保存电台频率或设置。程序会在刷写后停止并告知你。若需要你的信道，请回到原厂。</li>
+<li>程序绝不更改电台的校准。</li>
+<li>Windows（未测试）：刷写前需用 Zadig 把引导程序（0483:DF11）绑定到 WinUSB（<a href="02-installing.html#windows-the-bootloader-driver">步骤</a>）。这会替换 <abbr class="gl" tabindex="0" title="A Chinese maker of DMR radios." data-more="22-glossary.html#t-tyt">TYT</abbr> <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="04-programming.html">CPS</abbr> 用于同一 USB ID 的驱动，因此请先运行备份步骤。</li>
+<li>Linux：若访问被拒绝，程序会打印 0483:DF11 的 udev 规则。电台运行 RadioFoundry 后，请把自己加入 <code>dialout</code> 组以访问串口。</li>
+</ul>
+
+		<nav class="prev-next"><a class="prev" href="17-settings.html">设置</a><a class="next" href="18-satellite.html">卫星跟踪</a></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/user/18-moving-from-stock-md380.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#what-you-need">你需要什么</a></li><li class="l2"><a href="#getting-the-image">获取镜像</a></li><li class="l2"><a href="#run-it">运行</a></li><li class="l2"><a href="#your-codeplug-from-a-file">从文件使用你的电台频率</a></li><li class="l2"><a href="#what-fits">容量</a></li><li class="l2"><a href="#the-dmr-id-database">DMR ID 数据库</a></li><li class="l2"><a href="#going-back-to-stock">回到原厂</a></li><li class="l2"><a href="#limits-and-notes">限制与说明</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.0.43 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T15:35Z">2026-12-08 15:35 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=e1e8498ae0"></script>
+
+</body>
+</html>
