@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/aprs.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/aprs.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/aprs.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/aprs.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
@@ -296,11 +296,11 @@ model per character. <code>0</code> is no radio: the host tests build without a 
 <p>Positions (plain, compressed, with and without timestamps), Mic-E (the destination field's latitude and message bits,
 longitude, speed and course from the information field), objects, items, status, messages, third-party packets,
 queries, weather and telemetry recognized by type (not decoded further).</p>
-<p>Third-party packets (<code>}SRC&gt;DST,PATH:info</code>, how an <abbr class="gl" tabindex="0" title="A station that passes APRS packets between the air and the APRS-IS internet network." data-more="../user/22-glossary.html#t-igate">iGate</abbr> puts APRS-IS traffic on RF): a message or ack inside one is
-handled as from SRC (<code>aprs_ax25.c</code>, <code>third_party_in</code>). It is kept, matched to our pending message and acked under SRC; the
-ack goes to SRC on our own path. One level only. A packet from our own call is ignored. Nothing else inside is
-decoded: the station list keeps the iGate, the station actually heard, so an Internet station never counts as heard
-on RF for the iGate rules (section 9.1).</p>
+<p>Third-party packets (<code>}SRC&gt;DST,PATH:info</code>, how an <abbr class="gl" tabindex="0" title="A station that passes APRS packets between the air and the APRS-IS internet network." data-more="../user/22-glossary.html#t-igate">iGate</abbr> puts APRS-IS traffic on RF) are decoded one level deep
+(<code>aprs_ax25.c</code>, <code>third_party_in</code>). Inner messages and acks are handled as from SRC and matched only when this radio has
+a valid local callsign. Inner positions and weather update the station list under SRC and can trigger a Home notice,
+even when no local callsign is configured. The station actually heard remains the iGate, so an Internet station never
+counts as directly heard on RF for the iGate rules (section 9.1).</p>
 <h2 id="5-the-radio-side">5. The radio side</h2>
 <h3 id="51-hal_afsk">5.1 hal_afsk</h3>
 <p><code>hal/hal_afsk.h</code>: <code>tx_start(tones, nbits, baud, mark, space, level)</code> plays a symbol string (one bit per symbol,
@@ -331,9 +331,12 @@ too late.</li>
 <p>The path runs while the receive setting is on, the radio receives FM on the APRS frequency (<code>aprs_cfg_freq</code>: the
 region's, or the custom one) and no APRS transmission is under way. Anywhere else the stream is left alone: a
 repeater channel's audio isn't APRS, and battery saving would be blocked for nothing. While it runs, battery saving
-(<code>radio-features.md</code>) stays off: a sleeping receiver misses packets, and the squelch closes only after 300 ms of
-noise readings over the line (<code>RADIO_SQL_CLOSE_POLLS_APRS</code>) instead of 50 ms. A start the board's path refuses (no
-memory, its audio busy) is tried again 1 s later (<code>RX_RETRY_MS</code>), not on every tick, since each try routes the
+(<code>radio-features.md</code>) stays off: a sleeping receiver misses packets. A provider that sets <code>hal_afsk_t.rx_ungated</code>
+keeps sampling through closed speaker squelch, a missing RX tone and APRS audio mute. Its speaker uses the ordinary
+FM squelch timing; the decoder never follows speaker open/close edges. Other providers, including the PCM stream,
+keep the 300 ms hold above the close line (<code>RADIO_SQL_CLOSE_POLLS_APRS</code>) instead of 50 ms. The default is gated,
+so existing providers retain their timing. The shared HR_C7000 provider declares ungated capture. A start the board's
+path refuses (no memory, its audio busy) is tried again 1 s later (<code>RX_RETRY_MS</code>), not on every tick, since each try routes the
 receiver and back; <code>aprs.rx_start_fails</code> counts them. On air, a packet's tones
 at full deviation pushed the <abbr class="gl" tabindex="0" title="The RF transceiver chip that sets the frequency, deviation and power of many handheld DMR radios. Programmed over I2C." data-more="../dev/glossary.html#t-at1846s">AT1846S</abbr> noise reading over the line for a poll or two, the squelch closed, and the
 squelch gated audio cut the packet in pieces: the preamble in one opening, the frame in the next. <code>aprs_rx_listening()</code>
@@ -639,6 +642,8 @@ path address when present. A same-callsign frame is a relay notice only when a p
 it remains excluded from the heard station list and from digipeating. These bits and the source are not authenticated.
 The UI consumes message snapshots before station snapshots, uses the same overlay in single and <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr>, and
 does not replace an active message notice with a station notice. On small displays it uses the ordinary notice.
+If Home cannot show a station notice on arrival, the UI keeps the latest station serial for up to 30 seconds.
+It checks the serial and popup setting again before displaying it and does not replay the tone.
 An uncompressed position weather report may supply wind, temperature, humidity and pressure; absent or malformed
 fields stay unavailable. Compressed weather is left undecoded. The default popup duration is eight seconds.
 The card opens and closes from the bottom up. Back dismisses it immediately, including during either transition.
@@ -654,6 +659,10 @@ message tone and vibration alert if those are on. <code>msg_serial</code> is an 
 the last-seen serial in a static variable and fires only when it changes, so duplicates and retries produce no
 additional events. The engine sets <code>msg_serial</code>, <code>last_msg_ms</code> and <code>last_msg_from</code> in <code>message_in</code> when a non-duplicate
 message addressed to us is accepted (<code>CONFIG_APRS_RX</code>, guarded).</p>
+<p><strong>Received Chinese text.</strong> With both <code>CONFIG_LANG_ZH</code> and <code>CONFIG_CJK_RESOURCE</code>, the UI prefers valid UTF-8
+and otherwise looks up GB2312 pairs in the mounted font pack. Encoding is inferred per field, so ambiguous
+sequences may display differently than intended. The inbox, station records and forwarded frames keep the wire
+bytes. The popup footer is a compact display preview. This does not add GBK extensions or change transmission.</p>
 <p><strong>Home receive notice (<code>CONFIG_APRS_RX</code>).</strong> The same poll shows the sender's callsign in a brief, silent Home notice
 after a recognized APRS station packet arrives. Messages and third-party packets use the message path. A notice
 wakes the backlight and expires automatically. An active notice or banner, frequency entry, or a transmission suppresses it.</p>
@@ -747,7 +756,7 @@ is still to run on the <abbr class="gl" tabindex="0" title="The HRC7000 family: 
 CRC-checked prototype of 188 symbol slots (94 per table). Each slot uses a three-color RGB565 palette and a
 two-bit transparency/color index; the whole pack is 28,216 bytes. Numeric and upper- or lower-case overlay table
 identifiers resolve to the alternate base symbol. An experimental popup reader and overlay drawing are behind
-<code>CONFIG_APRS_RESOURCE</code>, default off. The isolated DM32 test installer supplies a resource image; its notice identifies
+<code>CONFIG_APRS_RESOURCE</code>, default off. The isolated test installer can supply a resource image; its notice identifies
 the licensed artwork and the remaining coded placeholders. This is not a complete icon library. Overlay priority
 meaning is not interpreted, and the install and rendering have not been verified on a radio.</p>
 <p>Before a formal release, complete artwork with confirmed licenses, verify popup rendering and test the storage and
@@ -785,10 +794,10 @@ and an FSK modem; a tone generator path can't do it. Not planned for now.</li>
 	<div class="wrap footer-row">
 		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.1 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.2 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

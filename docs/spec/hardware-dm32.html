@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/spec/hardware-dm32.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/hardware-dm32.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/hardware-dm32.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/hardware-dm32.html">
-<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
@@ -3161,7 +3161,7 @@ and 0x0C read back by hand, and air band AM.</p>
 <tr>
 <td>DMR 0x47 / 0x48</td>
 <td>0x0140 / 0xBBBF</td>
-<td>0x6943 / 0xB2FD; the DM-1801 Pro's 0x0140 / 0xB2F5 gave no DMR sync (user); 0x6943 / 0xB2FD works both ways (user, 2)</td>
+<td>0x6943 / 0xB2FF; the DM-1801 Pro's 0x0140 / 0xB2F5 gave no DMR sync (user)</td>
 </tr>
 <tr>
 <td>0x50 around TX</td>
@@ -3225,6 +3225,10 @@ and 0x0C read back by hand, and air band AM.</p>
 </tr>
 </tbody>
 </table></div>
+<p>On set-up B, <code>0x48</code> bits 3:0 set the AF output level into the modem. The previous <code>0xB2FD</code> worked on some
+repeaters but left other signals below the sync threshold. With <code>0xB2FF</code>, upstream testers reported UHF simplex hotspot
+and repeater reception, plus two-way VHF simplex voice and text on two radios shipped with <code>DM32.NRFB.01.050</code>.
+FM uses its own <code>0xB386</code>. See <a href="https://github.com/RadioFoundry/RadioFoundry/pull/909">upstream PR #909</a>.</p>
 <p>The data flash can't tell the sections apart: a Puya part (JEDEC 852018) is fitted with both. One radio has a Boya part
 (JEDEC 684018; section 10), which works like the others.</p>
 <p>Start-up check (<code>radio_dm32.c</code> <code>rf_detect</code>, <code>fd6818_detect</code>): set-up A, tuned to 145 MHz in RX, waits up to 20 ms
@@ -4196,10 +4200,12 @@ reopens that same backup and verifies each restored sector; it replaces pictures
 and recovery path has been tested with the simulated loader; a hardware test on an occupied radio is still required.</p>
 <p>When the selected test image advertises both resource readers, the web installer automatically loads its verified
 resource image and the identity-verified full backup made in the current session. After the firmware write, it writes
-0xB00000–0xB48FFF and verifies it before restart. The Restore step separately offers 0xB00000–0xB93FFF from that backup.
+up to 0xB00000–0xD87FFF and verifies it before restart. The Restore step offers the saved resource range from that backup;
+older resource-only backups restore only their original 0xB00000–0xB93FFF range.
 This is a single-copy experimental install, not an automatic rollback; a failed install needs recovery from the saved
 backup. For later updates, the installer compares the verified installed image to the published SHA-256. A matching
-image is retained. When it differs, the installer saves an identity-bound backup of the resource area, downloads the
+image is retained. A first expansion from the older layout requires a new full program and data backup. When an image
+in the expanded layout differs, the installer saves an identity-bound backup of the resource area, downloads the
 new resource image, and asks for confirmation before writing it after the firmware. This shorter backup restores only
 the resource area, not the firmware or the rest of the data flash. Tests use the simulated loader and resources;
 no radio migration or resource-update test has been run.</p>
@@ -4346,10 +4352,10 @@ cannot be entered directly or saved as channels. Front-end filtering may prevent
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.1 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.2 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

@@ -2,11 +2,27 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Plan a minimal reservation against a verified full data-flash backup, without modifying the radio.
 
-import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=81a5fda8db";
-import { openBundle } from "./backup.js?v=81a5fda8db";
+import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=60e588b57a";
+import { openBundle } from "./backup.js?v=60e588b57a";
+import { SECTOR, WINDOW } from "./stub.js?v=60e588b57a";
 
 export const ARTWORK_BASE = 0xff0000, ARTWORK_AREA = 0x10000, ARTWORK_BANK = 8192;
-export const RESOURCE_BASE = 0xb00000, RESOURCE_BANK = 0x4a000, RESOURCE_AREA = 2 * RESOURCE_BANK;
+export const RESOURCE_BASE = 0xb00000, RESOURCE_BANK = 0x4a000, RESOURCE_AREA = 0x288000;
+const LEGACY_CJK_SIZE = 269534, APRS_OFFSET = 0x42000, LARGE_CJK_OFFSET = 0x50000;
+export const RESOURCE_IMAGE_OLD_SIZE = APRS_OFFSET + 28216, RESOURCE_IMAGE_SIZE = LARGE_CJK_OFFSET + 2324354;
+const CJK_INDEX_SIZE = 48 + (87 * 94 + 7445) * 2, CJK_CHUNK_SIZE = 26 * 308;
+const CJK_PAIR_OFFSET = 0x49000, CJK_PAIR_BYTES = 2 * 308;
+const CJK_PAIR_END = CJK_PAIR_OFFSET + 12 + 4 * Math.ceil(7445 / 2);
+export const CHECKED_RESOURCE_IMAGE_SIZE = RESOURCE_IMAGE_SIZE + 12 +
+	4 * Math.ceil((2324354 - CJK_INDEX_SIZE) / CJK_CHUNK_SIZE);
+// Validity markers in the existing resource layout, in the order in which it is safe to invalidate them.
+const RESOURCE_MARKERS = [
+	{ start: 0, end: LEGACY_CJK_SIZE, magic: "CJKP" },
+	{ start: APRS_OFFSET, end: RESOURCE_IMAGE_OLD_SIZE, magic: "ASPK" },
+	{ start: CJK_PAIR_OFFSET, end: CJK_PAIR_END, magic: "CJK2" },
+	{ start: LARGE_CJK_OFFSET, end: RESOURCE_IMAGE_SIZE, magic: "CJKP" },
+	{ start: RESOURCE_IMAGE_SIZE, end: CHECKED_RESOURCE_IMAGE_SIZE, magic: "CJKI" },
+];
 const OWNER = 0x32545241;
 const SLOT_BANKS = [[4, 5, 0, 1], [6, 7, 2, 3]];
 
@@ -60,6 +76,16 @@ async function flashStubIO(stub, base, area) {
 	const address = (a) => Uint8Array.of(a >>> 16 & 255, a >>> 8 & 255, a & 255);
 	const io = {
 		uid: () => artworkDataUid(stub),
+		async checksums(addr, length, progress = () => {}) {
+			check(addr, length);
+			const checks = [];
+			for (let off = 0; off < length; off += WINDOW * SECTOR) {
+				const n = Math.min(WINDOW, (length - off) / SECTOR);
+				checks.push(...(await stub.sums("q128", addr + off, n)).map(({ crc }) => crc));
+				progress(off + n * SECTOR, length);
+			}
+			return checks;
+		},
 		async read(addr, length, progress = () => {}) {
 			check(addr, length);
 			return stub.dump("q128", addr, addr + length, {
@@ -70,6 +96,13 @@ async function flashStubIO(stub, base, area) {
 		async erase(addr) {
 			check(addr, 4096);
 			await stub.writeCmd("q128", Uint8Array.of(0x20, ...address(addr)), "erase image sector", 3000);
+		},
+		async commitResourceMarker(addr, data) {
+			if (base !== RESOURCE_BASE || !RESOURCE_MARKERS.some(({ start }) => addr === base + start) ||
+			    !(data instanceof Uint8Array) || data.length !== 4 || (addr % 256) + data.length > 256)
+				throw new Error("invalid resource marker address or size");
+			check(addr - addr % SECTOR, SECTOR);
+			await stub.writeCmd("q128", Uint8Array.of(0x02, ...address(addr), ...data), "commit resource marker", 1000);
 		},
 		async write(addr, data) {
 			check(addr, 4096);
@@ -112,7 +145,7 @@ async function verifiedBackup(file, radioUid) {
 }
 
 // Resource-only backups are made after a valid installed image has been identified; they cannot restore firmware.
-async function verifiedResourceBackup(file, radioUid) {
+async function verifiedResourceBackup(file, radioUid, allowLegacy = false) {
 	const bundle = await openBundle(file);
 	const part = bundle.parts.get("dm32-resource-area");
 	if (!part) {
@@ -122,7 +155,8 @@ async function verifiedResourceBackup(file, radioUid) {
 	const uid = bundle.meta.radio?.chip?.uid;
 	if (bundle.meta.radio?.board !== "dm32" || bundle.meta.resource_identity_verified !== true ||
 	    !/^[0-9a-f]{24}$/i.test(uid || "") || /^(00|ff){12}$/i.test(uid) || uid.toLowerCase() !== String(radioUid).toLowerCase() ||
-	    part.addr !== RESOURCE_BASE || part.complete !== true || part.data.length !== RESOURCE_AREA)
+	    part.addr !== RESOURCE_BASE || part.complete !== true ||
+	    !(part.data.length === RESOURCE_AREA || (allowLegacy && part.data.length === 2 * RESOURCE_BANK)))
 		throw new Error("resource backup does not identify this radio and its complete resource area");
 	return { data: part.data, uid: uid.toLowerCase() };
 }
@@ -242,29 +276,23 @@ export async function reserveResourceSectors(io, file, confirm) {
 
 // Restore the whole candidate area: installation may also have changed sectors that were blank in the backup.
 export async function restoreResourceSectors(io, file, confirm, progress = () => {}) {
-	const backup = await verifiedResourceBackup(file, await io.uid());
-	if (await confirm(RESOURCE_BASE, RESOURCE_AREA) !== true) return { cancelled: true, restored: [] };
+	const backup = await verifiedResourceBackup(file, await io.uid(), true);
+	const length = backup.data.length;
+	if (await confirm(RESOURCE_BASE, length) !== true) return { cancelled: true, restored: [] };
 	if (await io.uid() !== backup.uid) throw new Error("radio changed after confirmation");
-	const restored = [];
-	for (let addr = RESOURCE_BASE; addr < RESOURCE_BASE + RESOURCE_AREA; addr += 4096) {
-		const expected = backup.data.subarray(addr - RESOURCE_BASE, addr - RESOURCE_BASE + 4096);
-		if (!equal(await io.read(addr, 4096), expected)) {
-			await io.write(addr, expected);
-			if (!equal(await io.read(addr, 4096), expected))
-				throw new Error("resource restoration did not verify; keep the backup for recovery");
-			restored.push(addr);
-		}
-		progress(addr + 4096 - RESOURCE_BASE, RESOURCE_AREA);
-	}
-	return { cancelled: false, restored };
+	const current = await io.read(RESOURCE_BASE, length);
+	if (await io.uid() !== backup.uid) throw new Error("radio changed while reading the resources");
+	const plan = resourceWritePlan(current, backup.data);
+	await writeResourcePlan(io, plan, matchesResourceBytes, progress, length);
+	return { cancelled: false, restored: plan.map(({ addr }) => addr) };
 }
 
 // Matches the experimental firmware's two raw resource readers, not the candidate dual-bank model.
-export function validateResourceImage(image) {
-	const fontSize = 269534, symbolOffset = 0x42000, symbolSize = 28216;
-	if (!(image instanceof Uint8Array) || image.length !== symbolOffset + symbolSize)
+export function validateResourceImage(image, { ignorePairChecks = false } = {}) {
+	const fontSize = LEGACY_CJK_SIZE, symbolOffset = APRS_OFFSET, symbolSize = 28216;
+	if (!(image instanceof Uint8Array) || ![RESOURCE_IMAGE_OLD_SIZE, RESOURCE_IMAGE_SIZE, CHECKED_RESOURCE_IMAGE_SIZE].includes(image.length))
 		throw new Error("invalid resource image size");
-	const font = image.subarray(0, fontSize), symbols = image.subarray(symbolOffset);
+	const font = image.subarray(0, fontSize), symbols = image.subarray(symbolOffset, symbolOffset + symbolSize);
 	if (!startsWith(font, "CJKP") || u16le(font, 4) !== 1 || u16le(font, 6) !== 7445 ||
 	    u32le(font, 8) !== fontSize - 48 || crc32(font.subarray(48)) !== u32le(font, 12) ||
 	    !image.subarray(fontSize, symbolOffset).every((byte) => byte === 0xff))
@@ -280,7 +308,151 @@ export function validateResourceImage(image) {
 	    u16le(symbols, 6) !== 188 || u32le(symbols, 8) !== symbolSize - 16 ||
 	    crc32(symbols.subarray(16)) !== u32le(symbols, 12))
 		throw new Error("invalid APRS symbol resource");
+	if (image.length >= RESOURCE_IMAGE_SIZE) {
+		const large = image.subarray(LARGE_CJK_OFFSET, RESOURCE_IMAGE_SIZE);
+		if (!image.subarray(RESOURCE_IMAGE_OLD_SIZE, CJK_PAIR_OFFSET).every((byte) => byte === 0xff) ||
+		    !image.subarray(CJK_PAIR_END, LARGE_CJK_OFFSET).every((byte) => byte === 0xff) ||
+		    !startsWith(large, "CJKP") || u16le(large, 4) !== 3 || u16le(large, 6) !== 7445 ||
+		    u32le(large, 8) !== large.length - 48 || crc32(large.subarray(48)) !== u32le(large, 12) ||
+		    !equal(large.subarray(16, 48), font.subarray(16, 48)) ||
+		    !equal(large.subarray(48, index), font.subarray(48, index)))
+			throw new Error("invalid antialiased Chinese font resource");
+		let prev = 0;
+		for (let i = 0; i < 7445; i++) {
+			const cp = u16le(large, index + i * 2);
+			if (cp <= prev || cp !== u16le(font, index + i * 2)) throw new Error("invalid antialiased glyph index");
+			prev = cp;
+		}
+		const pairs = image.subarray(CJK_PAIR_OFFSET, CJK_PAIR_END);
+		if (!ignorePairChecks && !pairs.every((byte) => byte === 0xff)) {
+			if (image.length !== CHECKED_RESOURCE_IMAGE_SIZE || !startsWith(pairs, "CJK2") ||
+			    u32le(pairs, 4) !== u32le(large, 12) || crc32(pairs.subarray(12)) !== u32le(pairs, 8))
+				throw new Error("invalid Chinese font pair checks");
+			for (let pos = CJK_INDEX_SIZE, entry = 12; pos < large.length; pos += CJK_PAIR_BYTES, entry += 4)
+				if (crc32(large.subarray(pos, pos + CJK_PAIR_BYTES)) !== u32le(pairs, entry))
+					throw new Error("invalid Chinese font pair block check");
+		}
+		if (image.length === CHECKED_RESOURCE_IMAGE_SIZE) {
+			const checks = image.subarray(RESOURCE_IMAGE_SIZE);
+			if (!startsWith(checks, "CJKI") || crc32(large.subarray(0, CJK_INDEX_SIZE)) !== u32le(checks, 4) ||
+			    crc32(checks.subarray(12)) !== u32le(checks, 8))
+				throw new Error("invalid Chinese font boot checks");
+			for (let pos = CJK_INDEX_SIZE, entry = 12; pos < large.length; pos += CJK_CHUNK_SIZE, entry += 4)
+				if (crc32(large.subarray(pos, pos + CJK_CHUNK_SIZE)) !== u32le(checks, entry))
+					throw new Error("invalid Chinese font block check");
+		}
+	}
 	return true;
+}
+
+// Old published manifests may not carry checksums. Only use the differential scanner with a complete table.
+export function resourceChecksumTable(meta) {
+	const checks = meta?.sector_crc32;
+	return [RESOURCE_IMAGE_OLD_SIZE, RESOURCE_IMAGE_SIZE, CHECKED_RESOURCE_IMAGE_SIZE].includes(meta?.size) &&
+		Array.isArray(checks) && checks.length === Math.ceil(meta.size / SECTOR) &&
+		checks.every((n) => Number.isInteger(n) && n >= 0 && n <= 0xffffffff) ? checks : null;
+}
+
+export function paddedResourceImage(image) {
+	const padded = new Uint8Array(Math.ceil(image.length / SECTOR) * SECTOR).fill(0xff);
+	padded.set(image);
+	return padded;
+}
+
+export function resourceChanges(offsets) {
+	return {
+		font: offsets.some((off) => off < APRS_OFFSET || off >= CJK_PAIR_OFFSET),
+		icons: offsets.some((off) => off >= APRS_OFFSET && off < CJK_PAIR_OFFSET),
+	};
+}
+
+// Include a marker's sector even if the target bytes there already match. Its old marker must stay
+// invalid while a different part of that same resource is being written. Other resources stay usable.
+function resourceWritePlan(before, after) {
+	const sectors = new Map();
+	function sector(off) {
+		if (!sectors.has(off)) {
+			const bytes = after.subarray(off, off + SECTOR);
+			sectors.set(off, {
+				addr: RESOURCE_BASE + off, before: before.subarray(off, off + SECTOR), after: bytes, staged: bytes,
+				markers: [],
+			});
+		}
+		return sectors.get(off);
+	}
+	for (let off = 0; off < after.length; off += SECTOR)
+		if (!equal(before.subarray(off, off + SECTOR), after.subarray(off, off + SECTOR))) sector(off);
+
+	for (const { start, end, magic } of RESOURCE_MARKERS) {
+		const original = before.subarray(start, end), target = after.subarray(start, end);
+		if (target.length < 4 || equal(original, target) ||
+		    (!startsWith(original, magic) && !startsWith(target, magic))) continue;
+		const off = start - start % SECTOR, part = sector(off);
+		if (!part.markers.length) part.staged = part.after.slice();
+		part.staged.fill(0xff, start - off, start - off + 4);
+		part.markers.push({ addr: RESOURCE_BASE + start, bytes: target.subarray(0, 4) });
+	}
+	return [...sectors.values()].sort((a, b) => a.addr - b.addr);
+}
+
+// A compatible update changes the differing sectors and the validity markers of those resources.
+export async function planResourceUpdate(file, image, uid) {
+	validateResourceImage(image);
+	const backup = await verifiedResourceBackup(file, uid);
+	const layout = image.length >= RESOURCE_IMAGE_SIZE ? RESOURCE_IMAGE_SIZE : RESOURCE_IMAGE_OLD_SIZE;
+	validateResourceImage(backup.data.subarray(0, layout), { ignorePairChecks: true });
+	return { uid: backup.uid, sectors: resourceWritePlan(backup.data, paddedResourceImage(image)) };
+}
+
+// Check contiguous changed sectors together, without revisiting unrelated sectors.
+async function resourceDeltaMatches(io, sectors, field) {
+	for (let start = 0; start < sectors.length; ) {
+		const addr = sectors[start].addr;
+		let end = start + 1;
+		while (end < sectors.length && sectors[end].addr === addr + (end - start) * SECTOR) end++;
+		const checks = await io.checksums(addr, (end - start) * SECTOR);
+		if (sectors.slice(start, end).some((sector, i) => crc32(sector[field]) !== checks[i])) return false;
+		start = end;
+	}
+	return true;
+}
+
+async function matchesResourceBytes(io, sectors, field) {
+	for (const sector of sectors)
+		if (!equal(await io.read(sector.addr, SECTOR), sector[field])) return false;
+	return true;
+}
+
+async function writeResourcePlan(io, sectors, verify, progress, total = sectors.length * SECTOR) {
+	const headers = sectors.filter(({ markers }) => markers.length);
+	// Keep the primary large-font header invalid before writing its last sector, which also holds
+	// the boot-check marker. Program the four marker bytes without erasing their verified sectors.
+	for (const header of headers) {
+		if (!equal(header.before, header.staged)) await io.write(header.addr, header.staged);
+		if (!await verify(io, [header], "staged"))
+			throw new Error("resource marker invalidation did not verify; keep the backup for recovery");
+	}
+	let done = total - sectors.length * SECTOR;
+	const body = sectors.filter(({ markers }) => !markers.length);
+	for (const part of body) {
+		await io.write(part.addr, part.staged);
+		progress(done += SECTOR, total);
+	}
+	if (!await verify(io, body, "staged"))
+		throw new Error("resource payload did not verify; keep the backup for recovery");
+	for (const { markers } of [...headers].reverse())
+		for (const { addr, bytes } of markers)
+			if (!bytes.every((byte) => byte === 0xff)) await io.commitResourceMarker(addr, bytes);
+	if (!await verify(io, headers, "after"))
+		throw new Error("resource markers did not verify; keep the backup for recovery");
+	if (total && (headers.length || !sectors.length)) progress(total, total);
+}
+
+export async function writeResourceUpdate(io, plan, progress = () => {}) {
+	if (await io.uid() !== plan.uid) throw new Error("radio changed after preparing the resource update");
+	if (!await resourceDeltaMatches(io, plan.sectors, "before"))
+		throw new Error("a resource sector changed after the backup");
+	await writeResourcePlan(io, plan.sectors, resourceDeltaMatches, progress);
 }
 
 // Explicit initial installation with rollback through the saved full backup. No automatic A/B update yet.
@@ -289,28 +461,14 @@ export async function installResourceImage(io, file, image, confirm, progress = 
 	const backup = await verifiedResourceBackup(file, await io.uid());
 	const current = await io.read(RESOURCE_BASE, RESOURCE_AREA);
 	if (!equal(backup.data, current)) throw new Error("the resource area has changed since the backup");
-	const size = Math.ceil(image.length / 4096) * 4096;
-	const padded = new Uint8Array(size).fill(0xff);
-	padded.set(image);
+	const padded = paddedResourceImage(image), size = padded.length;
 	if (await confirm({ start: RESOURCE_BASE, length: size, uid: backup.uid }) !== true)
 		return { cancelled: true, written: [] };
 	if (await io.uid() !== backup.uid || !equal(await io.read(RESOURCE_BASE, RESOURCE_AREA), current))
 		throw new Error("radio or resource area changed after confirmation");
-	const written = [];
-	for (let off = 0; off < size; off += 4096) {
-		const addr = RESOURCE_BASE + off, desired = padded.subarray(off, off + 4096);
-		const actual = await io.read(addr, 4096);
-		if (!equal(actual, backup.data.subarray(off, off + 4096)))
-			throw new Error("a resource sector changed before installation");
-		if (!equal(actual, desired)) {
-			await io.write(addr, desired);
-			if (!equal(await io.read(addr, 4096), desired))
-				throw new Error("resource installation did not verify; keep the backup for recovery");
-			written.push(addr);
-		}
-		progress(off + 4096, size);
-	}
+	const plan = resourceWritePlan(current, padded);
+	await writeResourcePlan(io, plan, matchesResourceBytes, progress, size);
 	if (!equal(await io.read(RESOURCE_BASE, size), padded))
 		throw new Error("resource image did not verify; keep the backup for recovery");
-	return { cancelled: false, written };
+	return { cancelled: false, written: plan.map(({ addr }) => addr) };
 }

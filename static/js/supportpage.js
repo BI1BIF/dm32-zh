@@ -4,10 +4,10 @@
 // report (support.js, docs/spec/support-info.md). Only reads: VERSION, INFO_CHIP, SUPPORT, HWOPT LIST, then the image hash a step per
 // request, so the radio keeps receiving while it runs. Nothing is sent anywhere: the file stays on the computer.
 
-import { Link, SerialStream, serialSupported, serialApi, RFOUNDRY_USB, CABLES, knownRadioPort, noDeviceChosen } from "./flasher/link.js?v=81a5fda8db";
-import { toSerial, CLICK_WAIT_MS } from "./flasher/netmode.js?v=81a5fda8db";
-import { h, t, ROOT, download } from "./flasher/dom.js?v=81a5fda8db";
-import { supportReport } from "./support.js?v=81a5fda8db";
+import { Link, SerialStream, serialSupported, serialApi, RFOUNDRY_USB, CABLES, knownRadioPort, noDeviceChosen } from "./flasher/link.js?v=60e588b57a";
+import { toSerial, CLICK_WAIT_MS } from "./flasher/netmode.js?v=60e588b57a";
+import { h, t, ROOT, download } from "./flasher/dom.js?v=60e588b57a";
+import { supportReport } from "./support.js?v=60e588b57a";
 
 const go = document.getElementById("support-download");
 const out = document.getElementById("support-result");

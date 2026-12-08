@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/user/12-scan.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/12-scan.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/12-scan.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/12-scan.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -150,6 +150,7 @@
 <li>其中一个是<strong>选中</strong>的。<strong>PTT</strong> 在它上面通话。上、下、旋钮、快速设置、通话目标和菜单都作用于它，就像在普通主屏幕上一样，即使电台正在收听另一个信道。发射后双守候继续。</li>
 <li>电台在两个信道间往返时，每个信道保留其临时更改（功率、静噪、亚音、通话目标等）。</li>
 <li>电台只有一个接收机，因此在 A 和 B 之间交替。电台在另一个信道上时可能错过一个信道上的呼叫。有两个接收机的电台能同时听到两者并在各自信道上显示呼叫。目前没有电台具备该能力（<a href="23-radios.html#dual-watch-on-each-radio">电台参考</a>）。</li>
+<li>上次接收时间显示在信道名右侧。此处空间不足时，有独立区域行的屏幕会尝试显示在区域名右侧。信道名保持原字号。</li>
 </ul>
 <h3 id="start-it">启动</h3>
 <ol>
@@ -214,10 +215,10 @@
 <h3 id="the-wait-after-a-call">呼叫后的等待</h3>
 <p>电台只有一个接收机，因此在 A 和 B 之间切换。呼叫结束后，它在该信道上停留 1 秒，以便听到回复。等待期间，它会短暂查看另一信道。那里的呼叫显示为<strong>忙</strong>但不打断：等待结束后电台会转过去。用<strong>设置 &gt; 通话 &gt; 双守候延时</strong>更改等待时间（0.5 秒到 5 秒）。更短能更早发现另一信道；更长能保留更多迟到的回复。</p>
 <h3 id="talk-back">回话</h3>
-<p>开启<strong>设置 &gt; 通话 &gt; 双守候回话</strong>（默认关闭）后，<strong>PTT</strong> 会跟随呼叫。另一信道上的呼叫结束时，该信道成为选中信道（“在 B 回话”），因此 <strong>PTT</strong> 在那里应答。每次回复和该处的每次呼叫都会重新开始 10 秒计时。计时结束后，选择切回（“在 A 通话”）。<strong>#</strong>、<strong>1</strong>、<strong>A/B</strong> 键或 <strong>左</strong> / <strong>右</strong> 会立即切回。开启时提示行显示“# 1 回到 A  返回 停止”。</p>
+<p>开启<strong>设置 &gt; 通话 &gt; 双守候回话</strong>（默认关闭）后，<strong>PTT</strong> 会跟随呼叫。另一信道上的呼叫结束时，该信道成为选中信道（“在 B 回话”），因此 <strong>PTT</strong> 在那里应答。每次回复和该处的每次呼叫都会重新开始 10 秒计时。计时结束后，选择切回（“在 A 通话”）。<strong>#</strong>、<strong>1</strong>、<strong>A/B</strong> 键，或没有 <strong>A/B</strong> 键的电台上的 <strong>左</strong> / <strong>右</strong>，会立即切回。开启时提示行显示“# 1 回到 A  返回 停止”。</p>
 <img src="../ux/screens/240x320/home_dual_talk_back.png" width="200" alt="在 B 回话">
 <h3 id="talk-on-b">在 B 通话</h3>
-<p>按 <strong>#</strong>、<strong>1</strong>（“在 B 通话”）。B 现在是选中信道。有左/右键对的电台上，<strong>右</strong> 选 B、<strong>左</strong> 选 A。按 <strong>A/B</strong> 键切换，设为 <strong>A/B</strong> 的侧键也一样（设置 &gt; 按键）。双守候关闭时，<strong>A/B</strong> 键只提示“请先开启双守候”。按住 <strong>PTT</strong> 通话。松开后守候继续。</p>
+<p>按 <strong>#</strong>、<strong>1</strong>（“在 B 通话”）。B 现在是选中信道。有左/右键对但没有 <strong>A/B</strong> 键的电台上，<strong>右</strong> 选 B、<strong>左</strong> 选 A。按 <strong>A/B</strong> 键切换，设为 <strong>A/B</strong> 的侧键也一样（设置 &gt; 按键）。双守候关闭时，<strong>A/B</strong> 键只提示“请先开启双守候”。按住 <strong>PTT</strong> 通话。松开后守候继续。</p>
 <img src="../ux/screens/160x120i5/home_dual_on_b.png" width="200" alt="选中 B 时的双守候主屏幕">
 <h3 id="change-a-or-b">更改 A 或 B</h3>
 <p>在主屏幕按 <strong>#</strong>。操作为：</p>
@@ -261,7 +262,7 @@
 <p>一个信道不能同时是 A 和 B。更改 A 或 B 会清除为其列出的呼叫。</p>
 <p><strong>上</strong> / <strong>下</strong> 和旋钮让选中信道在其区域中移动，跳过另一信道。在 VFO 上它们步进频率。区域中没有其他信道可去时，电台会说明（“本区域仅一个信道”）。</p>
 <p>在查找、信道或区域中选择的信道会成为选中信道；选择另一信道则选中它。<strong>VFO</strong> 键把选中信道放到 VFO 上，再按一次回到其信道。复制到 VFO 会把选中信道复制到 VFO。A 和 B 各有自己的 VFO，因此两者都可以是不同频率的 VFO；电台会记住两者。热点模式和写入电台频率不会停止双守候。</p>
-<p>区域键（<strong>上一区域</strong> 和 <strong>下一区域</strong>）把选中信道移到上一或下一区域中不是另一信道的第一个信道上（“A 区域：Simplex”）。双守候继续。<strong>主区域</strong> 键把它移到第一个区域。若 <strong>上</strong> / <strong>下</strong> 设为<strong>区域</strong>（设置 &gt; 按键），它们作用相同，旋钮仍步进信道。</p>
+<p>区域键（<strong>上一区域</strong> 和 <strong>下一区域</strong>，有 <strong>A/B</strong> 键的电台上也包括 <strong>左</strong> / <strong>右</strong>）把选中信道移到上一或下一区域中不是另一信道的第一个信道上（“A 区域：Simplex”）。双守候继续。<strong>主区域</strong> 键把它移到第一个区域。若 <strong>上</strong> / <strong>下</strong> 设为<strong>区域</strong>（设置 &gt; 按键），它们作用相同，旋钮仍步进信道。</p>
 <h3 id="stop-it">停止</h3>
 <p>在主屏幕连按两次 <strong>返回</strong>。第一次提示“再按返回停止双守候”，因此误按不会停止。若你输入了频率或临时更改了设置，<strong>返回</strong> 会先清除这些。电台停留在选中信道上（“双守候关闭：在 B”）。以下也会停止它：<strong>*</strong>、<strong>7</strong>；长按 <strong>A/B</strong> 键；<strong>#</strong>、<strong>5</strong>；以及设为<strong>双守候</strong>的侧键。启动扫描（<strong>OK</strong>、<strong>6</strong>、<strong>1</strong>，或<strong>扫描</strong>键）会停止它并停留在选中信道上。其他操作都不会停止它。若电台无法继续使用某个信道（例如已被删除），主屏幕会说明电台所在位置：“双守候关闭：在 COUNTY DMR”。</p>
 <h3 id="keys">按键</h3>
@@ -290,11 +291,15 @@
 <td>选中信道在其区域中移动（VFO：步进）</td>
 </tr>
 <tr>
-<td><strong>A/B</strong> 键（短按，或设置 &gt; 按键）、<strong>左</strong> / <strong>右</strong></td>
-<td>另一信道 / A / B。双守候关闭时，<strong>A/B</strong> 键提示“请先开启双守候”</td>
+<td><strong>A/B</strong> 键（短按，或设置 &gt; 按键）</td>
+<td>另一信道。双守候关闭时，它提示“请先开启双守候”</td>
 </tr>
 <tr>
-<td><strong>上一区域</strong>、<strong>下一区域</strong>、<strong>主区域</strong></td>
+<td><strong>左</strong> / <strong>右</strong>（没有 <strong>A/B</strong> 键的电台；在设置 &gt; 按键中设为 <strong>A/B</strong> 的侧键也算 <strong>A/B</strong> 键）</td>
+<td>A / B</td>
+</tr>
+<tr>
+<td><strong>上一区域</strong>、<strong>下一区域</strong>（有 <strong>A/B</strong> 键时为 <strong>左</strong> / <strong>右</strong>）、<strong>主区域</strong></td>
 <td>选中信道转到其他区域</td>
 </tr>
 <tr>
@@ -334,10 +339,10 @@
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.1 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.2 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

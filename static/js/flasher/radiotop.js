@@ -8,7 +8,7 @@
 // second while data moves, three green flashes when done), and a caption that says the same in words, so nobody has to
 // read the animation.
 
-import { h, svg, t, ROOT } from "./dom.js?v=81a5fda8db";
+import { h, svg, t, ROOT } from "./dom.js?v=60e588b57a";
 
 // The picture's address in the site, or null when the data has none
 export const pictureSrc = (radio) => radio?.installer_visual?.image || radio?.frame_image || null;

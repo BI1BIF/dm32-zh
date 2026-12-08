@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/user/13-aprs.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/13-aprs.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/13-aprs.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/13-aprs.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -172,10 +172,13 @@
 <p>跳数越多，在繁忙频率上产生的副本越多。请使用能到达 iGate 的最少跳数。路径不适用于经 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> 发送的位置。</p>
 <p>路径也保存在电台频率的第一个 <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="13-aprs.html">APRS</abbr> 配置中，由 <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr> 编辑。在电台上更改也会写入那里；用不同路径写入电台频率会改变电台的设置。以最后更改的为准。</p>
 <h2 id="path">接收</h2>
-<p>在能接收 <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="13-aprs.html">APRS</abbr> 的电台上，电台会在你收听 APRS 频率时解码分组。在 <strong>频率</strong> 所示频率（你所在区域的，北美为 144.390 MHz）上建一个 FM 信道，或把 <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr> 调到那里，并让电台停留在该信道。若分组在其他频率上发送，请先把<strong>频率</strong>设为自定义并输入该频率。听到的台站会进入<strong>收到的台站</strong>，发给你的呼号的消息会被保留并确认，数字中继（若你开启）会转发分组。</p>
+<p>具有独立、连续 <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="13-aprs.html">APRS</abbr> 采样路径的电台，在扬声器静噪关闭、开启“静音 APRS 音频”或未收到接收亚音时仍继续解码。扬声器沿用普通 FM 静噪时序，减少尾噪。只有完整且校验正确的数据包才会被接收，无法补回丢失或损坏的比特。弱信号实际接收能力仍需实机测试。</p>
+<p>在能接收 APRS 的电台上，电台会在你收听 APRS 频率时解码分组。在 <strong>频率</strong> 所示频率（你所在区域的，北美为 144.390 MHz）上建一个 FM 信道，或把 <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr> 调到那里，并让电台停留在该信道。若分组在其他频率上发送，请先把<strong>频率</strong>设为自定义并输入该频率。听到的台站会进入<strong>收到的台站</strong>，发给你的呼号的消息会被保留并确认，数字中继（若你开启）会转发分组。</p>
 <ul>
 <li>它只在 APRS 频率上以 FM 收听，且调谐频率必须与 APRS <strong>频率</strong> 完全一致。其他信道上不会解码任何内容。</li>
-<li>带详细 APRS 弹窗的电台收到位置、气象、短信、网关符号或本台被中继的报文时，会在待机页默认显示 8 秒。弹窗自下向上展开，超时后自下向上收起，边缘渐淡。按返回键立即关闭。距离和方位需要双方均有有效坐标。未提供或不能解析的气象数据用 <code>--</code> 表示，压缩格式和不带位置的气象数据暂不解析。底部原始报文按屏幕空间截断。「设置 → 声音」的消息提示音开关也控制这些提示音。路径中的 <code>*</code> 表示该中继位已置位，不能作为发送者身份的认证。</li>
+<li>安装完整 GB2312 字库后，收到的 APRS 消息和备注可显示 UTF-8 或 GB2312 中文。发送端建议优先使用 UTF-8。</li>
+<li>附近 <abbr class="gl" tabindex="0" title="A station that passes APRS packets between the air and the APRS-IS internet network." data-more="22-glossary.html#t-igate">iGate</abbr> 转发的 APRS-IS 位置和气象分组也会记录内层台站并可触发通知；无需先设置本机呼号，但这些台站不计为电台直接收到。</li>
+<li>带详细 APRS 弹窗的电台收到位置、气象、短信、网关符号或本台被中继的报文时，会在待机页默认显示 8 秒。弹窗自下向上展开，超时后自下向上收起，边缘渐淡。按返回键立即关闭。如果菜单、横幅或短消息暂时遮挡了弹窗，30 秒内回到待机页会补显最新一条台站通知，不重复响铃。距离和方位需要双方均有有效坐标。未提供或不能解析的气象数据用 <code>--</code> 表示，压缩格式和不带位置的气象数据暂不解析。底部原始报文按屏幕空间截断。「设置 → 声音」的消息提示音开关也控制这些提示音。路径中的 <code>*</code> 表示该中继位已置位，不能作为发送者身份的认证。</li>
 <li>音量旋钮无关紧要：完全关小音量的电台仍能解码。</li>
 <li>在支持分组音频监听均衡的电台上，扬声器均衡只处理送往喇叭的副本，APRS 解码始终使用原始音频。选「自然」可直接监听实时音频。</li>
 <li>如果场强很高但列表没有记录，测试时可用 FM 单守，让接收机从包头一直收到包尾。单接收机双守切换频道时可能错过包头。完整分组通过帧校验后，其发送台会出现在已收电台列表中。</li>
@@ -255,10 +258,10 @@
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.1 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.2 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

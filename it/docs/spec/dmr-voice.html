@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/dmr-voice.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/dmr-voice.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/dmr-voice.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/dmr-voice.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
@@ -350,13 +350,13 @@ same call is back, that takes one superframe instead of two, and it counts as on
 is XORed onto the 49 <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> parameter bits of each frame by superframe position: on <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> as the burst is queued (the
 encoder's bits as they are), on <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> before the voice sink (after the <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr> decode, <code>core/dmr/ambe/ambeFec.c</code>). With a key
 loaded our calls carry <abbr class="gl" tabindex="0" title="Feature set ID: the byte that says whether a message is standard or manufacturer specific." data-more="../dev/glossary.html#t-fid">FID</abbr> 0x10 and the privacy service option (0x40), and received calls with the privacy service
-option (or <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI</abbr>) are descrambled. Without a key such bursts are never played; they count as <code>rx_enc_dropped</code>.</p>
+option are descrambled. Without a key such bursts are never played; they count as <code>rx_enc_dropped</code>.</p>
 <p>The same key covers packet data where its scheme defines a data form (Motorola BP encrypts it, Anytone BP blocks
 data TX): <a href="dmr-data.html">dmr-data.md</a> 13.</p>
 <p>The key is set over the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> (RADIO op 19, <code>radio_req_dmr_privacy</code>). The radio core saves it in settings slot 1
 and loads the active slot at boot (<code>settings-store.md</code> 3.1); the open-firmware <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> has no key storage, so <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="../user/04-programming.html">qdmr</abbr> can't
 set it.</p>
-<p>PI header (data type 0, CRC-CCITT masked 0x6969): heard between the voice <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> header and burst A, it marks the call
+<p><abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI header</abbr> (data type 0, CRC-CCITT masked 0x6969): heard between the voice <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> header and burst A, it marks the call
 encrypted. Its algorithm ID (octet 0), key ID (octet 2) and <abbr class="gl" tabindex="0" title="Message indicator: the value that changes with each call and keys its encryption. It travels in the PI header." data-more="../dev/glossary.html#t-mi">MI</abbr> (octets 3-6) go to the caller info (<code>pi_alg</code>,
 <code>pi_key</code>, <code>pi_mi</code>); octet 1 is not interpreted (0x10 from the radios measured, their FID). A PI header heard just
 before a late entry is attached to that call, and a call that fades and resumes by late entry keeps its PI header. The
@@ -488,8 +488,10 @@ repeat keystream under the same key. Change the key in those cases or if unsure 
 receiver decrypts it to 60 ms of noise, and its late-entry bits are wrong.</li>
 <li>The AES core's S-box lookups are table reads indexed by secret data: it is not hardened against timing.</li>
 </ul>
-<p>The HR_C6000 reports the <abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr> PI bit unreliably for voice, so its driver clears it (<code>modem-hrc6000.md</code>); on that modem
-privacy is recognized from the service options and PI headers only.</p>
+<p>Privacy is recognized from the service options and PI headers only. The <abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr> PI bit a modem reports is the pre-emption
+and power control indicator (<abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS</abbr> 102 361-1 9.3.2): a repeater sets it on burst F of a clear call when that burst
+carries a reverse channel, so the call stack never reads it as privacy (<a href="dmr-modem.html">dmr-modem.md</a> 3). The HR_C6000
+driver clears it for voice (<code>modem-hrc6000.md</code>).</p>
 <h2 id="6-encoding-the-microphone">6. Encoding the microphone</h2>
 <p>The <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr> encodes each 20 ms of microphone audio (<code>core/dmr/ambe/ambeVoice.c</code>, in the audio task). Before that the
 samples are scaled by the mic gain (Settings &gt; Talk &amp; listen, 2 dB a step). The codec itself can also clean up the
@@ -639,10 +641,10 @@ transmissions (it relays the host's), a separate Settings &gt; Location toggle f
 	<div class="wrap footer-row">
 		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.1 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.2 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

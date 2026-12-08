@@ -15,30 +15,32 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=81a5fda8db";
-import { hex, sha256, sleep } from "./bytes.js?v=81a5fda8db";
-import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=81a5fda8db";
-import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=81a5fda8db";
-import * as c7 from "./c7000.js?v=81a5fda8db";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=81a5fda8db";
-import { pickProblem } from "./explain.js?v=81a5fda8db";
-import { upgradeSlot } from "./c7000v1.js?v=81a5fda8db";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=81a5fda8db";
-import { putBlob, getBlob } from "./codecsave.js?v=81a5fda8db";
-import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=81a5fda8db";
+import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=60e588b57a";
+import { crc32, hex, sha256, sleep } from "./bytes.js?v=60e588b57a";
+import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=60e588b57a";
+import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, SECTOR, hasRomFlag } from "./stub.js?v=60e588b57a";
+import * as c7 from "./c7000.js?v=60e588b57a";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=60e588b57a";
+import { pickProblem } from "./explain.js?v=60e588b57a";
+import { upgradeSlot } from "./c7000v1.js?v=60e588b57a";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=60e588b57a";
+import { putBlob, getBlob } from "./codecsave.js?v=60e588b57a";
+import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=60e588b57a";
 import { ARTWORK_BASE, ARTWORK_AREA, artworkDataUid, artworkStubIO, classifyArtworkBanks, artworkBanksToReserve, planFromArtworkBackup, reserveArtworkBanks, restoreArtworkBanks,
-	RESOURCE_BASE, RESOURCE_AREA, resourceStubIO, planFromResourceBackup, validateResourceImage, installResourceImage, restoreResourceSectors } from "./artwork-reservation.js?v=81a5fda8db";
-import { register } from "./backends.js?v=81a5fda8db";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=81a5fda8db";
-import { confirmNoCodec } from "./nocodec.js?v=81a5fda8db";
-import { versionText, writable } from "./variant.js?v=81a5fda8db";
-import { Usmart, stockVersion, stockName } from "./usmart.js?v=81a5fda8db";
-import { Iap, checkInstallImage } from "./iap.js?v=81a5fda8db";
-import { BfLoader } from "./bfloader.js?v=81a5fda8db";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=81a5fda8db";
-import * as diag from "../diag.js?v=81a5fda8db";
-import { fromSerialInfo, isCh340 } from "./adapter.js?v=81a5fda8db";
-import * as crumbs from "./trail.js?v=81a5fda8db";
+	RESOURCE_BASE, RESOURCE_AREA, RESOURCE_IMAGE_OLD_SIZE, RESOURCE_IMAGE_SIZE, CHECKED_RESOURCE_IMAGE_SIZE,
+	resourceStubIO, planFromResourceBackup, validateResourceImage, installResourceImage, restoreResourceSectors,
+	paddedResourceImage, resourceChecksumTable, resourceChanges, planResourceUpdate, writeResourceUpdate } from "./artwork-reservation.js?v=60e588b57a";
+import { register } from "./backends.js?v=60e588b57a";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=60e588b57a";
+import { confirmNoCodec } from "./nocodec.js?v=60e588b57a";
+import { versionText, writable } from "./variant.js?v=60e588b57a";
+import { Usmart, stockVersion, stockName } from "./usmart.js?v=60e588b57a";
+import { Iap, checkInstallImage } from "./iap.js?v=60e588b57a";
+import { BfLoader } from "./bfloader.js?v=60e588b57a";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=60e588b57a";
+import * as diag from "../diag.js?v=60e588b57a";
+import { fromSerialInfo, isCh340 } from "./adapter.js?v=60e588b57a";
+import * as crumbs from "./trail.js?v=60e588b57a";
 
 const CH340 = 0x1A86;
 const ROM_WAIT = 180000;		// how long the page listens for the boot ROM per try
@@ -154,6 +156,8 @@ export async function dropC7() {
 	c.resourceLayout = undefined;
 	c.resourceNeedsUpdate = false;
 	c.resourceCheck = null;
+	c.resourceCheckError = null;
+	c.resourceChanges = null;
 	c.autoInstall = null;
 	const stream = c.stream;
 	if (!stream) return;
@@ -830,6 +834,44 @@ export function resourceSteps(initial = {}) {
 	return { el: h("section", {}, h("h3", {}, t("flash.resource.steps_title")), list), set };
 }
 
+// Read only the CRC table first. When the published image supplies unchanged bytes, reconstruct the compatible backup
+// from it and the differing sectors read from the radio.
+async function inspectResourceUpdate(io, expected, progress) {
+	const checks = resourceChecksumTable(expected);
+	let area, image, changes;
+	if (checks) {
+		const size = checks.length * SECTOR;
+		const actual = await io.checksums(RESOURCE_BASE, size, (d, n) => progress(d, n, false));
+		const different = checks.flatMap((crc, i) => crc === actual[i] ? [] : [i * SECTOR]);
+		changes = resourceChanges(different);
+		if (!different.length) return { valid: true, updateNeeded: false, changes };
+		if (size === RESOURCE_AREA && different.length * 2 <= checks.length) {
+			image = await loadPublishedResources(expected);
+			area = paddedResourceImage(image);
+			for (const off of different) {
+				const bytes = await io.read(RESOURCE_BASE + off, SECTOR);
+				if (crc32(bytes) !== actual[off / SECTOR]) throw new Error("a resource sector changed during inspection");
+				area.set(bytes, off);
+			}
+		}
+	}
+	area ??= await io.read(RESOURCE_BASE, RESOURCE_AREA, progress);
+	const baseSize = expected.size >= RESOURCE_IMAGE_SIZE ? RESOURCE_IMAGE_SIZE : RESOURCE_IMAGE_OLD_SIZE;
+	try {
+		validateResourceImage(area.subarray(0, RESOURCE_IMAGE_OLD_SIZE));
+		if (baseSize === RESOURCE_IMAGE_SIZE)
+			validateResourceImage(area.subarray(0, baseSize), { ignorePairChecks: true });
+	} catch { return { valid: false, updateNeeded: false }; }
+	const size = expected.size ?? RESOURCE_IMAGE_OLD_SIZE;
+	let updateNeeded = true;
+	try {
+		const installed = area.subarray(0, size);
+		validateResourceImage(installed);
+		updateNeeded = await sha256(installed) !== expected.sha256;
+	} catch { /* the current resource needs repair */ }
+	return { valid: true, updateNeeded, area, image, changes };
+}
+
 export function checkView() {
 	const c = session();
 	const out = h("div", { class: "flasher" });
@@ -849,8 +891,8 @@ export function checkView() {
 		S().dm32AutoStart = null;
 	}
 	const oldFeatures = new Set(String(c.rfoundry?.features || "").split(","));
-	const checkingLayout = S().task === "update" && c.resourceLayout === undefined && c.stub &&
-		oldFeatures.has("CJK_RESOURCE") && oldFeatures.has("APRS_RESOURCE");
+	const checkingLayout = dm32Flow && S().task === "update" && c.resourceLayout === undefined && c.stub &&
+		supportsResources(S().firmware?.image) && oldFeatures.has("CJK_RESOURCE") && oldFeatures.has("APRS_RESOURCE");
 	const keepLayout = S().task === "update" && c.resourceLayout === true && supportsResources(S().firmware?.image);
 	const requireFull = dm32Flow && (!keepLayout || S().updateBackup);
 	const update = S().task === "update" && !S().updateBackup && !requireFull;
@@ -881,8 +923,15 @@ export function checkView() {
 	const options = backupOptions(want, { firstInstall, requireFull,
 		text: (k) => t(k === "q128" ? "flash.c7.check.opt_q128_text" : firstInstall ? "flash.c7.check.opt_progmem_first" : "flash.c7.check.opt_progmem_text") });
 	const oneClick = dm32Flow && S().task === "install" && supportsResources(S().firmware?.image);
-	const resourceOverview = dm32Flow ? notice(t(!supportsResources(S().firmware?.image) ? "flash.resource.overview_unsupported" :
+	const resourceOverview = dm32Flow && !checkingLayout ? notice(t(!supportsResources(S().firmware?.image) ? "flash.resource.overview_unsupported" :
 		oneClick ? "flash.resource.overview_install_auto" : c.resourceNeedsUpdate ? "flash.resource.overview_update" : keepLayout ? "flash.resource.overview_keep" : "flash.resource.overview_migration"), "info") : null;
+	const installed = c.rfoundry?.version?.release || c.rfoundry?.git;
+	const selected = S().firmware?.manifest?.version;
+	const comparison = keepLayout && c.resourceChanges ? h("p", { class: "small muted" }, t("flash.resource.comparison", {
+		current: installed || "—", selected: selected || "—",
+		font: t(c.resourceChanges.font ? "flash.resource.change" : "flash.resource.keep"),
+		icons: t(c.resourceChanges.icons ? "flash.resource.change" : "flash.resource.keep"),
+	})) : null;
 	const checkStep = S().step;
 	const run = button(t(oneClick ? "flash.c7.check.install_all" : "flash.c7.check.run"), () => {
 		if (oneClick) c.autoInstall = { task: "install", firmware: S().firmware.image, step: checkStep, write: false };
@@ -909,11 +958,11 @@ export function checkView() {
 		h("div", {}, dm32Flow && requireFull && !keepLayout && !checkingLayout && supportsResources(S().firmware?.image) ?
 			h("div", { class: "notice info" }, h("strong", {}, t("flash.resource.migration_time_title")),
 				h("p", {}, t("flash.resource.migration_time_text"))) : null,
-			flow?.el, prog.el, resourceConfirm,
-			h("p", {}, t(viaIap() ? "flash.iap.check_lead" : requireFull ? "flash.c7.check.lead_dm32_full" : firstInstall ? "flash.c7.check.lead_first" : "flash.c7.check.lead_update")), resourceOverview,
+			flow?.el, prog.el, resourceConfirm, comparison,
+			checkingLayout ? null : h("p", {}, t(viaIap() ? "flash.iap.check_lead" : requireFull ? "flash.c7.check.lead_dm32_full" : firstInstall ? "flash.c7.check.lead_first" : "flash.c7.check.lead_update")), resourceOverview,
 			oneClick ? notice(t("flash.c7.check.install_all_text"), "warn") : null,
 			firstInstall && !viaIap() && !S().radio.flash.stock_download ? h("div", { class: "notice action" }, h("p", {}, h("b", {}, t("flash.c7.check.only_copy"))), h("p", {}, t("flash.c7.check.only_copy_text"))) : null,
-			skip, options,
+			skip, checkingLayout ? null : options,
 			checks, stopRead, status, artworkStatus, resourceStatus, cableBanner()), top.el)));
 	// before the reading the choices say what happens; once it starts the progress list takes their place
 	checks.hidden = prog.el.hidden = true;
@@ -923,10 +972,15 @@ export function checkView() {
 		if (skip) skip.hidden = true;
 	};
 	forward(run);
-	// Verify actual resource bytes, not a browser flag or a firmware version, before skipping migration.
-	if (dm32Flow && S().task === "update" && supportsResources(S().firmware?.image) &&
-	    oldFeatures.has("CJK_RESOURCE") && oldFeatures.has("APRS_RESOURCE") && c.resourceLayout === undefined && c.stub) {
+	// The running firmware selects the update route; the resource checks decide what can stay in place.
+	if (checkingLayout) {
 		run.disabled = true;
+		if (c.resourceCheckError) {
+			flow?.set("inspect", "bad");
+			fill(status, errorNotice(t("flash.resource.failed", { error: c.resourceCheckError })));
+			forward(button(t("flash.resource.retry"), () => { c.resourceCheckError = null; ctx.render(); }, { primary: true }));
+			return out;
+		}
 		flow?.set("inspect", "run");
 		prog.el.hidden = false;
 		prog.set(0, 100, t("flash.resource.check_existing"));
@@ -934,45 +988,42 @@ export function checkView() {
 		if (!c.resourceCheck) {
 			const stub = c.stub;
 			c.resourceCheck = (async () => {
-				let valid = false, updateNeeded = false, snapshot = null;
+				let result = { valid: false }, selection = null, error = null;
 				const finish = beginArtworkTransfer(c);
 				try {
-					if (finish) {
-						await busy(true); await quiet(c);
-						const expected = S().data.site?.dm32_resources;
-						if (expected?.sha256) {
-							const io = await resourceStubIO(stub), uid = await io.uid();
-							const area = await io.read(RESOURCE_BASE, RESOURCE_AREA, (done, total, verify) =>
-								prog.set(verify ? 90 * total + 9 * done : done * 90, total * 100, t("flash.resource.check_existing")));
-							if (uid && await io.uid() === uid) {
-								valid = validateResourceImage(area.subarray(0, 0x42000 + 28216));
-								updateNeeded = await sha256(area.subarray(0, 0x42000 + 28216)) !== expected.sha256;
-								if (valid && updateNeeded) snapshot = { uid, area };
-							}
-						} else valid = await resourceLayoutVerified(stub);
-					}
-				} catch { valid = false; updateNeeded = false; snapshot = null; }
+					if (!finish) throw new Error("another operation is using the loader");
+					await busy(true); await quiet(c);
+					const expected = S().data.site?.dm32_resources;
+					if (expected?.sha256) {
+						const io = await resourceStubIO(stub), uid = await io.uid();
+						if (!uid) throw new Error("the radio could not be identified");
+						result = await inspectResourceUpdate(io, expected, (done, total, verify) =>
+							prog.set(verify ? 90 * total + 9 * done : done * 90, total * 100, t("flash.resource.check_existing")));
+						if (await io.uid() !== uid) throw new Error("the radio changed during resource inspection");
+						if (result.valid && result.updateNeeded) {
+							const meta = { radio: { board: "dm32", name: S().radio.name, chip: { uid } },
+								resource_identity_verified: true, contents: "dm32-resource-area" };
+							const data = await makeBundle(meta, [{ file: "resource-area.bin", what: "dm32-resource-area",
+								addr: RESOURCE_BASE, data: result.area, complete: true }], { git: S().data.site.git, url: location.origin });
+							const name = `DM32_Resource_Backup_${new Date().toISOString().slice(0, 10)}.zip`;
+							const image = result.image ? { name: expected.path.split("/").at(-1), data: result.image } : null;
+							if (S().c7 !== c || c.stub !== stub) return;
+							download(name, data, "application/zip");
+							selection = { backup: { name, data }, image, autoStarted: false };
+						}
+					} else result.valid = await resourceLayoutVerified(stub);
+				} catch (e) { error = ctx.errorText(e); }
 				finally { if (finish) { finish(); await busy(false); } }
 				if (S().c7 === c && c.stub === stub) {
-					c.resourceLayout = valid;
-					c.resourceNeedsUpdate = valid && updateNeeded;
-					if (snapshot) {
-						try {
-						const meta = { radio: { board: "dm32", name: S().radio.name, chip: { uid: snapshot.uid } },
-							resource_identity_verified: true, contents: "dm32-resource-area" };
-						const data = await makeBundle(meta, [{ file: "resource-area.bin", what: "dm32-resource-area",
-							addr: RESOURCE_BASE, data: snapshot.area, complete: true }], { git: S().data.site.git, url: location.origin });
-						if (S().c7 !== c || c.stub !== stub) return;
-						const name = `DM32_Resource_Backup_${new Date().toISOString().slice(0, 10)}.zip`;
-						download(name, data, "application/zip");
-						c.resourceSelection = { backup: { name, data }, image: null, autoStarted: false };
-						} catch {
-							c.resourceLayout = false;
-							c.resourceNeedsUpdate = false;
-						}
+					c.resourceCheckError = error;
+					if (!error) {
+						c.resourceLayout = result.valid;
+						c.resourceNeedsUpdate = !!result.updateNeeded;
+						c.resourceChanges = result.changes;
+						if (selection) c.resourceSelection = selection;
+						if (c.resourceLayout) S().c7want = null;
 					}
 					c.resourceCheck = null;
-					if (c.resourceLayout) S().c7want = null;
 					ctx.render();
 				}
 			})();
@@ -1207,7 +1258,8 @@ export function checkView() {
 		fill(resourceStatus);
 		fill(resourceConfirm);
 		const fw = S().firmware;
-		if (boardId() !== "dm32" || !["install", "update"].includes(S().task) || viaIap() || !c.stub || !supportsResources(fw?.image)) {
+		if (boardId() !== "dm32" || !["install", "update"].includes(S().task) || viaIap() || !c.stub || !supportsResources(fw?.image) ||
+		    (keepLayout && !c.resourceNeedsUpdate)) {
 			c.resourcePlan = null;
 			return;
 		}
@@ -1254,26 +1306,29 @@ export function checkView() {
 			try {
 				validateResourceImage(image.data);
 				await quiet(c);
-				const io = await resourceStubIO(c.stub);
-				const uid = await io.uid();
-				const plan = await planFromResourceBackup(backup.data, await io.read(RESOURCE_BASE, RESOURCE_AREA,
-					(done, total, verify) => prog.set(verify ? 90 * total + 9 * done : done * 90, total * 100, t("flash.resource.check"))), uid);
-				if (selection.backup !== backup || selection.image !== image || S().firmware?.image !== fw.image) return;
+				const stub = c.stub, io = await resourceStubIO(stub);
+				const uid = await io.uid(), updating = keepLayout && c.resourceNeedsUpdate;
+				const plan = updating ? await planResourceUpdate(backup.data, image.data, uid) :
+					await planFromResourceBackup(backup.data, await io.read(RESOURCE_BASE, RESOURCE_AREA,
+						(done, total, verify) => prog.set(verify ? 90 * total + 9 * done : done * 90, total * 100, t("flash.resource.check"))), uid);
+				if (S().c7 !== c || c.stub !== stub || selection.backup !== backup || selection.image !== image || S().firmware?.image !== fw.image) return;
+				const resourcePlan = { backup: backup.data, image: image.data, firmware: fw.image,
+					backupName: backup.name, imageName: image.name, update: updating ? plan : null };
 				const accept = button(t("flash.resource.accept"), () => {
-					if (selection.backup !== backup || selection.image !== image || S().firmware?.image !== fw.image) return;
-					c.resourcePlan = { backup: backup.data, image: image.data, firmware: fw.image,
-						backupName: backup.name, imageName: image.name };
+					if (S().c7 !== c || c.stub !== stub || selection.backup !== backup || selection.image !== image || S().firmware?.image !== fw.image) return;
+					c.resourcePlan = resourcePlan;
 					flow?.set("inspect", "ok");
 					void decideView();
 				}, { primary: true });
 				prog.set(1, 1, t("flash.resource.check"));
-				if (c.autoInstall && S().step === c.autoInstall.step && fw.image === c.autoInstall.firmware) {
-					c.resourcePlan = { backup: backup.data, image: image.data, firmware: fw.image,
-						backupName: backup.name, imageName: image.name };
+				const expanding = image.data.length >= RESOURCE_IMAGE_SIZE && c.resourceLayout !== true;
+				if (c.autoInstall && !expanding && S().step === c.autoInstall.step && fw.image === c.autoInstall.firmware) {
+					c.resourcePlan = resourcePlan;
 					flow?.set("inspect", "ok");
 				} else {
 					flow?.set("inspect", "confirm");
-					fill(resourceConfirm, notice(t(c.resourceNeedsUpdate ? "flash.resource.confirm_update" : "flash.resource.confirm", { n: plan.reserve.length }), "warn"));
+					fill(resourceConfirm, notice(t(updating ? "flash.resource.confirm_update" : "flash.resource.confirm",
+						{ n: updating ? plan.sectors.length : plan.reserve.length }), "warn"));
 					forward([accept, button(t("flash.nav.to_write"), () => {}, { primary: true, disabled: true })]);
 				}
 			} catch (e) {
@@ -1412,13 +1467,18 @@ export function checkView() {
 
 // A pinned test resource image is checked before it is offered to the migration flow.
 export async function loadPublishedResources(meta, fetcher = globalThis.fetch) {
-	if (meta?.path !== "downloads/dm32-test-resources.img" || meta.size !== 298552 || !/^[0-9a-f]{64}$/.test(meta.sha256 || ""))
+	if (meta?.path !== "downloads/dm32-test-resources.img" || ![RESOURCE_IMAGE_OLD_SIZE, RESOURCE_IMAGE_SIZE, CHECKED_RESOURCE_IMAGE_SIZE].includes(meta.size) || !/^[0-9a-f]{64}$/.test(meta.sha256 || ""))
 		throw new Error("invalid resource manifest");
 	const response = await fetcher(ROOT + meta.path + "?sha=" + meta.sha256);
 	if (!response.ok) throw new Error(`HTTP ${response.status}`);
 	const image = new Uint8Array(await response.arrayBuffer());
 	if (image.length !== meta.size || await sha256(image) !== meta.sha256) throw new Error("resource SHA-256 mismatch");
 	validateResourceImage(image);
+	if (meta.sector_crc32 !== undefined) {
+		const checks = resourceChecksumTable(meta), padded = paddedResourceImage(image);
+		if (!checks || checks.some((crc, i) => crc !== crc32(padded.subarray(i * SECTOR, (i + 1) * SECTOR))))
+			throw new Error("resource sector CRC table does not match the published image");
+	}
 	return image;
 }
 
@@ -1429,7 +1489,7 @@ export async function resourceLayoutVerified(stub) {
 	if (!uid) return false;
 	const padded = await io.read(RESOURCE_BASE, 0x49000);
 	if (await io.uid() !== uid) return false;
-	try { return validateResourceImage(padded.subarray(0, 0x42000 + 28216)); } catch { return false; }
+	try { return validateResourceImage(padded.subarray(0, RESOURCE_IMAGE_OLD_SIZE)); } catch { return false; }
 }
 
 // The VERSION feature list is embedded in the exact image chosen for this install.
@@ -1677,8 +1737,9 @@ export function writeView() {
 				resourcePhase = true;
 				flow?.set("resources", "run");
 				const io = await resourceStubIO(c.stub);
-				await installResourceImage(io, resources.backup, resources.image, async () => true,
-					(doneBytes, totalBytes) => prog.set(doneBytes, totalBytes, t("flash.resource.installing")));
+				const progress = (done, total) => prog.set(done, total, t("flash.resource.installing"));
+				if (resources.update) await writeResourceUpdate(io, resources.update, progress);
+				else await installResourceImage(io, resources.backup, resources.image, async () => true, progress);
 				c.resourceInstalled = true;
 				flow?.set("resources", "ok");
 				resourcePhase = false;
@@ -1767,13 +1828,21 @@ export function doneView() {
 				tries > 1 ? ctx.helpLink() : null, tries > 1 ? reportLine() : null);
 			return S().forward(button(t("flash.c7.done.check"), check, { primary: true }));
 		}
+		const release = p.version?.release;
+		const expected = boardId() === "dm32" && !S().fakeC7 && S().firmware?.prepared ? S().firmware.manifest.version : null;
+		if (expected && release !== expected) {
+			S().reportResult = "failed";
+			fill(status, errorNotice(t("flash.c7.done.release_mismatch", { actual: release || p.git || "—", expected })), ctx.helpLink());
+			S().forward(button(t("flash.c7.done.check"), check, { primary: true }));
+			return;
+		}
 		const wantCodec = c.decision?.mode !== "none";
 		const good = !wantCodec || (p.codec && !["absent", "none"].includes(p.codec));
 		diag.note(...crumbs.verify(p, good));
 		S().reportResult = good ? "problem" : "failed";
 		top.set({ led: "off", screen: "rfoundry" });
 		fill(status, 
-			h("dl", { class: "kv-list" }, h("dt", {}, t("flash.now.firmware")), h("dd", {}, p.git)),
+			h("dl", { class: "kv-list" }, h("dt", {}, t("flash.now.firmware")), h("dd", {}, release || p.git)),
 			notice(good ? t("flash.c7.done.ready") : t("flash.c7.done.no_codec"), good ? "ok" : "bad"), good ? null : ctx.helpLink(), good ? null : reportLine(),
 			// a backup taken from a radio that ran RadioFoundry holds that RadioFoundry build, not the original firmware
 			c.backupSaved ? h("p", { class: "small muted" }, t(c.rfoundry ? "flash.c7.done.backup_kept_rfoundry" : "flash.c7.done.backup_kept")) : null,

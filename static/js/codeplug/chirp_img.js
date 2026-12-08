@@ -14,8 +14,8 @@
 // power; byte 3 bit 6 = wide, bit 2 = in
 // the scan list. Reversed DCS polarity is not seen in the sample, so it is not read.
 
-import { importRows, ChirpError } from "./chirp.js?v=81a5fda8db";
-import { DCS } from "./fields.js?v=81a5fda8db";
+import { importRows, ChirpError } from "./chirp.js?v=60e588b57a";
+import { DCS } from "./fields.js?v=60e588b57a";
 
 const MARK = [0x63, 0x68, 0x69, 0x72, 0x70, 0xEE, 0x69, 0x6D, 0x67, 0x00];	// "chirp", 0xEE, "img", 0
 const MEM = 0x194A;

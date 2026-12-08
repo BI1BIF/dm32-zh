@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo open source per radio digitali.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/spec/ui.html">
 <meta property="og:locale" content="it_IT">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/ui.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/ui.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/ui.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
@@ -90,17 +90,26 @@ the code is laid out, who owns the data behind each screen, and how the UI is te
 <h2 id="1-layout">1. Layout</h2>
 <p><code>CONFIG_UI_SPECTRUM</code> adds a long-0 spectrum screen. It holds the settings store via a radio detour, blocks transmissions,
 temporarily uses the FM <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>, and samples 41 settled <abbr class="gl" tabindex="0" title="Received signal strength indicator: how strong the received signal is, in dBm." data-more="../user/22-glossary.html#t-rssi">RSSI</abbr> points, spaced 6.25, 12.5, 25 or 50 kHz apart. The screen's waterfall stores
-a line after each half sweep, mixing the most recent samples from each half. Alternating points are sampled first; missing interior points are interpolated for display until measured; the channel knob moves the center and Up / Down change the spacing. Changing spacing clears old measurements. Leaving enqueues the detour return and keeps the
+a line after each left-to-right sweep. Adjacent frequencies are sampled consecutively so a sudden level change does
+not alternate old and new levels across the trace. Missing interior points are interpolated for display until measured;
+the channel knob moves the center and Up / Down change the spacing. Total width (40 sample intervals, 250 kHz to 2 MHz)
+is shown above the graph. Left / Right cycle line, highlight-color gradient fill (the default), and bars without
+retuning or clearing history. The style lasts until reboot; monochrome panels draw the gradient style as a line.
+The gradient uses three shades to fit indexed panels. Changing spacing clears old measurements. Leaving enqueues the detour return and keeps the
 <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> block until the radio task acknowledges the return. A backstop restores the home state if the UI stops.
 On a center change, the overlapping spectrum and waterfall columns move with their frequencies and only the new edge
 columns are cleared; sampling starts at the newly exposed edge. A zero RSSI following a retune is not a measurement.
+Positive readings clip at the same graph ceiling as other strong readings. The center guide is drawn behind the trace.
 Sweep mode mutes <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> audio and continuously samples the span. OK switches to listening on the center frequency;
 OK again resumes the sweep. The center RSSI is shown when measured. On exit, a changed
 center is selected in the VFO after the detour returns; the original stored channel is not edited. The transmit block
 stays on until the VFO confirms the frequency. The receiver is occupied while sweeping; the result is not simultaneous I/Q spectrum. <code>uiSpectrumTest</code> covers the
 entry, cancellation before a queued mark, sweep and knob. Analog, digital and dual-watch restoration need radio tests.
 Measurements and retunes continue independently of drawing; spectrum sample and RSSI changes coalesce to at most one
-display refresh per 125 ms. A measured point schedules the next tuning immediately.</p>
+display refresh per 125 ms. A measured point schedules the next tuning immediately.
+While the spectrum is open, the UI waits at most 5 ms between service passes rather than 25 ms. The UI wakes at the settling deadline and checks more often while waiting for the next receiver sample.
+The 35 ms settling guard and the receiver's 25 ms status polling remain unchanged. A synchronous host receiver without drawing completes
+41 points in 1435 ms instead of 2050 ms; task scheduling, retuning and display transfers add time on hardware.</p>
 <p>Detailed <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> notices use compact 24 × 24 car and repeater symbols adapted from the <a href="https://github.com/hessu/aprs-symbols">aprs.fi symbol set</a>
 by Heikki Hannikainen, OH7LZB, licensed <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">CC</abbr> BY-SA 2.0; see the generated resource and its license. Other symbols use
 the verified installed symbol resource when available, or the compact fallback. An experimental notice fade blends
@@ -109,10 +118,20 @@ change sends the entire notice area. Repeated color combinations reuse their pal
 opacity changes, reducing drawing work without changing the image. Its frame rate on a radio is not yet verified. The
 backlight is unchanged.</p>
 <p>With <code>CONFIG_CJK_RESOURCE</code> or <code>CONFIG_APRS_RESOURCE</code>, startup can validate and mount the respective read-only pack from
-the board's resource reserve. The built-in glyphs and symbols remain available when a pack is absent, unreadable or
-invalid. These experimental switches default off. The test web installer can install and update an attributed resource
-image with backups; device validation remains pending. The flash reader uses the storage lock and yields during startup
-validation. See the board's hardware page for the reserved area.</p>
+the board's resource reserve. The external CJK build omits the embedded glyphs and falls back to English if its font is
+unavailable; APRS symbols have a built-in fallback. The current external font has native antialiased 16, 20 and 24 px
+faces; the older one-bit resource remains readable. These experimental switches default off. The test web installer
+can install and update an attributed resource image with backups; device validation remains pending. An optional
+checksum table fits in the last resource sector. With that table, startup checks the font header, maps and index, and
+the renderer verifies each block of glyphs the first time it is used. A second optional table in the padding before
+the large font (at resource offset <code>0x49000</code>) reduces each CRC-32 read from 26 glyphs to two. If that table is missing or
+damaged, the larger blocks are still checked. A missing or invalid last-sector table selects the full scan, with
+fallback to the one-bit pack if the large font fails validation. A damaged block is unavailable for that boot.</p>
+<p>On external-font builds the first boot frame is drawn after display and storage initialization. The backlight comes
+on after that frame reaches the panel, while resource validation and radio startup take place. Custom boot images
+keep their priority. Without an image, the firmware can draw the built-in title before the font mounts and later add
+the owner's boot text once the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> is ready. The splash has a one-second hold before any fade to Home, with
+startup work counted toward the hold. The flash reader uses the storage lock and yields during pack validation.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -147,7 +166,7 @@ validation. See the board's hardware page for the reserved area.</p>
 </tr>
 <tr>
 <td><code>ui_svc_radio.c</code>, <code>ui_svc_data.c</code>, <code>ui_svc_storage.c</code></td>
-<td>the strong implementations on the radio core, the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> data service and the settings store / <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> editing</td>
+<td>the strong implementations on the radio core, the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> data service and the settings store / codeplug editing</td>
 </tr>
 <tr>
 <td><code>ui.c</code></td>
@@ -992,7 +1011,7 @@ flashes on and off every 500 ms while searching. The dish and two signal arcs st
 A 14 × 13 pixel mask keeps the dish at the same size in both phases.
 The 17 px clock pill, 15 px battery and 13 px icons share a vertical centerline that includes the filled top inset.
 At the left, the text ink matches the tallest signal bar's 13 px height and bottom edge. Chinese activity labels use
-native one-bit glyphs for clear strokes on colored strips.
+native one-bit glyphs for clear strokes on colored strips, including when the external font resource is mounted.
 Time zone is a stored UTC offset in
 15-minute steps. The clock accepts UTC from <abbr class="gl" tabindex="0" title="The text format GPS receivers use to report position and time." data-more="../user/22-glossary.html#t-nmea">NMEA</abbr> without requiring a position fix. On boards with a battery-backed
 clock, Display &gt; Local time accepts 24-hour time and writes UTC using the stored offset. NMEA can synchronize the
@@ -1186,7 +1205,9 @@ Monitor and Tone burst need raw edges, and Emergency the 1.5 s hold the input en
 is Emergency (a home key's long action is its home key action, so its hold would fire at the ordinary long press). None
 of the three can go on a home key (<code>keyassign_home_allowed</code>): Settings skips them and a slot holding one reads as
 Default. Settings shows Default as what the key does on Home (&quot;Prev zone&quot;, &quot;Next zone&quot;).
-With dual watch on, Home's arrows pick A or B (a home key left at Default still does).</p>
+With dual watch on, Home's arrows stay the zone keys and move the selected channel to another zone when the key map
+has an A/B key (<code>ACT_AB</code>), which switches A and B; without one they pick A or B. A home key left at Default does the
+same as its arrow.</p>
 <p>Both places edit the same slots, so there is one copy:</p>
 <ul>
 <li>Settings &gt; Keys (rows SK1, SK1 hold, SK2, ...: a pair per role, named by <code>side_key_names</code>): the change applies at once
@@ -1374,7 +1395,12 @@ A zone share offer's banner has no timer (<code>ui_banner_t.hold</code>): it sta
 <tr>
 <td><code>CONFIG_CJK_MENU_FONT</code></td>
 <td>n</td>
-<td>On wide color panels in Chinese, list rows use 18 px CJK and 10x20 Latin glyphs with 26 px row spacing. Needs <code>CJK_GLYPHS</code> and <code>FONT_BIG</code></td>
+<td>On wide color panels in Chinese, list rows use 18 px CJK and 10x20 Latin glyphs with 26 px row spacing; the current external face uses 20 px CJK. Needs <code>CJK_GLYPHS</code> and <code>FONT_BIG</code></td>
+</tr>
+<tr>
+<td>Mixed-script channel names</td>
+<td>—</td>
+<td>On wide color panels with the current external font, Home pairs the 24 px CJK face with 16x32 Latin. A name that does not fit uses a smaller face and is shortened if needed. Older fonts use the 18 px CJK and 10x20 Latin menu face.</td>
 </tr>
 <tr>
 <td><code>CONFIG_ZONE_EDIT</code></td>
@@ -1606,10 +1632,10 @@ the window, Reply cancel or a new manual target end it.</li>
 	<div class="wrap footer-row">
 		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.1 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.2 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

@@ -12,7 +12,7 @@
 <meta property="og:description" content="Chinese firmware and browser tools for the Baofeng DM-32UV.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/">
-<link rel="icon" href="static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-home" data-root="" data-home="" data-gl-more="More">
@@ -54,7 +54,7 @@
 	<div class="dm32-intro">
 		<h1 id="dm32-title">DM32 Chinese Edition</h1>
 		<p class="lead">Chinese firmware and browser tools for the Baofeng DM-32UV.</p>
-		<p class="dm32-release"><strong>beta 0.1.1</strong><span></span></p>
+		<p class="dm32-release"><strong>beta 0.1.2</strong><span></span></p>
 		<div class="dm32-main-actions">
 			<a class="btn btn-primary dm32-install" href="flash/index.html#install">
 				First-time install<span class="icon icon-arrow-right" aria-hidden="true"></span>
@@ -78,8 +78,8 @@
 	</div>
 	<figure class="hero-device">
 		<div class="hero-radio">
-			<img class="hero-radio-shell" src="static/img/dm32-zh/clear-shell.webp?v=81a5fda8db" width="1024" height="1536" alt="" fetchpriority="high">
-			<img class="hero-radio-screen" src="static/img/dm32-zh/wallpaper-light-dual.png?v=81a5fda8db" width="240" height="320" alt="">
+			<img class="hero-radio-shell" src="static/img/dm32-zh/clear-shell.webp?v=60e588b57a" width="1024" height="1536" alt="" fetchpriority="high">
+			<img class="hero-radio-screen" src="static/img/dm32-zh/wallpaper-light-dual.png?v=60e588b57a" width="240" height="320" alt="">
 			<span class="hero-radio-beacon" aria-hidden="true"></span>
 		</div>
 		<figcaption>Baofeng DM-32UV with clear shell</figcaption>
@@ -102,22 +102,39 @@
 </section>
 <section class="wrap section dm32-release-section" id="changelog">
 	<h2>Changelog</h2>
-	<details class="dm32-history-entry" open><summary>beta 0.1.1</summary><p>The Quick power control cycles through all five levels. Wattages are nominal; check saved channel power after updating. Actual output has not been tested on a radio.</p></details>
-	<details class="dm32-history-entry" open><summary>beta 0.1.0 · 0.0.12–0.0.30</summary>
-		<ul>
-			<li>Brings together Chinese menus, dual watch, local time, signal meter, spectrum and waterfall improvements since 0.0.12.</li>
-			<li>APRS notices use a segmented reveal and timeout dismissal; the installer supplies Chinese fonts and APRS icon resources.</li>
-			<li>Updates D-STAR routing and YSF DN channel TX/RX DG-ID; digital voice and satellite tracking use mutually exclusive firmware profiles.</li>
-			<li>Updates power calibration and nominal wattage labels. Existing channel power indices are retained; check saved settings after updating.</li>
-			<li>Simplifies installation and updates with automatic backup, checks, writing and verification; supports startup pictures, wallpaper, backup and restore.</li>
-			<li>Adds a homepage radio illustration and voluntary support link. APRS smoothness, RF power and digital-voice repeater interoperability await radio testing.</li>
-		</ul>
-	</details>
+	<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<details class="dm32-history-entry" open><summary>beta 0.1.2</summary>
+	<ul>
+		<li>External Chinese fonts render antialiased 16, 20, and 24 px glyphs for all 7,445 GB2312 characters. Mixed-language channel names have consistent sizing in dual watch. The startup image appears before font validation continues, and menu glyphs are checked in small blocks on demand.</li>
+		<li>Incoming APRS text supports UTF-8 and GB2312. Position and weather packets forwarded by an iGate can appear in the station list and a popup. The latest notification can reappear within 30 seconds after a menu or banner clears. Shorter speaker squelch timing reduces tail noise while decoding continues.</li>
+		<li>Improves DMR receive sync on affected RF B radios shipped with stock 050. Fixes false encryption and dropped audio on some clear repeater calls. The DMR monitor has separate signal, slot, and system pages. Saving a trunk system requires a confirmed control channel.</li>
+		<li>In dual watch, P1/P2 step zones on the selected side when the current keymap has a separate A/B action. The call timer can move to the zone row to make space for long names. Save GPS position is available in the default profile again.</li>
+		<li>The spectrum sweeps sequentially to reduce alternating teeth after sudden signal changes. Pick a line, gradient fill, or bars and see the total span from 250 kHz to 2 MHz. Strong readings clip at the graph ceiling, and the UI spends less time waiting for the next sample.</li>
+		<li>The flasher checks firmware, the Chinese font and APRS icons separately. Matching resources skip the download and write. Updates back up and write the needed sectors. Validity markers are programmed after checking the data, and the flasher confirms the firmware version after reboot.</li>
+	</ul>
+	<p><strong>Upgrading from the old 0.1.1 layout requires a full backup and confirmation before expanding the resource area. Migrate any callsign database stored there and keep the backup.</strong></p>
+	<p class="muted">Build, automated checks, and browser recovery simulations passed. Spectrum timing, APRS tail noise, and repeater interoperability need further radio tests.</p>
+</details>
+<details class="dm32-history-entry"><summary>beta 0.1.1</summary><p>The Quick power control cycles through all five levels. Wattages are nominal; check saved channel power after updating. Actual output has not been tested on a radio.</p></details>
+<details class="dm32-history-entry"><summary>beta 0.1.0 · 0.0.12–0.0.30</summary>
+	<ul>
+		<li>Brings together Chinese menus, dual watch, local time, signal meter, spectrum and waterfall improvements since 0.0.12.</li>
+		<li>APRS notices use a segmented reveal and timeout dismissal; the installer supplies Chinese fonts and APRS icon resources.</li>
+		<li>Updates D-STAR routing and YSF DN channel TX/RX DG-ID; digital voice and satellite tracking use mutually exclusive firmware profiles.</li>
+		<li>Updates power calibration and nominal wattage labels. Existing channel power indices are retained; check saved settings after updating.</li>
+		<li>Simplifies installation and updates with automatic backup, checks, writing and verification; supports startup pictures, wallpaper, backup and restore.</li>
+		<li>Adds a homepage radio illustration and voluntary support link. APRS smoothness, RF power and digital-voice repeater interoperability await radio testing.</li>
+	</ul>
+</details>
+
 	<details class="dm32-history-entry"><summary>beta 0.0.30</summary><p>Improve the APRS popup wipe and one-click installation and update; move the write progress grid up. Radio testing is pending.</p></details>
 	<details class="dm32-history-entry"><summary>beta 0.0.29</summary><p>APRS popup motion, power calibration and nominal wattage, D-STAR routing and YSF DG-ID, plus first-install and homepage improvements. Radio testing remains pending.</p></details>
 	<details class="dm32-history-entry"><summary>beta 0.0.28</summary><p>Improve APRS popup fade and icon reads, simplify firmware selection and add an optional support link. Radio smoothness testing is pending.</p></details>
 	<details class="dm32-history-entry"><summary>beta 0.0.27</summary><p>APRS popup color and fade, DMR monitor display and experimental receive range improvements; choose digital voice or satellite tracking. Radio testing is pending.</p></details>
-	<details class="dm32-history-entry"><summary>beta 0.0.15–0.0.26</summary><ul><li>0.0.15–0.0.20: tested DMR trunk monitoring, APRS, spectrum and external resources.</li><li>0.0.21–0.0.26: improved resource migration and backups, update progress, and APRS popup transitions and colors.</li></ul></details>
+	<details class="dm32-history-entry"><summary>beta 0.0.15–0.0.26</summary>
+		<ul><li>0.0.15–0.0.20: tested DMR trunk monitoring, APRS, spectrum and external resources.</li><li>0.0.21–0.0.26: improved resource migration and backups, update progress, and APRS popup transitions and colors.</li></ul>
+	</details>
 	<details class="dm32-history-entry">
 		<summary>beta 0.0.12 · D-STAR radio test</summary>
 		<ul>
@@ -164,6 +181,8 @@
 	<h2>Older builds and rollback</h2>
 	<p>Back up your radio before rolling back to an older build. <a href="flash/index.html#backup-restore">Backup and recovery</a></p>
 	<ul>
+		<li><a href="https://raw.githubusercontent.com/BI1BIF/dm32-zh/0c7a9e652474b3144edc6f99f2b1ae014fa098db/downloads/dm32-zh-artwork.bin">beta 0.1.1 · D-STAR / YSF (.bin)</a></li>
+		<li><a href="https://raw.githubusercontent.com/BI1BIF/dm32-zh/0c7a9e652474b3144edc6f99f2b1ae014fa098db/downloads/dm32-zh-satellite.bin">beta 0.1.1 · Satellite TLE (.bin)</a></li>
 		<li><a href="https://raw.githubusercontent.com/BI1BIF/dm32-zh/7d51338e14c6aeb0a6a7bd85627a4e2cb9fc0b12/downloads/dm32-zh-artwork.bin">beta 0.0.12 · D-STAR radio test (.bin)</a></li>
 		<li><a href="https://raw.githubusercontent.com/BI1BIF/dm32-zh/7d51338e14c6aeb0a6a7bd85627a4e2cb9fc0b12/downloads/dm32-zh-beta011-gmsk.bin">beta 0.0.11 · GMSK (.bin)</a></li>
 		<li><a href="https://raw.githubusercontent.com/BI1BIF/dm32-zh/7d51338e14c6aeb0a6a7bd85627a4e2cb9fc0b12/downloads/dm32-zh-beta011-dv5.bin">beta 0.0.11 · DV5 (.bin)</a></li>
@@ -176,10 +195,10 @@
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.1 · <a href="index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.2 · <a href="index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

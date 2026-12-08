@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/user/05-keys-and-navigation.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/05-keys-and-navigation.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/05-keys-and-navigation.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/05-keys-and-navigation.html">
-<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
@@ -237,11 +237,16 @@ write is in progress, it says &quot;Save busy: try again&quot;; wait a moment an
 <h2 id="key-lock">Key lock</h2>
 <p>On a build with the spectrum screen, hold <strong>0</strong> to open the stepped signal-strength spectrum from the current channel.
 Turn the channel knob to move the center by one sample spacing. Up and Down select 6.25, 12.5, 25 or 50 kHz spacing
-(250 kHz to 2 MHz total width). The numbers under the graph are the edge frequencies in MHz. Changing width clears the
+(250 kHz to 2 MHz total width). The total width is labeled above the graph; it is separate from the receiver channel's
+12.5 / 25 kHz filter bandwidth. The numbers under the graph are the edge frequencies in MHz. Left and Right cycle
+between a line, a gradient filled with the current highlight color (the default), and bars. This choice lasts until
+reboot and does not interrupt scanning or clear history. Changing width clears the
 old readings. Back restores the previous state; if the center was changed, it then selects that frequency in the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr>
 without overwriting the original saved channel. During the sweep, <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">receive</abbr> audio is muted. Press OK to listen continuously
 at the center frequency; press OK again to resume the sweep. Transmissions are blocked while the screen is open.
-The waterfall records the latest readings after each half sweep; each line combines readings taken at different times.
+The trace updates from left to right to reduce alternating old/new teeth when the overall signal level changes.
+Narrow peaks keep their measured height. The waterfall records the latest readings after each complete sweep;
+each line combines readings taken at different times.
 Missing points between measured points are interpolated for display. It is not a simultaneous wideband I/Q display.</p>
 <p>On Home, hold <strong>*</strong> to lock the keys. The screen shows &quot;Keys locked: hold * to unlock&quot; and an &quot;L&quot; in the status line.
 While locked, <strong>PTT</strong> and <strong>Monitor</strong> still work. Any other key, and the channel knob, shows the unlock hint. Hold
@@ -256,6 +261,8 @@ single-watch Home screen. The radio listens on that frequency and shows the conf
 It plays calls received on the selected frequency and may follow a traffic grant when the control channel announces a usable frequency, then returns to the control
 channel. Arrows change between the signal, slot and system pages. On the signal page, OK saves a receive-only <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr>
 channel when exactly one slot and its <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="22-glossary.html#t-color-code">color code</abbr> are known; use <abbr class="gl" tabindex="0" title="Playing every talkgroup on the timeslot (promiscuous mode; &quot;hear all&quot; in older RadioFoundry builds)." data-more="22-glossary.html#t-digital-monitor">digital monitor</abbr> to hear other <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="22-glossary.html#t-talkgroup">talkgroups</abbr> on that channel.
+On the system page, “Control not confirmed” means the receiver has not identified a control channel; it does not rule
+out the selected frequency being one.
 Hold Scan again or press Back to exit. After the control channel is identified, use the system page and press OK to save a receive-only
 system and channel in the discovery zone. A save can be incomplete when the system does not broadcast a usable traffic
 frequency; it cannot follow calls on an unknown frequency. This feature does not scan a frequency range or <abbr class="gl" tabindex="0" title="Transmit." data-more="22-glossary.html#t-tx">transmit</abbr>.</p>
@@ -279,10 +286,10 @@ banner about a message or a call alert is up, <strong>#</strong> opens what it i
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.1 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.2 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { concat, crc32, equal, le32, startsWith, u32le } from "./bytes.js?v=81a5fda8db";
+import { concat, crc32, equal, le32, startsWith, u32le } from "./bytes.js?v=60e588b57a";
 
 export const ART_WIDTH = 120, ART_HEIGHT = 160, ART_BYTES = ART_WIDTH * ART_HEIGHT / 4;
 export const ART_COLOR_BYTES = ART_BYTES + 6;
@@ -14,7 +14,7 @@ const BOOT_RECORDS = [["RF-BOOT-ART2!!!!", ART_BYTES], ["RF-BOOT-ART3!!!!", ART_
 const BOOT_HEADER = 12;
 const BOOT_MODES = { fork: 0, upstream: 1, custom: 2 };
 
-// Inspect only the dedicated DM32 artwork allocation; return classifications, never the bytes.
+// Inspect only the dedicated artwork allocation; return classifications, never the bytes.
 export async function inspectArtworkBanks(link) {
 	const base = 0xff0000, size = 8192, owner = 0x32545241;
 	const banks = [];

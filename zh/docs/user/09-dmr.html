@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/user/09-dmr.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=81a5fda8db">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/09-dmr.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/09-dmr.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/09-dmr.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=81a5fda8db" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=81a5fda8db" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=81a5fda8db">
-<link rel="stylesheet" href="../../../static/css/site.css?v=81a5fda8db">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -468,8 +468,8 @@
 <h2 id="privacy">加密</h2>
 <p>RadioFoundry 支持两种基础加密，按密钥长度命名：8 位（密钥 1 到 255）和 16 位（密钥 0 到 65535）。基础加密是对语音的固定置乱。它能挡住随意收听者，但不是加密。该置乱尚未与其他电台对照验证（<a href="23-radios.html">电台参考</a>）。</p>
 <ul>
-<li>电台只有持有匹配密钥时才会播放加密呼叫。没有密钥时，呼叫显示为“已加密：不播放”。</li>
-<li>使用更强加密的呼叫（发送 <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="22-glossary.html#t-pi-header">PI</abbr> 头）绝不会播放。</li>
+<li>电台只有持有匹配密钥时才会播放加密呼叫。没有密钥时，呼叫显示为“已加密：不播放”。只有呼叫的加密设置或加密头才会使其被视为加密：经由发送反向信道信令的中继台转发的明文呼叫会正常播放。</li>
+<li>在启用 AES-256 的版本上，电台收到开头的加密头并持有匹配的 AES 密钥时，可以播放该呼叫。AES 发射会在通话中重复消息指示，供中途加入的接收方使用。</li>
 <li>短信和其他数据也使用该密钥。使用 8 位密钥时，数据以同样方式置乱，电台也能读取用其密钥置乱的数据。<strong>ETSI 短</strong>格式的消息无法置乱，因此使用 8 位密钥时会失败：请使用 <strong>ETSI</strong> 或 <strong><abbr class="gl" tabindex="0" title="Text message service: Motorola&#x27;s text message format on DMR. The standard&#x27;s own short data uses other formats." data-more="22-glossary.html#t-tms">TMS</abbr></strong>（<a href="10-messages-and-signaling.html">消息</a>）。16 位基础加密没有数据形式，因此使用 16 位密钥时电台不发送短信或其他数据：你发送的短信会失败。电台无法读取的置乱数据不会显示。</li>
 <li><strong>*</strong>、<strong>6</strong> 为你的呼叫打开加密（“临时开启加密”）。主屏幕显示“加密”。在主屏幕按 <strong>返回</strong> 会再次关闭。</li>
 </ul>
@@ -672,10 +672,10 @@ tools/rfoundry_debug.py radio privacy off
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.1 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-07T04:02Z">2026-12-07 04:02 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.2 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T06:17Z">2026-12-08 06:17 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=81a5fda8db"></script>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
 
 </body>
 </html>
