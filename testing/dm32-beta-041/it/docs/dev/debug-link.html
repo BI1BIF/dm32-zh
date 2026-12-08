@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debug Link · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="Debug Link · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/dev/debug-link.html">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/dev/debug-link.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/dev/debug-link.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/dev/debug-link.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/dev/debug-link.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/dev/debug-link.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../it/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principale">
+			<a href="../../../it/index.html">Home</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/tools/index.html">Strumenti web</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/dev/debug-link.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/dev/debug-link.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/dev/debug-link.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/dev/debug-link.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Guida per sviluppatori">
+		<p class="eyebrow"><a href="../../../it/docs/index.html">Documentazione</a> / Guida per sviluppatori</p>
+		<ul><li><a href="index.html">Developer Documentation</a></li><li><a href="adding-a-mode.html">Adding a Mode</a></li><li><a href="adding-a-radio.html">Adding a Radio</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="board-registry.html">The Board Registry</a></li><li><a href="building.html">Building</a></li><li><a href="ci-runners.html">CI Runners and Images</a></li><li><a href="ci.html">Continuous Integration</a></li><li><a href="codec.html">The Codec</a></li><li><a href="codeplug-editor.html">The Codeplug Editor</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="cps-and-codeplug.html">CPS, Codeplug and Settings</a></li><li><a href="debug-link.html" aria-current="page">Debug Link</a></li><li><a href="glossary.html">Developer glossary</a></li><li><a href="manual-pdf.html">The User Manual PDF</a></li><li><a href="release.html">Releases</a></li><li><a href="stack-check.html">Stack Check</a></li><li><a href="testing.html">Testing</a></li><li><a href="translating.html">Translating</a></li><li><a href="web-flasher.html">The Web Flasher</a></li><li><a href="website.html">The Web Site</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Questa pagina non è ancora tradotta; è mostrata in inglese.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<h1 id="debug-link">Debug Link</h1>
+<p>A small framed protocol on the radio's host port for bench automation and debugging. The full spec, with every
+command's payload, is <a href="../spec/debuglink.html">docs/spec/debuglink.md</a>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Read the version, the diagnostics counters, the radio's state and a log ring; reset counters; take screenshots; press
+keys; key PTT with a firmware time-out; send radio requests (channel, zone, <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>, frequency, power, privacy key, USB
+mode and network settings); send <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> data and emergencies; <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> and <abbr class="gl" tabindex="0" title="Simple Network Management Protocol: reading a device&#x27;s state over the network." data-more="../spec/snmp.html">SNMP</abbr> settings and tests; the <abbr class="gl" tabindex="0" title="Transmitting on one frequency and receiving on another at the same time. Repeaters do, and so does the duplex hotspot setup." data-more="../spec/split-duplex.html">split duplex</abbr> view;
+read the chip's identity and read-only memories; inspect the settings region; reboot.</p>
+<p>It shares the port with the <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="../spec/mmdvm-protocol.html">MMDVM</abbr> <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> and the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> shim (<code>core/hostlink</code> dispatches on the first byte) and never
+changes the port's mode. A debug frame starts with <code>A5 5A</code>, then command, sequence number, a 16-bit length, the
+payload and a CRC-16/CCITT-FALSE. Requests carry at most 64 bytes, replies at most 1024.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protocol and commands</td>
+<td><code>core/debuglink/debuglink.c</code>, one <code>debuglink_&lt;area&gt;.c</code> per command family, view sections in <code>debuglink_view*.c</code> (switch <code>CONFIG_DEBUGLINK</code>, on wherever the host link is)</td>
+</tr>
+<tr>
+<td>Key injection</td>
+<td><code>core/input/input_task.c</code></td>
+</tr>
+<tr>
+<td>Hook into the host port</td>
+<td><code>core/hostlink/hostlink.c</code></td>
+</tr>
+<tr>
+<td>Chip commands</td>
+<td><code>core/debuglink/dl_chip.c</code>, <code>hal/hal_system.h</code>, <code>platform/stm32f4/sysboot.c</code></td>
+</tr>
+<tr>
+<td>Host tool and Python module</td>
+<td><code>tools/rfoundry_debug.py</code></td>
+</tr>
+<tr>
+<td>Host tests</td>
+<td><code>tests/host/debuglinkTest.c</code>; <code>debuglinkDmrDataTest.c</code> for the DMR data IP operations</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="toolsrfoundry_debugpy">tools/rfoundry_debug.py</h2>
+<p>Needs Python 3 and pyserial. It finds the radio by its USB ID (1FC9:0094); <code>--port</code> or <code>$RFOUNDRY_PORT</code> picks one when
+there are several. <code>rfoundry_debug.py --help</code> and the module docstring list everything. The commands used most:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rfoundry_debug.py version</code></td>
+<td>Firmware version, board, <abbr class="gl" tabindex="0" title="A CONFIG_ option that turns a feature&#x27;s code in or out of the build." data-more="../build-config.html">feature switches</abbr></td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py diag --watch 1</code></td>
+<td>Radio summary, voice path and board counters, with rates, once a second</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py view --section radio</code></td>
+<td>The radio state as key=value (<code>--json</code> for scripts)</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py screenshot -o shot.png --scale 3</code></td>
+<td>The display as PNG</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py key ok</code>, <code>key quick --long</code>, <code>key enc --steps 2</code></td>
+<td>Inject a key press, a hold, encoder steps</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py ptt --seconds 3</code></td>
+<td>Key PTT for at most 10 s (the firmware times out too)</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py radio channel +1</code>, <code>radio freq 438.250</code></td>
+<td>Radio requests</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py radio privacy moto KEY</code></td>
+<td>Load a <abbr class="gl" tabindex="0" title="A fixed voice scrambling from Motorola and Anytone radios. Not encryption." data-more="../user/22-glossary.html#t-basic-privacy">basic privacy</abbr> key (settings slot 1, kept across restarts)</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py data sms ID TEXT</code></td>
+<td>Send <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> data: text, <abbr class="gl" tabindex="0" title="A DMR page that makes another radio ring." data-more="../user/22-glossary.html#t-call-alert">call alert</abbr>, <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="../user/22-glossary.html#t-radio-check">radio check</abbr>, emergency; read the inbox</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py aprs ...</code>, <code>snmp ...</code>, <code>split view</code></td>
+<td><abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr>, the <abbr class="gl" tabindex="0" title="Simple Network Management Protocol: reading a device&#x27;s state over the network." data-more="../spec/snmp.html">SNMP</abbr> agent, the <abbr class="gl" tabindex="0" title="Transmitting on one frequency and receiving on another at the same time. Repeaters do, and so does the duplex hotspot setup." data-more="../spec/split-duplex.html">split duplex</abbr> repeater</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py log --follow</code></td>
+<td>The firmware's <code>dlog()</code> ring</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py storage info</code></td>
+<td>Whether the settings region is ours or foreign</td>
+</tr>
+<tr>
+<td><code>rfoundry_debug.py reboot</code></td>
+<td>Restart (needs the chip's UID as a token; refused while transmitting)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>chip</code> and <code>dump</code> read the chip's identity, option bytes and read-only memories. Dumps are written outside any git
+tree: the stock bootloader is proprietary.</p>
+<p>The <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="testing.html">HIL</abbr> tests use the <code>DebugLink</code> class from the same module.</p>
+<h2 id="safety-limits">Safety limits</h2>
+<p>Injected PTT ends after 10 s at most, and the radio's own <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> checks still apply. One injected key at a time,
+each held at most 10 s, 40 ms apart. Radio requests are rate limited. Nothing in the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="debug-link.html">debug link</abbr> writes internal flash
+or option bytes. See <a href="../spec/debuglink.html">debuglink.md</a> section 4.</p>
+<h2 id="adding-a-command">Adding a command</h2>
+<ol>
+<li>Add the number to <code>core/debuglink/debuglink_proto.h</code>.</li>
+<li>Add a handler in <code>core/debuglink/debuglink.c</code>, or a <code>debuglink_&lt;area&gt;.c</code> for a family of operations: short,
+non-blocking, reply at most 1024 bytes.</li>
+<li>Add a row to the command table in <a href="../spec/debuglink.html">debuglink.md</a> section 3, and a section for it.</li>
+<li>Add a method and a subcommand to <code>tools/rfoundry_debug.py</code>.</li>
+<li>Add a case to <code>tests/host/debuglinkTest.c</code>.</li>
+</ol>
+<p>A new key in a view section needs only the renderer (<code>core/debuglink/debuglink_view*.c</code>) and the table in
+debuglink.md 3.7.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/dev/debug-link.md">Vedi il sorgente di questa pagina</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="In questa pagina">
+		<p class="eyebrow">In questa pagina</p>
+		<ul><li class="l2"><a href="#what-it-does">What it does</a></li><li class="l2"><a href="#toolsrfoundry_debugpy">tools/rfoundry_debug.py</a></li><li class="l2"><a href="#safety-limits">Safety limits</a></li><li class="l2"><a href="#adding-a-command">Adding a command</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.41 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T04:47Z">2026-12-08 04:47 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
+
+</body>
+</html>

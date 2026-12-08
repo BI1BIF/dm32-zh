@@ -1,0 +1,650 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMR voice calls · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="DMR voice calls · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/spec/dmr-voice.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=60e588b57a">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/dmr-voice.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/dmr-voice.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/dmr-voice.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/dmr-voice.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/dmr-voice.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=60e588b57a" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=60e588b57a" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=60e588b57a">
+<link rel="stylesheet" href="../../../static/css/site.css?v=60e588b57a">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../../zh/index.html">首页</a><a href="../../../zh/flash/index.html">刷机</a><a href="../../../zh/tools/index.html">网页工具</a><a href="../../../zh/screenshots/index.html">界面预览</a><a href="../../../zh/docs/index.html" aria-current="page">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/spec/dmr-voice.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/dmr-voice.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/dmr-voice.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/dmr-voice.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="规范">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 规范</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html">D-STAR and System Fusion voice</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html" aria-current="page">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<h1 id="dmr-voice-calls">DMR voice calls</h1>
+<p>What the voice side of the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> stack does above the modem (<code>dmr-modem.md</code> covers the air interface and the modem
+contract). Code: <code>core/dmr/call</code> (the call stack), <code>core/dmr/dmrPrivacy.c</code> (<abbr class="gl" tabindex="0" title="A fixed voice scrambling from Motorola and Anytone radios. Not encryption." data-more="../user/22-glossary.html#t-basic-privacy">basic privacy</abbr>), <code>core/radio/radio_sm.c</code>
+(the radio core: channel, contacts, settings), <code>core/codeplug</code> (contacts, settings, the <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> database). Protocol
+references are <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS</abbr> 102 361-1 and -2.</p>
+<h2 id="1-who-we-hear">1. Who we hear</h2>
+<p>A voice call on our <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> and <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr> starts from a voice <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> header or by late entry (section 4). It is played
+when it passes the filters, and shown either way. <abbr class="gl" tabindex="0" title="Playing every talkgroup on the timeslot (promiscuous mode; &quot;hear all&quot; in older RadioFoundry builds)." data-more="../user/22-glossary.html#t-digital-monitor">Digital monitor</abbr> (hear all, below) also takes calls on any color code
+and either timeslot (<code>dmr_listen_filter_t.any_cc</code>, <code>.both_ts</code>; the modem gets no color code filter and, through a
+repeater, no slot lock). The first call heard keeps the voice until it ends: bursts on the other slot meanwhile are
+dropped. Turning it on or off changes only the modem's filters: the call being heard and the <abbr class="gl" tabindex="0" title="The time after a call during which PTT answers it." data-more="../user/22-glossary.html#t-reply-window">reply window</abbr> stay, and
+a call heard as not ours plays at once. The view gives the call's color code and slot (<code>rx_cc</code>, <code>rx_ts</code>; the slot 0
+when unknown, the code from the first burst that carries one, never burst A) beside the channel's (<code>cc</code>, <code>ts</code>), which
+PTT always uses.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Played when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group (FLCO 0)</td>
+<td>its <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">talkgroup</abbr> is the <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr>'s, <abbr class="gl" tabindex="0" title="DMR talkgroup 16777215, heard by every radio on the slot." data-more="../user/22-glossary.html#t-all-call">all call</abbr> (0xFFFFFF), in the channel's <abbr class="gl" tabindex="0" title="The talkgroups a channel listens to. The codeplug calls it the RX group list." data-more="../user/22-glossary.html#t-listen-list">RX group list</abbr> (listen list), the reply target's during the reply window, or hear all, &quot;digital monitor&quot; in the UI (the hear-all latch: the MONITOR key's press toggles it on a <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> channel, its release does nothing (#19); Quick 5; <code>radio_req_dmr_hear_all</code>; until the channel changes, DMR stops (a mode change), or BACK on Home; the end of a call doesn't end it. A zone or <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> scan started with it on keeps it on at every stop and latches it on the channel the scan ends on; turning it off during the scan ends it for the scan, <a href="radio-features.html">radio-features.md</a> 2). On a trunked channel it follows every talkgroup's grant instead (<a href="dmr-trunking.html">dmr-trunking.md</a>, Grants): the call plays on its own slot and the system's color code, not any</td>
+</tr>
+<tr>
+<td>Private (FLCO 3)</td>
+<td>addressed to our ID (the channel's <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> override, else the radio's), or all call, or hear all</td>
+</tr>
+<tr>
+<td>Our own ID as source</td>
+<td>not while we <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr>. Through a repeater or as an <abbr class="gl" tabindex="0" title="Single frequency repeater. It repeats a call from one timeslot on the other timeslot of the same frequency. In MMDVM SFR the hotspot repeats, turned on by its host. In standalone SFR a channel set up in the codeplug repeats on its own, or talks through one." data-more="sfr.html">SFR</abbr> user, also not for <code>DMR_CALL_OWN_ECHO_MS</code> (700 ms) after our call ended or was cut short (the repeater's echo of our call), unless the echo has already ended with its terminator. On plain simplex nothing echoes us, so the window does not apply: a <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr>'s parrot can answer within 700 ms. Otherwise our ID is judged as any other call, so a parrot's playback of our call plays (#294). A terminator from our ID ends only the call with its LC, never another station's</td>
+</tr>
+<tr>
+<td>Encrypted</td>
+<td>with the applicable privacy key; AES requires the opening <abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI header</abbr> and a matching key (section 5)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A call that doesn't pass is shown as busy (&quot;not played&quot;) while it lasts, and counts for polite channel access.</p>
+<p>A voice LC header or terminator whose RS(12,9) check fails is not taken. With the channel's Accept invalid <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>
+(<code>dmr_listen_filter_t.accept_bad_crc</code>, <a href="open-firmware-cps.html">open-firmware-cps.md</a> 7.3.3) it is taken when the same
+9 LC octets failed among the last four failures (<code>core/fec/rx_seen.h</code>): a system that sends every LC that way repeats
+it, and a burst damaged on the air rarely decodes the same twice. The call stack counts those (<code>rx_lc_taken</code>).</p>
+<p>The caller is shown by name when one is known: the channel's talk target and listen list contacts first, then every
+<abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> contact with that ID (group and private IDs are separate name spaces), then, for a private ID, the DMR ID
+database text (callsign and name, cut to the 16-character name field). The radio core keeps the last four answers
+(including &quot;no name&quot;), so flash is read once per new ID.</p>
+<p>The emergency service option (bit 7) marks the call (<code>emergency</code> in the view, the call screen's warning color). With
+<code>CONFIG_DMR_EMERGENCY</code> a played emergency call also raises the emergency alert and tone, and the radio's own
+emergency calls carry the option (<code>dmr-emergency.md</code>).</p>
+<h2 id="2-who-we-talk-to">2. Who we talk to</h2>
+<p>PTT sends to, in order:</p>
+<ol start="0">
+<li>a <abbr class="gl" tabindex="0" title="A talk target used for one call and its reply window." data-more="../user/22-glossary.html#t-one-shot">one-shot</abbr> target: the row with the focus in the <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr> picker or a list (<code>radio_req_dmr_focus</code>, handed over
+by the UI as the focus moves). PTT talks to it once; after the call the radio follows it (plays its calls and
+sends to it on PTT) for the <abbr class="gl" tabindex="0" title="The time after a call during which PTT answers it." data-more="../user/22-glossary.html#t-reply-window">reply window</abbr>, then goes back to the channel's target. A channel change, Reply cancel,
+a new manual target, or the focus moving to the talk target itself end it (<code>dmr.one_shot</code>, <code>dmr.focus_id</code>).</li>
+<li>the reply target while the reply window runs: after a call we played, its <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">talkgroup</abbr> (group call) or its caller
+(<abbr class="gl" tabindex="0" title="A DMR call to one radio." data-more="../user/22-glossary.html#t-private-call">private call</abbr> to us); after our own call, its target again. The window is the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>'s group or private call
+<abbr class="gl" tabindex="0" title="How long after a call a repeater or radio keeps the call&#x27;s talkgroup ready for a reply." data-more="../user/22-glossary.html#t-hang-time">hang time</abbr> (rounded up to whole seconds, at most 30 s), or 10 s when the codeplug has none; the reply time setting
+(<code>reply_s</code>, 0 to 30 s, Settings &gt; Talk &amp; listen) replaces the codeplug's for both. BACK on Home ends it.</li>
+<li>a talk target chosen for now: a typed ID or talkgroup, a codeplug contact (with its <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> override), or &quot;call
+back&quot;, which takes the last call heard (its caller for a private call, its talkgroup for a group call). It lasts
+until the channel changes or it is cleared.</li>
+<li>the channel's <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> contact; with none, the first talkgroup of its <abbr class="gl" tabindex="0" title="The talkgroups a channel listens to. The codeplug calls it the RX group list." data-more="../user/22-glossary.html#t-listen-list">RX group list</abbr> (private calls skipped); with neither,
+talkgroup 9. <code>codeplug_channel_talk_contact()</code> is the one place this is decided.</li>
+</ol>
+<p>The call is unit to unit (<abbr class="gl" tabindex="0" title="Full link control opcode: the field of a link control message that says its kind." data-more="../dev/glossary.html#t-flco">FLCO</abbr> 3) for a private target, else group (FLCO 0).</p>
+<p>For now changes (Quick settings, P7): <code>radio_req_dmr_timeslot</code> and <code>radio_req_dmr_color_code</code> set the timeslot
+(temp bit 0x20; it overrides a contact's timeslot) and the <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr> (0x40) without touching the channel;
+<code>radio_req_mode</code> listens in FM or <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> on the same frequencies (0x80). They are refused while transmitting or busy, and
+BACK on Home (<code>radio_req_clear_temporary</code>) or a channel change undoes them. Save to channel writes them into the
+channel. In the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> the same requests change the VFO's own settings instead (section 2.1).</p>
+<p>TX time-out: the channel's codeplug <abbr class="gl" tabindex="0" title="Transmit timeout: the longest transmission the radio allows." data-more="../user/22-glossary.html#t-tot">TOT</abbr> (15 s units) when it has one, else the radio's (180 s by default). The
+transmission ends at the next superframe boundary with its terminator, and PTT shows &quot;timed out&quot; until released.</p>
+<p>Stalled modem: PTT release and the time-out both wait for a superframe boundary, which only comes while the modem
+sends bursts. When the modem takes no burst for <code>DMR_CALL_TX_STALL_MS</code> (1.5 s; a burst counts when it is queued or its
+slot starts), the stack aborts the transmission and returns to <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> with <code>DMR_TX_ERR_STALLED</code> (<code>dmr.tx_error=stalled</code>
+on the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>). With PTT still held the radio shows &quot;Modem refused to send&quot; until release. A modem without slot
+timing (a modem that stops answering) otherwise kept the radio keyed until the battery came out
+(<a href="gotchas.html">gotchas</a> 3.12). Through a repeater, before the first burst's slot, the wait is 300 ms longer
+(<code>DMR_CALL_TX_ALIGN_GRACE_MS</code>): the modem's own aligned-start timeout (1.5 s and a slot) must come first, so its
+refusal wakes the repeater again (<a href="dmr-modem.html">dmr-modem.md</a> 2.7). With an encoder slow to start, the headers are
+the last bursts queued, so without the margin the stall cut comes first.</p>
+<h3 id="21-the-dmr-vfo">2.1 The DMR VFO</h3>
+<p>With <code>CONFIG_VFO_DMR</code> the VFO has a mode, FM or DMR, as a setting of its own, next to its frequency, bandwidth and
+tones. In DMR it works like a DMR channel that has no codeplug record behind it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>In the DMR VFO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frequency</td>
+<td>The VFO's. RX and TX are the same (simplex, <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">direct mode</abbr>). A VFO A record written by a <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> with a TX offset keeps it, and then the VFO is a repeater-mode channel by the channel rule (RX and TX differ)</td>
+</tr>
+<tr>
+<td>Color code</td>
+<td>0 to 15, default 1</td>
+</tr>
+<tr>
+<td>Timeslot</td>
+<td>1 or 2, default 1. A contact's timeslot override is not applied: the VFO's slot is the slot</td>
+</tr>
+<tr>
+<td>Own ID</td>
+<td>The radio's, as on a channel without an ID of its own</td>
+</tr>
+<tr>
+<td>Talk target</td>
+<td>A typed ID or talkgroup, or a codeplug contact, private or group. Default: talkgroup 9, as a channel with no contact and no RX group list</td>
+</tr>
+<tr>
+<td>Heard</td>
+<td>The talk target's group, <abbr class="gl" tabindex="0" title="DMR talkgroup 16777215, heard by every radio on the slot." data-more="../user/22-glossary.html#t-all-call">all call</abbr>, private calls to our ID, the reply window, and everything with <abbr class="gl" tabindex="0" title="Playing every talkgroup on the timeslot (promiscuous mode; &quot;hear all&quot; in older RadioFoundry builds)." data-more="../user/22-glossary.html#t-digital-monitor">digital monitor</abbr>. The VFO has no RX group list, so no other talkgroup is played (it is shown as busy), as on a DMR channel whose list is empty</td>
+</tr>
+<tr>
+<td>Power, TOT, privacy key</td>
+<td>The radio's, as on a channel (the VFO's power level, the radio's TOT, the radio-wide privacy key)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not in the VFO: <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr> (a channel's setting), roaming, the &quot;hear all by default&quot; setting, saving to a channel.</p>
+<p>These are the VFO's own settings, so they are not <abbr class="gl" tabindex="0" title="A change that lasts until the channel changes or you press Back on Home. Hold OK to keep it." data-more="../user/22-glossary.html#t-temporary-change">temporary changes</abbr>: no dot on Home, BACK on Home doesn't undo them,
+they stay while the radio is on a channel, and they are kept across power cycles with the VFO's frequency
+(<code>settings-store.md</code> 3). Squelch has no VFO value: changed in the VFO it becomes the radio's default squelch at once,
+so it is not temporary either. The requests are the ones a channel uses and the radio core gives them the VFO meaning:
+<code>radio_req_mode</code> (needs both <code>CONFIG_VFO_FM</code> and <code>CONFIG_VFO_DMR</code>; on a channel the mode is no longer a quick menu change, Copy to VFO (2.2) is the way in), <code>radio_req_dmr_color_code</code>,
+<code>radio_req_dmr_timeslot</code>, and <code>radio_req_dmr_target</code> / <code>radio_req_dmr_contact</code> for the talk target. A typed or
+chosen target is the VFO's from then on (<code>dmr.target_manual</code> stays 0); &quot;call back&quot; is for now as on a channel and
+<code>radio_req_dmr_target_clear</code> returns to the VFO's target. All are refused while transmitting.</p>
+<p>A mode change retunes the same frequency. FM to DMR starts the call stack and sets the board to DMR; DMR to FM stops
+it, and the VFO's FM bandwidth and tones come back. No sub-audio squelch is set while in DMR, whatever tone the VFO
+holds. A build with only <code>CONFIG_VFO_DMR</code> has a DMR VFO and no mode change; one with only <code>CONFIG_VFO_FM</code> is as
+before.</p>
+<p>A split VFO's TX frequency is set by <code>radio_req_vfo_tx</code> (<code>RREQ_VFO_TX</code>, the quick tile TX freq, <a href="../ux/information-architecture.html">information-architecture.md</a> 5): any frequency in a transmit band, 0 for simplex, in the VFO only, not while transmitting or in <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> mode. The receiver isn't retuned. It is saved with the VFO's settings (<code>vfo_tx_hz</code>).</p>
+<h3 id="22-copy-to-vfo">2.2 Copy to VFO</h3>
+<p>From a channel (FM or DMR), Copy to VFO (<code>radio_req_vfo_copy</code>, <code>RREQ_VFO_COPY</code>) makes the channel's settings the VFO's
+own and opens the VFO. It is in the channel's quick menu (tile 4, &quot;To VFO&quot;), on the assignable key function &quot;Copy to
+VFO&quot; (<code>KEYFN_COPY_VFO</code>, short or long press) and on the debug link (RADIO op 32). It needs <code>CONFIG_VFO_FM</code> or
+<code>CONFIG_VFO_DMR</code>.</p>
+<p>What is copied is what is in effect now, so a temporary change on the channel (bandwidth, tone, mode, color code,
+timeslot, power, a talk target chosen for now) goes along. The channel itself is unchanged: leaving the VFO brings
+back the channel as it was, without the temporary changes, as any channel change does.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>VFO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RX and TX frequency</td>
+<td>Both, so a repeater offset stays (the VFO is then a split VFO; a new RX frequency, typed or stepped, keeps the offset while RX stays in its transmit band and TX lands there too, <code>board_offset_carries</code>; a move to another band, or TX off the band, makes the VFO simplex). Direct-mode channels (DMO) copy RX only</td>
+</tr>
+<tr>
+<td>Mode, bandwidth</td>
+<td>Both</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>The level in effect; a channel on &quot;default&quot; stays on the radio's default</td>
+</tr>
+<tr>
+<td>CTCSS / DCS, RX and TX (FM)</td>
+<td>Both. A DMR channel has none: the VFO keeps its own for its FM mode</td>
+</tr>
+<tr>
+<td>Color code, timeslot (DMR)</td>
+<td>Both. The slot is the one in use: a timeslot chosen for now, else the talk contact's override, else the channel's</td>
+</tr>
+<tr>
+<td>Talk target (DMR)</td>
+<td>The ID and the group / private flag of what the channel would send now: a target chosen for now, else its contact, else the first talkgroup of its RX group list, else talkgroup 9 (the channel default). A one-shot or reply target is not copied</td>
+</tr>
+<tr>
+<td>FM channel into a VFO that has DMR values</td>
+<td>Color code, timeslot and talk target stay as the VFO had them</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not copied, because the VFO has nothing to hold them: the RX group list, the privacy key, roaming, the data and
+emergency settings, the talker alias, TOT and the squelch level (a radio setting, not the VFO's). They apply to the VFO
+as the radio-wide values.</p>
+<p>The VFO's values are saved as its own settings (<code>settings-store.md</code> 3) and the VFO's temporary marks are cleared.
+Nothing changes, and the UI says why (<code>radio_vfo_copy_check</code>), when:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Toast</th>
+<th>Debug link status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No VFO in the build</td>
+<td>&quot;VFO: not in this build&quot;</td>
+<td>UNAVAILABLE</td>
+</tr>
+<tr>
+<td>A DMR channel without <code>CONFIG_VFO_DMR</code>, or an FM channel without <code>CONFIG_VFO_FM</code></td>
+<td>&quot;VFO: no DMR in this build&quot; / &quot;VFO: no FM in this build&quot;</td>
+<td>REFUSED</td>
+</tr>
+<tr>
+<td>RX or TX frequency outside the board's bands</td>
+<td>&quot;VFO: frequency outside its bands&quot;</td>
+<td>REFUSED</td>
+</tr>
+<tr>
+<td>Already in the VFO</td>
+<td>&quot;Already in VFO&quot;</td>
+<td>UNAVAILABLE</td>
+</tr>
+</tbody>
+</table></div>
+<p>The radio core also ignores the request while transmitting and in hotspot mode. A scan in progress ends first (the
+channel it stopped on is the one copied).</p>
+<h2 id="3-talker-alias">3. Talker alias</h2>
+<p><abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">Receive</abbr>: header (<abbr class="gl" tabindex="0" title="Full link control opcode: the field of a link control message that says its kind." data-more="../dev/glossary.html#t-flco">FLCO</abbr> 4) and blocks 1-3 (FLCO 5-7) in the <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">embedded LC</abbr>, in any order, all four formats. 7-bit text
+starts at the header's first data bit; ISO 8-bit, UTF-8 and UTF-16 (big endian) at its second. Characters outside
+printable <abbr class="gl" tabindex="0" title="The 7-bit character set of plain text." data-more="../dev/glossary.html#t-ascii">ASCII</abbr> show as one <code>?</code> each (a UTF-8 multi-byte sequence or a UTF-16 surrogate pair is one character). The
+announced length counts characters, but some senders count UTF-8 bytes or overstate it, so an alias also counts as
+complete at the first zero character (padding) or once all four parts are in. A different header (format or length)
+starts a new alias; a new talker resets it.</p>
+<p><abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">Transmit</abbr> (<code>CONFIG_DMR_TALKER_ALIAS</code>): the radio name (the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> callsign, 8 characters) in ISO 8-bit, when the
+channel's <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr> setting asks for text on its <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr>. From the second superframe, every other superframe
+carries one alias LC instead of the voice LC (LC, header, LC, block 1, LC, header, ...), so late entry still finds the
+voice LC within two superframes. The modem takes the new embedded LC at the next burst A it sets up; the stack hands
+it over before queueing that burst A.</p>
+<h3 id="31-gps-info">3.1 GPS Info</h3>
+<p><code>CONFIG_DMR_GPS</code> (= <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr>). The GPS Info LC (TS 102 361-2 7.1.1, FLCO 8, <abbr class="gl" tabindex="0" title="Feature set ID: the byte that says whether a message is standard or manufacturer specific." data-more="../dev/glossary.html#t-fid">FID</abbr> 0) rides in the embedded LC like a talker
+alias block. After the FLCO and FID octets: 4 reserved bits, the position error (3 bits: below 2 m, 20 m, 200 m,
+2 km, 20 km, 200 km, more, 7 unknown), the longitude (25 bits, two's complement, 360 / 2^25 degree steps, east
+positive) and the latitude (24 bits, two's complement, 180 / 2^24 degree steps, north positive). One step is about
+1.2 m. <code>dmr_lc.c</code> (<code>dmr_gps_encode</code>, <code>dmr_gps_decode</code>) packs and unpacks it; a manufacturer FID or 0, 0 (no fix) is
+not a position.</p>
+<p>Receive: <code>dmr_call</code> decodes every GPS Info LC on the call into <code>dmr_caller_t.gps</code> / <code>gps_valid</code> (counter <code>rx_gps</code>);
+a new talker clears it, and <code>last_heard</code> keeps it after the call. The radio core adds the distance and bearing from
+our own position (the position service, <a href="position.html">position.md</a>) in <code>radio_dmr_call_t</code>, the receive screen shows &quot;12.3 km NE&quot;
+(or the coordinates when we have no position of our own), Recent keeps the distance with the entry, and in
+<code>CONFIG_APRS_RX</code> builds the caller goes into the <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> station list (named by its alias's callsign, else its <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr>).</p>
+<p>Transmit, when either asks for it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Where</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Send in DMR calls&quot;</td>
+<td>Settings &gt; Location (<code>position_cfg_t.dmr_gps</code>, off by default, P7)</td>
+<td>every DMR call</td>
+</tr>
+<tr>
+<td>The channel's talker alias field for its timeslot: APRS or Both</td>
+<td>the codeplug (<code>open-firmware-cps.md</code> 7.3.3, offset 0x30; <code>channel_t.alias_tx</code> <code>CODEPLUG_ALIAS_TS1_GPS</code> / <code>_TS2_GPS</code>), so a <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> sets it</td>
+<td>calls on that channel; not the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr></td>
+</tr>
+</tbody>
+</table></div>
+<p>At
+PTT the radio core takes the position in use (<code>position_now</code>: GPS on boards with one, the host's <abbr class="gl" tabindex="0" title="The text format GPS receivers use to report position and time." data-more="../user/22-glossary.html#t-nmea">NMEA</abbr>, else the fixed
+position; position ambiguity applied) and hands it to the stack (<code>dmr_call_set_tx_gps</code>); no position, no GPS Info. The GPS Info
+LC is one more entry at the end of the talker alias rotation in the odd superframes: LC, header, LC, block 1, LC,
+block 2, LC, GPS, ... with an alias, or LC, GPS, LC, GPS without (counter <code>tx_gps_lcs</code>). The position error says 20 m
+for GPS and host fixes, 200 m for a typed position, or the ambiguity's blur. It needs no APRS: the setting and the
+position are the position service's, built with <code>CONFIG_DMR_GPS</code>. A radio without a GPS sends its fixed position.</p>
+<p>The <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> already passes FLCO 4-8 embedded LCs through to the host (<code>hotspot.c</code>).</p>
+<h2 id="4-late-entry">4. Late entry</h2>
+<p>A call heard without its header is acquired from the <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">embedded LC</abbr> once two consecutive voice bursts were seen (a lone
+burst is noise) and the LC differs from the previous call's (the modem's stale LC, gotcha 1.4), or the same LC came
+in two superframes. Playback starts at the burst that completed the LC. A new talker on a running call (a repeater
+passing overs without a header) switches the caller from the embedded LC. The host tests cover joining at burst C,
+the lone burst, the stale LC needing confirmation, a fresh LC taken at once, and a talker change.</p>
+<p>A call lost for a moment, with no terminator heard, ends and has to be joined again. Where the modem can prove the
+same call is back, that takes one superframe instead of two, and it counts as one call
+(<a href="dmr-modem.html">dmr-modem.md</a> 2.4).</p>
+<h2 id="5-privacy">5. Privacy</h2>
+<p><abbr class="gl" tabindex="0" title="A fixed voice scrambling from Motorola and Anytone radios. Not encryption." data-more="../user/22-glossary.html#t-basic-privacy">Basic privacy</abbr> (<code>CONFIG_DMR_PRIVACY</code>): Motorola BP (key 1-255) and Anytone 16-bit BP (<code>dmrPrivacy.c</code>). The keystream
+is XORed onto the 49 <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> parameter bits of each frame by superframe position: on <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> as the burst is queued (the
+encoder's bits as they are), on <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> before the voice sink (after the <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr> decode, <code>core/dmr/ambe/ambeFec.c</code>). With a key
+loaded our calls carry <abbr class="gl" tabindex="0" title="Feature set ID: the byte that says whether a message is standard or manufacturer specific." data-more="../dev/glossary.html#t-fid">FID</abbr> 0x10 and the privacy service option (0x40), and received calls with the privacy service
+option are descrambled. Without a key such bursts are never played; they count as <code>rx_enc_dropped</code>.</p>
+<p>The same key covers packet data where its scheme defines a data form (Motorola BP encrypts it, Anytone BP blocks
+data TX): <a href="dmr-data.html">dmr-data.md</a> 13.</p>
+<p>The key is set over the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> (RADIO op 19, <code>radio_req_dmr_privacy</code>). The radio core saves it in settings slot 1
+and loads the active slot at boot (<code>settings-store.md</code> 3.1); the open-firmware <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> has no key storage, so <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="../user/04-programming.html">qdmr</abbr> can't
+set it.</p>
+<p><abbr class="gl" tabindex="0" title="A DMR privacy header that identifies the algorithm, key ID and message indicator for an encrypted call." data-more="../user/22-glossary.html#t-pi-header">PI header</abbr> (data type 0, CRC-CCITT masked 0x6969): heard between the voice <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../dev/glossary.html#t-lc">LC</abbr> header and burst A, it marks the call
+encrypted. Its algorithm ID (octet 0), key ID (octet 2) and <abbr class="gl" tabindex="0" title="Message indicator: the value that changes with each call and keys its encryption. It travels in the PI header." data-more="../dev/glossary.html#t-mi">MI</abbr> (octets 3-6) go to the caller info (<code>pi_alg</code>,
+<code>pi_key</code>, <code>pi_mi</code>); octet 1 is not interpreted (0x10 from the radios measured, their FID). A PI header heard just
+before a late entry is attached to that call, and a call that fades and resumes by late entry keeps its PI header. The
+static keystream can't undo an MI-based scheme, so such a call plays only through the crypt hook (<code>dmr_crypt_fn</code>,
+5.1) with a key for its algorithm and key ID; otherwise it is dropped as <code>rx_enc_dropped</code>. We send PI headers only for our own AES overs (5.1).</p>
+<h3 id="51-aes-256-with-a-message-indicator">5.1 AES-256 with a message indicator</h3>
+<p>The scheme behind PI headers with algorithm ID 0x25, as other radios send it (<code>CONFIG_DMR_AES</code>, <code>core/dmr/dmrAes.c</code>).
+Measured on air with the <abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> bench and checked against a reference decoder used as a black box;
+<code>tests/host/dmrAesTest.c</code> decrypts a captured test call with it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Layout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voice LC</td>
+<td>FID 0x10, service options 0x40 (privacy)</td>
+</tr>
+<tr>
+<td>PI header</td>
+<td>octet 0 algorithm ID (0x25), 1 not interpreted (0x10 sent), 2 key ID, 3-6 MI (most significant octet first), 7-9 not interpreted on RX (<code>00 00 01</code> seen on a call to <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">TG</abbr> 1; we send the destination ID there, which gives the same bytes for TG 1, unconfirmed for other targets), then the <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>. One per over</td>
+</tr>
+<tr>
+<td>MI words</td>
+<td>w0 = the PI header's MI; each next word is 32 steps of the LFSR x^32 + x^22 + x^2 + x + 1 (shift left, new bit 0 = bits 31, 21, 1 and 0 XORed). Its period is 2^32 - 1 (<code>dmrAesTest</code> checks it from the step matrix)</td>
+</tr>
+<tr>
+<td>IV</td>
+<td>superframe s (0 = the one after the PI header): w(s) w(s+1) w(s+2) w(s+3), 128 bits</td>
+</tr>
+<tr>
+<td>Keystream</td>
+<td>AES-256 in OFB mode from the IV; the first 16 octets are not used</td>
+</tr>
+<tr>
+<td>Per frame</td>
+<td>frame j of the superframe (burst A frames 0-2 ... burst F frames 15-17) takes the next 7 octets, 7j to 7j+6; their top 49 bits are XORed onto the 49 AMBE+2 parameter bits (after the FEC decode, parameter bit 0 = the most significant keystream bit)</td>
+</tr>
+<tr>
+<td>Burst F</td>
+<td>the embedded field carries the algorithm's low 3 bits and the key ID (<code>dmrFecPrivacyField</code>) in every superframe, for late entry</td>
+</tr>
+</tbody>
+</table></div>
+<p>What stays readable: the voice LC (source and destination IDs, so the talkgroup), the embedded LC and the <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr>
+are in the clear, as the format has them. Our overs leave out the GPS Info LC on an encrypted over (the position would
+go out in the clear in the embedded LC). The radios measured encrypt whatever their vocoder held before the call in
+bursts A and B of the first superframe; that decrypts like any other frame.</p>
+<p>The call stack (<code>dmr_call.c</code>) counts bursts from burst A of superframe 0 and hands the hook the PI header's algorithm,
+key ID and MI with the burst's superframe. A burst index seen again without being a repeat is a superframe on; bursts
+lost in a row are counted from the modem's slot counter (2 slots a burst) or, without one, from the time (60 ms a
+burst). A slot counter difference past the resume window (a counter that restarted) is not a gap in the call: the
+time decides. The hook refuses a superframe past <code>DMR_AES_SF_MAX</code> (8192, 49 minutes), so a bad position never turns
+into minutes of LFSR steps. A late entry after the PI header is placed by the time since it, to the nearest burst with
+its index; a PI header is attached to a late entry only when that call's LC has the privacy option. A call whose PI
+header was missed has no MI and is not played until the next over (reading the MI from the late-entry field is #863).</p>
+<p>A conventional AES channel selects its own persistent system and PI key ID
+(<a href="channel-modes.html">channel-modes.md</a> section 4). A missing or invalid traffic key inhibits transmit (<code>aes_key</code>).</p>
+<p>TX: on an AES channel whose key is present, our overs carry FID 0x10 and the privacy option in the voice LC, one PI
+header after the voice LC headers, and every voice burst encrypted from burst A of superframe 0
+(<code>dmr_call_config_t.tx_crypt_alg</code>, <code>tx_crypt_key_id</code>, <code>crypt_mi</code>). The PI header goes to the modem with its CRC
+(masked 0x6969) as a host CRC burst; a modem that makes its own CRC must use the PI mask. On an AES channel
+<code>tx_crypt_required</code> is set whether the key loaded or not: the call stack itself refuses an over it can't encrypt (no
+hook, no key, no MI) with <code>DMR_TX_ERR_CRYPT</code>, and never sends it in the clear. If the key goes away during an over,
+its voice goes out as silence.</p>
+<p>Burst F's field is written by the modem driver (<code>hal_dmr_modem_t.set_burst_f</code>, before <code>tx_begin</code>). TX to a receiver
+of another make needs it: without it such a receiver played the first superframe and then noise, and through a
+repeater the over played garbled. Between two radios running this firmware it isn't needed, since our RX counts from
+the PI header. Which modems have it: <a href="../feature-matrix.html">feature-matrix.md</a> (the <abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c6000">HR_C6000</abbr> is #864).
+In an <a href="https://github.com/RadioFoundry/RadioFoundry/pull/758#issuecomment-7090126707">on-air test</a>, one repeater
+preserved the PI header and MI fragments but replaced burst F's field on its outbound. A late joiner there can
+receive the MI fragments without receiving the algorithm and key ID from burst F.</p>
+<p>TX embeds the next superframe's MI after encrypting the voice. Append the four-bit CRC (polynomial 0x13, initial zero,
+final <abbr class="gl" tabindex="0" title="Exclusive or: a bit operation that flips bits where the other operand has a 1." data-more="../dev/glossary.html#t-xor">XOR</abbr> 0xF, <abbr class="gl" tabindex="0" title="Most significant bit (or byte): the first, highest-value one." data-more="../dev/glossary.html#t-msb">MSB</abbr> first) to the 32-bit MI and split the result into three 12-bit words, most significant first. Each
+frame position carries one word across A-F. Start with the AMBE extended Golay codeword and toggle parity bits 9 and 0
+(LSB numbered 0) when the data word masked by 0x0DC has odd parity, as measured on air. Send the resulting 24 bits in
+six nibbles, most significant first. Each nibble replaces on-air bits 71, 67, 63, 59 of its 72-bit encrypted voice
+frame in that order (air index 0 first). These four speech bits cannot be recovered by decrypting the frame. Host
+tests check the transmitted nibbles against captured calls with different input speech.</p>
+<h4 id="511-the-mi-sequence">5.1.1 The MI sequence</h4>
+<p>OFB gives the same keystream whenever an IV comes back, and two overs under one keystream give a listener the XOR of
+their voice (near-silence frames at the start and end of an over then decrypt the other outright). Superframe s of an
+over uses words s..s+3, so overs with different MIs still share keystream once their word ranges meet. OFB needs a
+position that never repeats, not one that can't be guessed (the late-entry field announces the next one anyway).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How (<code>dmrAesSeq_t</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One sequence per radio, every key</td>
+<td>the next over's MI is the word after the last superframe sent, w(S) after S superframes. A superframe counts from its first burst the hook encrypted, a cut-short one included</td>
+</tr>
+<tr>
+<td>First position</td>
+<td>a radio with none: the first 4 bytes of a two-block CBC-MAC under the channel's key over (the chip UID with a tag; the own <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> and the uptime in ms), never 0 (<code>dmrAesSeqSeed</code>). Radios sharing a key start at unrelated places</td>
+</tr>
+<tr>
+<td>Reservation</td>
+<td>positions are used only inside a reservation in the settings record (<code>settings_t.aes_mi_res</code>, the word 16,384 superframes past the position it was made from, about 98 minutes of talk). It is asked for on an AES channel when less than 8,192 are left, between overs (<code>radio_aes_poll</code>), and counts once the settings store holds it</td>
+</tr>
+<tr>
+<td>After a restart</td>
+<td>the sequence goes on from the saved reservation, and TX is refused (<code>aes_wait</code>) until the next one is saved, about 2 s (the settings save delay). A settings store in <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> only never saves one: AES TX stays refused</td>
+</tr>
+<tr>
+<td>Past the reservation</td>
+<td>the hook refuses the burst (silence goes out); <code>dmrAesNewMi</code> returns 0 and the over is refused</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two radios with the same key meet only if their stretches of the sequence do. After a settings restore while the
+radio is running, the radio writes back its last saved reservation between overs. TX continues from the in-memory
+position. A restart before the repair reaches flash, a restore while the radio is off, or a factory reset can still
+repeat keystream under the same key. Change the key in those cases or if unsure the repair was saved. The period is
+2^32 - 1 superframes; change a key that has carried a lot of traffic (<code>docs/user/09-dmr.md</code>).</p>
+<h4 id="512-open-points">5.1.2 Open points</h4>
+<ul>
+<li>The first burst's late-entry nibbles of the captured call differ from what its PI header predicts in three bits
+(the second and third frames' nibbles read 7 / 5, the MI gives 5 / 0); our TX sends what the MI gives
+(<code>dmrAesTest</code>, <code>test_tx_matches_capture</code>).</li>
+<li>A TX underrun makes the modem driver send a clear silence burst, as for clear calls. In an encrypted over the
+receiver decrypts it to 60 ms of noise, and its late-entry bits are wrong.</li>
+<li>The AES core's S-box lookups are table reads indexed by secret data: it is not hardened against timing.</li>
+</ul>
+<p>Privacy is recognized from the service options and PI headers only. The <abbr class="gl" tabindex="0" title="Embedded signaling: the 32 bits in the middle of a voice burst that carry link control." data-more="../dev/glossary.html#t-emb">EMB</abbr> PI bit a modem reports is the pre-emption
+and power control indicator (<abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../dev/glossary.html#t-etsi">ETSI</abbr> <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">TS</abbr> 102 361-1 9.3.2): a repeater sets it on burst F of a clear call when that burst
+carries a reverse channel, so the call stack never reads it as privacy (<a href="dmr-modem.html">dmr-modem.md</a> 3). The HR_C6000
+driver clears it for voice (<code>modem-hrc6000.md</code>).</p>
+<h2 id="6-encoding-the-microphone">6. Encoding the microphone</h2>
+<p>The <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr> encodes each 20 ms of microphone audio (<code>core/dmr/ambe/ambeVoice.c</code>, in the audio task). Before that the
+samples are scaled by the mic gain (Settings &gt; Talk &amp; listen, 2 dB a step). The codec itself can also clean up the
+input. These are generic encode options in <code>hal_vocoder_t</code>; the board maps them to its codec, and <code>core/</code> never sees
+codec bits.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect</th>
+<th>Default</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VOCODER_OPT_NOISE_REDUCTION</code></td>
+<td>Suppresses steady background noise, also between words. It also lowers a steady tone held into the mic</td>
+<td>on</td>
+<td>Settings &gt; Talk &amp; listen &gt; Mic noise reduction</td>
+</tr>
+<tr>
+<td><code>VOCODER_OPT_TONE_FRAMES</code></td>
+<td>A steady tone or tone pair (<abbr class="gl" tabindex="0" title="Dual tone multi frequency: the touch tones a keypad sends, in the audio." data-more="../user/22-glossary.html#t-dtmf">DTMF</abbr>) is sent as a tone frame and comes out at its frequency on the other side. Speech is not affected</td>
+<td>on</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>VOCODER_OPT_AGC</code></td>
+<td>Input level control: quiet speech raised (about 4x), loud speech lowered. The codec's own parameters; not yet checked on air</td>
+<td>off</td>
+<td>Settings &gt; Talk &amp; listen &gt; Mic <abbr class="gl" tabindex="0" title="Automatic gain control: the receiver adjusting itself to the signal level." data-more="../dev/glossary.html#t-agc">AGC</abbr></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>options()</code> says which options the board's codec takes. A board without them leaves <code>options</code>, <code>set_options</code> and
+<code>encode_flags</code> NULL. Then the settings are shown dimmed (&quot;Not on this radio&quot;) and nothing changes.</li>
+<li><code>ambeVoiceSetEncodeOptions</code> may be called from any task. The audio callback hands the options to the vocoder before
+the next frame it encodes, so every codec call of a frame uses the same options. The board keeps them across
+<code>reset()</code>, so a new transmission starts with the options in force.</li>
+<li>The options are read at start-up from the settings and on every change (<code>ui_svc_apply</code>). With AGC on, the mic gain
+is step 5, the board's levels (FM too on a radio whose board sets the gain), and Mic gain is dimmed, showing &quot;AGC&quot;.</li>
+<li>Voice is simplex: while a transmission runs, nothing is decoded. A call still being heard goes on as silence, and
+the decoder starts fresh once the transmission ends; a call that begins meanwhile resets nothing until then. A
+platform may keep the encoder's and the decoder's state in one block (<code>hal_vocoder_t</code>): a decode during the
+transmission would cost it its encoder.</li>
+<li>Each board's codec mapping is on its <code>codec-&lt;id&gt;.md</code> page (&quot;Encode flags&quot;). Boards with an AMBE+2 host share
+<code>drivers/vocoder/ambe2_flags.h</code>.</li>
+</ul>
+<h3 id="61-a-tone-in-place-of-the-microphone">6.1 A tone in place of the microphone</h3>
+<p><code>ambeVoiceTxTone</code> (<code>ambeVoice.h</code>, radio task) hands the audio callback a tone sequence of up to <code>SIG_AIR_STEPS</code> steps (<code>SIG_STEPS</code> and a guard of silence, <code>SIG_AIR_GUARD_MS</code>)
+(<a href="radio-features.html">radio-features.md</a> 4.3). From the next block of a transmission (the first, if it has not started)
+the encoder gets the generated tone instead of the microphone, after the mic gain. While it plays the encode options are
+<code>VOCODER_OPT_TONE_FRAMES</code> set and <code>VOCODER_OPT_NOISE_REDUCTION</code> cleared, and the options in force come back after it.</p>
+<ul>
+<li>The encoder waits for room in its queue (<code>AMBE_VOICE_QUEUE</code>) before each block of the tone, instead of letting the
+queue overflow, so a tone longer than the headers' time is not cut.</li>
+<li><code>final</code>: the microphone stays muted after the tone until the transmission ends.</li>
+<li><code>dmr_voice_source_t.busy</code> tells the call stack the tone's frames are not all pulled yet. After PTT is let go the stack
+then goes on at each superframe boundary, for at most <code>DMR_CALL_TX_TAIL_HOLDS</code> superframes, before it ends the over
+with the terminator. A time-out ends it at once.</li>
+<li><code>ambeVoiceTxToneCancel</code> drops a request, and the source's <code>end</code> does it too: a request for a transmission that never
+went on air is not played in the next one. <code>busy</code> is false while no transmission runs.</li>
+<li>The tone's amplitude is fixed (<code>TONE_AMP_Q15</code>). It is not checked on air, nor how other makes of radio play a tone
+frame.</li>
+</ul>
+<h2 id="7-observing-it">7. Observing it</h2>
+<p><abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">Debug link</abbr> (<code>debuglink.md</code>): the <code>core</code> view's <code>mode</code> and <code>vfo</code>, the <code>dmr</code> view's <code>dmr.cc</code>, <code>dmr.ts</code>, <code>dmr.target_id</code>,
+<code>dmr.target_private</code>, <code>dmr.target_manual</code>, <code>dmr.privacy</code>, <code>dmr.alias_tx</code>, <code>dmr.gps_tx_channel</code> (the channel's own position setting); RADIO op 31 sets the mode, <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">color code</abbr> and <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> (the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>'s
+own in the VFO), op 15 the <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr> and op 32 copies the channel to the VFO (2.2); the <code>dmr_call</code> view's
+<code>emergency</code>, <code>pi_header</code>, <code>alias_complete</code>, <code>fid</code>, <code>svc</code>, <code>pi_alg</code>, <code>pi_key</code>, <code>pi_mi</code>; the counters <code>rx_private_calls</code>,
+<code>rx_emergency_calls</code>, <code>rx_encrypted_calls</code>, <code>rx_pi_headers</code>, <code>rx_alias_complete</code>, <code>tx_alias_lcs</code>, <code>rx_gps</code>,
+<code>tx_gps_lcs</code>; GPS Info as <code>call.gps_valid gps_lat gps_lon gps_err gps_dist_m gps_bearing</code> (and <code>last.</code>). <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr> tests:
+<code>tests/hil/test_dmr_call_features.py</code> (<code>test_gps_info</code>: the bench sends a call with a GPS block, a <code>bench_tx</code>
+<code>voice --gps LAT,LON[,ERR]</code> job), <code>tests/hil/test_dmr_tx.py</code> (<code>test_dmr_gps_tx</code>: our GPS Info decoded by the
+bench modem's listener).</p>
+<h3 id="71-receive-level">7.1 Receive level</h3>
+<p>A <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> receiver decodes 4FSK well only while the demodulated level at its modem sits in a window: too high and the outer
+symbol threshold is crossed (corrected bits on every frame, even far above sensitivity), too low and sync is lost. That
+level is the receiver's audio gain times the transmitter's deviation, and transmitters differ by 10-20 % in deviation,
+so the gain a board sets has to sit in the middle of the window, not at its best point for an exact transmitter. A
+carrier offset shifts the same level: a gain with no headroom clips on one side of the channel first, and a fixed
+<abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> offset moves the whole window off the channel. Transmitters a kHz or two off frequency are common, so a board
+keeps its window centered on the channel. Where a board's window was measured is on its hardware page
+(<a href="../feature-matrix.html">feature-matrix.md</a> for the radios).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools/dmr_rx_sweep.py</code></td>
+<td>Steps a chip register (debug link CHIP_REG), or one bit field of it (<code>--field HI:LO</code>), through values while the <abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> bench sends speech, over bench levels, deviations and carrier offsets (<code>--detune</code> makes the offset by tuning the radio away instead); ranks the values by their worst cell. About three minutes a grid</td>
+</tr>
+<tr>
+<td><code>test_dmr_audio_rx_strong</code></td>
+<td>The bench's simplex speech at -75 and -55 dBm at the radio: 95 % of the frames and at most 0.2 corrected bits a frame at each (a level the bench can't reach is left out)</td>
+</tr>
+<tr>
+<td><code>test_dmr_audio_rx_deviation</code></td>
+<td>The bench's speech at 0.85 and 1.15 of the standard deviation, at -100 dBm at the radio: 95 % of the frames and at most 0.8 corrected bits a frame, both ways</td>
+</tr>
+<tr>
+<td><code>test_dmr_audio_rx_offset_wide</code></td>
+<td>The bench's speech with its carrier 2.5 kHz below and above the channel, at -100 dBm at the radio: 90 % of the frames and at most 2 corrected bits a frame, both ways</td>
+</tr>
+</tbody>
+</table></div>
+<p>Measure near sensitivity (-90 to -105 dBm at the radio) for the level window: there a fraction of a dB shows. Measure
+strong simplex signals too (-75 to -45 dBm): a simplex transmitter keys one 30 ms burst every 60 ms, so the receiver's
+<abbr class="gl" tabindex="0" title="Automatic gain control: the receiver adjusting itself to the signal level." data-more="../dev/glossary.html#t-agc">AGC</abbr> sees the carrier come and go with every burst, and one that settles too slowly overloads the start of each burst.
+That costs a bit or more a frame however strong the signal, and only on simplex: a repeater's continuous carrier
+hides it. A clean receiver corrects almost nothing at those levels. Use speech or another varied recording, never
+<abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr> silence: its errors land in bits with no <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr>.
+Let the radio drop the last call before the next one starts (about 2 s): a call that begins while it still follows the
+last one's slot timing can be decoded at that timing to its end.</p>
+<h2 id="8-open-points">8. Open points</h2>
+<ul>
+<li>The <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>'s <abbr class="gl" tabindex="0" title="How long after a call a repeater or radio keeps the call&#x27;s talkgroup ready for a reply." data-more="../user/22-glossary.html#t-hang-time">hang time</abbr> unit is not confirmed. The interop spec lists the group and private hang bytes
+(general settings 0x18, 0x19) only as vendor layout that the open-firmware layout does not use
+(<code>open-firmware-cps.md</code> 7.3.2), and neither the reference notes nor the vendor guide give a unit.
+Assumed: 500 ms steps (<code>codeplug.c</code>, <code>GEN_HANG_UNIT_MS</code>), so a stored 6 is 3 s. Confirm with the vendor <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr>
+(set a known hang time, read the byte) on the bench; the reply time setting (<code>rs_reply_s</code>) overrides it meanwhile.</li>
+<li><abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> database plain format: the 4-byte <abbr class="gl" tabindex="0" title="Binary coded decimal: each decimal digit in 4 bits." data-more="../dev/glossary.html#t-bcd">BCD</abbr> ID is read as a little-endian word (the spec doesn't say).</li>
+<li>A codeplug <abbr class="gl" tabindex="0" title="Transmit timeout: the longest transmission the radio allows." data-more="../user/22-glossary.html#t-tot">TOT</abbr> of 0 means &quot;off&quot; in the vendor layout; here it falls back to the radio's TOT.</li>
+<li>Emergency alarm and emergency call <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> are in <code>dmr-emergency.md</code>. No <abbr class="gl" tabindex="0" title="A fixed voice scrambling from Motorola and Anytone radios. Not encryption." data-more="../user/22-glossary.html#t-basic-privacy">enhanced privacy</abbr>. GPS Info is host-tested
+(<code>dmrCallTest</code>) and on air both ways against the <abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> bench (<code>docs/testing/on-air-coverage.md</code>). Not done: GPS Info in the <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr>'s own
+transmissions (it relays the host's), a separate Settings &gt; Location toggle for it (it lives on the <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> page).</li>
+</ul>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/dmr-voice.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#1-who-we-hear">1. Who we hear</a></li><li class="l2"><a href="#2-who-we-talk-to">2. Who we talk to</a></li><li class="l3"><a href="#21-the-dmr-vfo">2.1 The DMR VFO</a></li><li class="l3"><a href="#22-copy-to-vfo">2.2 Copy to VFO</a></li><li class="l2"><a href="#3-talker-alias">3. Talker alias</a></li><li class="l3"><a href="#31-gps-info">3.1 GPS Info</a></li><li class="l2"><a href="#4-late-entry">4. Late entry</a></li><li class="l2"><a href="#5-privacy">5. Privacy</a></li><li class="l3"><a href="#51-aes-256-with-a-message-indicator">5.1 AES-256 with a message indicator</a></li><li class="l2"><a href="#6-encoding-the-microphone">6. Encoding the microphone</a></li><li class="l3"><a href="#61-a-tone-in-place-of-the-microphone">6.1 A tone in place of the microphone</a></li><li class="l2"><a href="#7-observing-it">7. Observing it</a></li><li class="l3"><a href="#71-receive-level">7.1 Receive level</a></li><li class="l2"><a href="#8-open-points">8. Open points</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.0.41 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T04:47Z">2026-12-08 04:47 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=60e588b57a"></script>
+
+</body>
+</html>
