@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM32 APRS receive and speaker squelch · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="DM32 APRS receive and speaker squelch · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo open source per radio digitali.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/it/docs/testing/dm32-aprs-weak-rx.html">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=b08dded20b">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Le radio su cui gira RadioFoundry, ognuna con una schermata diversa.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/testing/dm32-aprs-weak-rx.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/testing/dm32-aprs-weak-rx.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/testing/dm32-aprs-weak-rx.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/testing/dm32-aprs-weak-rx.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/testing/dm32-aprs-weak-rx.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=b08dded20b" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=b08dded20b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/site.css?v=b08dded20b">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../it/" data-gl-more="Altro">
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../it/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principale">
+			<a href="../../../it/index.html">Home</a><a href="../../../it/flash/index.html">Installa</a><a href="../../../it/tools/index.html">Strumenti web</a><a href="../../../it/screenshots/index.html">Schermate</a><a href="../../../it/docs/index.html" aria-current="page">Documenti DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Lingua" title="Lingua">IT</summary><nav aria-label="Lingua"><a href="../../../docs/testing/dm32-aprs-weak-rx.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/testing/dm32-aprs-weak-rx.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/testing/dm32-aprs-weak-rx.html" aria-current="true" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/testing/dm32-aprs-weak-rx.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Passa da chiaro a scuro" title="Passa da chiaro a scuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Test">
+		<p class="eyebrow"><a href="../../../it/docs/index.html">Documentazione</a> / Test</p>
+		<ul><li><a href="index.html">Testing</a></li><li><a href="results/index.html">Bring-up results</a></li><li><a href="backlight-curve.html">Backlight curve</a></li><li><a href="dm1801pro-bringup.html">DM-1801 Pro bring-up checklist</a></li><li><a href="dm32-aprs-weak-rx.html" aria-current="page">DM32 APRS receive and speaker squelch</a></li><li><a href="dm32-bringup.html">DM-32UV bring-up checklist</a></li><li><a href="dm32-resource-storage-research.html">DM32 resource storage research</a></li><li><a href="dm32-zh-bench.html">DM-32UV Chinese UI bench</a></li><li><a href="dmr-bench.html">DMR bench testing on the SDR bench</a></li><li><a href="md380-bringup.html">MD-380 bring-up checklist</a></li><li><a href="md9600-bringup.html">MD-9600 bring-up checklist</a></li><li><a href="mduv380-bringup.html">MD-UV380 bring-up checklist</a></li><li><a href="mmdvm-audit.html">MMDVM implementation audit (2d45a21)</a></li><li><a href="on-air-coverage.html">On-air test coverage</a></li><li><a href="power-calibration.html">Transmit power calibration with a wattmeter</a></li><li><a href="tier3-discovery-research.html">Tier III discovery research</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">Questa pagina non è ancora tradotta; è mostrata in inglese.</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="dm32-aprs-receive-and-speaker-squelch">DM32 APRS receive and speaker squelch</h1>
+<h2 id="scope-and-finding">Scope and finding</h2>
+<p>Checked on 2026-12-08 against the shared, dirty checkout at
+<code>348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac</code>. The local version file was beta 0.0.26;
+the hidden test page reported beta 0.0.39 and the public page beta 0.1.1. These are different source states.
+No radio, programming port, debug probe or <abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> service was accessed. No firmware was uploaded or source pushed.</p>
+<p>The owner's observation is a partial <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> packet under ordinary FM squelch. Squelch truncation remains a hardware
+hypothesis. The current source already separates APRS capture from the speaker; the software tests do not reproduce
+truncation merely by raising squelch. Do not describe this change as a measured <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> sensitivity improvement or a
+confirmed fix of the observed radio behavior.</p>
+<p>The OpenDMR 0.12.2 release description reports a similar symptom above about 20 percent squelch. Only that release
+description was read, as a symptom clue. No foreign firmware code, binaries, implementation links or disassembly
+were examined: <a href="https://github.com/va3bpf/OpenDMR/releases/tag/v0.12.2">https://github.com/va3bpf/OpenDMR/releases/tag/v0.12.2</a>.</p>
+<h2 id="receive-path-audit">Receive path audit</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Current source behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF audio</td>
+<td><code>boards/dm32/radio_dm32.c</code> keeps <code>PIN_SPK_SOURCE</code> low while <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> listens, so the FD6818 remains connected to the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> input.</td>
+</tr>
+<tr>
+<td>RF section B</td>
+<td><code>rx_gate()</code> opens register 0x28 while `rx_audio</td>
+</tr>
+<tr>
+<td>Capture</td>
+<td><code>platform/hrc7000/fm_rx_audio.c</code> copies 256 samples every 32 ms into a 1024-sample ring. Its reader has no squelch, RX-tone or speaker-volume condition.</td>
+</tr>
+<tr>
+<td>Decode</td>
+<td><code>aprs_poll()</code> enables <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> for the configured FM frequency outside <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr>. <code>RS_RX</code> is not required. <code>aprs_ax25_rx_service()</code> drains samples into the <abbr class="gl" tabindex="0" title="Audio frequency shift keying: data as two audio tones on an FM carrier. APRS at 1200 baud uses it." data-more="../dev/glossary.html#t-afsk">AFSK</abbr> demodulator without consulting the speaker state.</td>
+</tr>
+<tr>
+<td>Speaker</td>
+<td>Ordinary software squelch and receive-tone checks decide audible FM. APRS audio mute suppresses the speaker. Speaker EQ filters a separate copy; the decoder uses original capture.</td>
+</tr>
+<tr>
+<td>Sleep</td>
+<td>Battery saving stays off while the APRS listener runs.</td>
+</tr>
+<tr>
+<td>Retune and modes</td>
+<td>Retuning away or leaving FM releases the capture before changing the board mode. Scan and single-receiver <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr> can still miss a packet while tuned elsewhere.</td>
+</tr>
+<tr>
+<td>TX</td>
+<td>PTT and APRS transmission interrupt reception. Board TX routing closes the <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> receive gate; returning to RX reapplies routing. No full-duplex reception is promised.</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>HDLC FCS and AX.25 validation remain mandatory. Missing bits are not reconstructed, and partial packets are not published as stations.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The RF routing and register behavior above are source inspection, not new electrical measurements.</p>
+<h2 id="change">Change</h2>
+<p><code>hal_afsk_t.rx_ungated</code> explicitly declares capture independent of speaker squelch and <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> tones. The shared
+<abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> provider sets it. <code>aprs_rx_squelch_hold()</code> retains the extended 300 ms speaker hold only for a running,
+possibly gated provider. Ungated capture uses ordinary FM speaker timing, so the decoder can keep listening after
+the speaker closes without an unnecessary <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> noise tail. The default remains false; PCM-stream receivers and
+other existing providers keep their previous hold. The other user of the HR_C7000 <abbr class="gl" tabindex="0" title="Audio frequency shift keying: data as two audio tones on an FM carrier. APRS at 1200 baud uses it." data-more="../dev/glossary.html#t-afsk">AFSK</abbr> provider,
+<code>boards/dm1801pro/radio_dm1801pro.c</code>, also holds the input route independently of speaker squelch. No settings format, <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> threshold, CSMA,
+scan timing, modulation or demodulator coefficients changed.</p>
+<p>The existing APRS <abbr class="gl" tabindex="0" title="A CONFIG_ option that turns a feature&#x27;s code in or out of the build." data-more="../build-config.html">feature switches</abbr> cover this change. The site enhancement explanation was updated in English,
+Chinese, Spanish and Italian. The owner-facing receive documentation was updated in English and Chinese.</p>
+<h2 id="reproduce-the-software-checks">Reproduce the software checks</h2>
+<p>Run from the repository root in a Linux shell (Debian on WSL was used):</p>
+<pre><code class="language-sh">make -C tests/host aprsRadioTest aprsNoticeTest aprsNoticeCjkTest aprsTest radioCoreTestAprs radioCoreTestAprsDmr -j6
+tests/host/aprsRadioTest
+tests/host/aprsNoticeTest
+tests/host/aprsNoticeCjkTest
+tests/host/aprsTest
+tests/host/radioCoreTestAprs
+tests/host/radioCoreTestAprsDmr
+make -C tests/host hrc7000PcmTest fd6818Test -j4
+tests/host/hrc7000PcmTest
+tests/host/fd6818Test
+</code></pre>
+<p><code>test_rx_ungated_boundary()</code> supplies <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> at 200 samples per 25 ms poll rather than draining a whole packet in one
+poll. It uses a fixed noise seed, a 1200-count <abbr class="gl" tabindex="0" title="Audio frequency shift keying: data as two audio tones on an FM carrier. APRS at 1200 baud uses it." data-more="../dev/glossary.html#t-afsk">AFSK</abbr> amplitude, additive noise up to about 410 counts, and a 12 dB
+amplitude fade through the middle third. This is a synthetic low-amplitude audio test, not a calibrated <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> level.
+All squelch levels 0 through 9 are tested with <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> audio mute both off and on. Each level tests a reading always
+above the speaker threshold, repeated crossings at the exact opening/closing boundary, and a missing configured
+<abbr class="gl" tabindex="0" title="Continuous tone coded squelch system: a sub-audible tone on FM that opens the squelch only for the right signal." data-more="../user/22-glossary.html#t-ctcss">CTCSS</abbr> <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> tone. Noise and truncated-packet controls precede each intact packet without resetting the decoder.</p>
+<ul>
+<li>All 60 intact packets decode once per host configuration, even with closed speaker squelch or missing RX tone.</li>
+<li>All 60 deliberately truncated packets are rejected, and reception recovers for the following complete packet.</li>
+<li>300 seconds of deterministic full-range noise per configuration produce no station or accepted frame.</li>
+<li>No fake RF transmission occurs. The capture stays running throughout the threshold crossings.</li>
+<li>Ungated capture permits normal speaker closing; clearing the capability restores the old 300 ms hold.</li>
+<li>Restoring only the old unconditional hold in an isolated copy still decodes 60/60, but fails 54 speaker-timing
+assertions. Thus the baseline already has software squelch independence; this change removes unnecessary tail
+noise rather than inventing a new RF sensitivity result.</li>
+</ul>
+<p>Artifacts, source snapshots and logs are under <code>build/aprs-weak-rx/</code> (ignored). The isolated old-hold comparison is
+<code>check_old_hold.py</code>, with output in <code>old-hold-control.log</code>. The task-only patch is relative to the saved working
+files, not to HEAD; it excludes the many earlier changes in this shared checkout.</p>
+<h3 id="validation-results">Validation results</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>APRS radio / notice / Chinese notice</td>
+<td>Passed: 30042 / 30037 / 30037 assertions; 60/60 boundary packets each</td>
+</tr>
+<tr>
+<td>FM+APRS / DMR-only APRS radio core</td>
+<td>Passed: 7129 / 7114 assertions</td>
+</tr>
+<tr>
+<td>APRS protocol and weak-audio suite</td>
+<td>Passed (<code>aprsTest</code>, including existing noise, emphasis and clock-error tests)</td>
+</tr>
+<tr>
+<td>HR_C7000 PCM / FD6818</td>
+<td>Passed: 623 PCM assertions; all RF-driver host checks</td>
+</tr>
+<tr>
+<td>Site enhancement and i18n tests</td>
+<td>Passed: 12 tests</td>
+</tr>
+<tr>
+<td>Documentation links</td>
+<td>Passed: 210 files, no broken links</td>
+</tr>
+<tr>
+<td>HIL collection</td>
+<td>Passed: 19 tests collected, including three new squelch cases; none executed</td>
+</tr>
+<tr>
+<td>DM32 default firmware</td>
+<td>Passed, zero warnings; 853916 bytes</td>
+</tr>
+<tr>
+<td>DM32 <code>CONFIG_APRS_RX=n</code></td>
+<td>Passed, zero warnings; 831848 bytes</td>
+</tr>
+<tr>
+<td>DM32 <code>CONFIG_APRS_AFSK=n</code></td>
+<td>Passed, zero warnings; 815300 bytes</td>
+</tr>
+<tr>
+<td>DM32 <code>CONFIG_APRS=n</code></td>
+<td>Passed, zero warnings; 807436 bytes</td>
+</tr>
+<tr>
+<td>Shared provider board firmware</td>
+<td>Passed, zero warnings; <code>boards/dm1801pro/</code>, 739692 bytes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Firmware checks used GCC 14 at <code>/opt/rfoundry-csky-gcc14/bin/csky-elf-gcc</code>, <code>BOARD=dm32</code> and dedicated build
+directories. They built without a codec because no supported stock image is present in <code>codecs/</code>; they do not
+validate codec/audio operation or the online test image's feature configuration. Full CI was not run.</p>
+<p>The whole-tree <code>tools/check_generic.py</code> check fails on existing board-name references across the shared changes,
+including an unchanged symbol-pack paragraph in <code>docs/spec/aprs.md</code>. This task does not waive that release check
+or rewrite other chats' work. The publication coordinator must resolve required release-check failures before
+uploading a build. The task-only check comparison is recorded in <code>build/aprs-weak-rx/generic-delta.log</code>.</p>
+<h2 id="hardware-acceptance-still-outstanding">Hardware acceptance still outstanding</h2>
+<p>The opt-in <code>test_aprs_rx_squelch_on_air</code> repeats the existing <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> bench <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> check at squelch levels 1, 5 and 9.
+It is marked <code>rf</code>, <code>bench_service</code> and feature <code>aprs_rx</code>; the existing fixtures restore the radio's squelch and
+block its own transmissions. It was collected only, never executed. A constant strong bench carrier cannot prove
+below-squelch sensitivity.</p>
+<p>With the owner's hardware authorization, use a conducted/attenuated bench on an allowed amateur test frequency
+away from operational APRS, with beacons, messaging acknowledgments and digipeating disabled. On one fixed FM
+channel, establish a repeatable marginal signal, then send at least 20 identical packets at each measured input
+level with squelch 0, 1, 5 and 9. Repeat with APRS audio mute, missing RX tone, different speaker EQ, and after FM/DMR
+and PTT transitions. Record the <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> section, firmware checksum, bandwidth, deviation and calibrated input level.
+Compare packet counts and <code>aprs.rx_bits</code>, <code>aprs.rx_peak</code>, <code>aprs.rx_fcs_errors</code>, <code>aprs.rx_aborts</code>,
+<code>aprs.rx_start_fails</code> and <code>aprs.rx_listening</code>. Check FM voice listening and speaker noise tails separately.</p>
+<p>If packet counts depend on squelch while the listener stays active, measure FD6818 AF, the input routing pins and
+the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> receive copy across the speaker-closing edge before changing register values. Also investigate
+capture gaps or scheduling overruns of the 128 ms ring. Test scan/dual watch separately: a receiver away from the
+APRS frequency cannot recover the missing part of a packet. RF sensitivity, packet-error curves, actual speaker
+noise, RF section A/B behavior and physical receive continuity remain unverified.</p>
+<h2 id="publication">Publication</h2>
+<p>Hand off to <strong>DM32 测试与正式发布中心</strong> for the hidden test channel only. The coordinator must compare the current
+published test configuration, select a version newer than beta 0.0.39 (or the latest test version then online),
+rebuild with the required resources/codec, and verify both channels. The local beta 0.0.26 check image is not a
+publication artifact. A handoff is not deployment or physical acceptance.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/testing/dm32-aprs-weak-rx.md">Vedi il sorgente di questa pagina</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="In questa pagina">
+		<p class="eyebrow">In questa pagina</p>
+		<ul><li class="l2"><a href="#scope-and-finding">Scope and finding</a></li><li class="l2"><a href="#receive-path-audit">Receive path audit</a></li><li class="l2"><a href="#change">Change</a></li><li class="l2"><a href="#reproduce-the-software-checks">Reproduce the software checks</a></li><li class="l3"><a href="#validation-results">Validation results</a></li><li class="l2"><a href="#hardware-acceptance-still-outstanding">Hardware acceptance still outstanding</a></li><li class="l2"><a href="#publication">Publication</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry ha licenza MIT · <a href="https://github.com/BI1BIF/dm32-zh">Codice sorgente</a> · <a href="../../../it/docs/index.html">Documenti DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.49 · <a href="../../../it/index.html#changelog">Novità</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-12T06:10Z">2026-12-12 06:10 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=b08dded20b"></script>
+
+</body>
+</html>
