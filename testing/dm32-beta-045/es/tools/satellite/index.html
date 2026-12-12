@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actualizar TLE de satélites · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="Actualizar TLE de satélites · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/tools/satellite/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=b08dded20b">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/tools/satellite/">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/tools/satellite/">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/tools/satellite/">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/tools/satellite/">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/tools/satellite/">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=b08dded20b" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=b08dded20b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/site.css?v=b08dded20b">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-tools" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../es/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menú</button>
+		<nav id="site-nav" class="site-nav" aria-label="Principal">
+			<a href="../../../es/index.html">Inicio</a><a href="../../../es/flash/index.html">Instalar</a><a href="../../../es/tools/index.html" aria-current="page">Herramientas web</a><a href="../../../es/screenshots/index.html">Capturas</a><a href="../../../es/docs/index.html">Documentación DM32</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="../../../tools/satellite/index.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/tools/satellite/index.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/tools/satellite/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/tools/satellite/index.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<section class="wrap section page-head">
+	<p class="eyebrow"><a href="../../../es/tools/index.html">Herramientas</a></p>
+	<h1>Actualizar TLE de satélites</h1>
+	<p class="lead">Carga automáticamente los TLE de satélites de radioaficionados de CelesTrak y elige hasta 10 satélites FM predefinidos. Comprueba el estado y las frecuencias antes de usar. Envía los datos por USB/serie o crea un paquete. El envío reemplaza la lista de satélites y sus frecuencias en la radio.</p>
+</section>
+<section class="wrap section satellite-tle" id="satellite-tle">
+	<div class="tle-source-actions">
+		<button class="btn" type="button" id="tle-amsat">Actualizar TLE</button>
+		<label class="btn tle-browse">
+			Buscar archivo TLE
+			<input type="file" id="satellite-tle-file" accept=".txt,.tle,.3le,text/plain">
+		</label>
+	</div>
+	<label class="tle-provider">
+		<span>URL de origen TLE</span>
+		<input id="tle-provider" type="url" value="https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&amp;FORMAT=tle" required>
+	</label>
+	<fieldset class="tle-selection">
+		<legend>Satélites FM de AMSAT</legend>
+		<p class="small muted">Elige hasta 10 satélites FM. No se muestran objetos no FM del TLE.</p>
+		<label class="tle-search">
+			<span>Filtrar por nombre o ID NORAD</span>
+			<input id="satellite-tle-search" type="search" autocomplete="off">
+		</label>
+		<div id="satellite-tle-options" class="tle-profile-list"></div>
+	</fieldset>
+	<div class="tle-submit-actions">
+		<button class="btn" type="button" id="satellite-tle-push" disabled>Enviar a la radio por USB/serial</button>
+		<button class="btn btn-secondary" type="button" id="satellite-tle-build" disabled>Crear paquete TLE</button>
+	</div>
+	<p id="satellite-tle-status" class="small muted" role="status" aria-live="polite">Preparando la carga de TLE.</p>
+</section>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.45 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-12T02:31Z">2026-12-12 02:31 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=b08dded20b"></script>
+<script type="application/json" id="i18n">{"tools.title": "Herramientas", "tools.satellite.title": "Actualizar TLE de satélites", "tools.satellite.text": "Carga automáticamente los TLE de satélites de radioaficionados de CelesTrak y elige hasta 10 satélites FM predefinidos. Comprueba el estado y las frecuencias antes de usar. Envía los datos por USB/serie o crea un paquete. El envío reemplaza la lista de satélites y sus frecuencias en la radio.", "tools.satellite.card_text": "Selecciona hasta 10 satélites FM y envía sus datos TLE y de frecuencia a una radio.", "tools.satellite.amsat": "Actualizar TLE", "tools.satellite.browse": "Buscar archivo TLE", "tools.satellite.provider": "URL de origen TLE", "tools.satellite.capacity": "Elige hasta 10 satélites FM. No se muestran objetos no FM del TLE.", "tools.satellite.selection": "Satélites FM de AMSAT", "tools.satellite.option": "NORAD {id} · RX {rx} MHz · TX {tx} MHz", "tools.satellite.search": "Filtrar por nombre o ID NORAD", "tools.satellite.no_matches": "Ningún satélite coincide con este filtro.", "tools.satellite.push": "Enviar a la radio por USB/serial", "tools.satellite.build": "Crear paquete TLE", "tools.satellite.status.pick": "Preparando la carga de TLE.", "tools.satellite.status.none": "Selecciona al menos un satélite.", "tools.satellite.status.ready": "Listo para sincronizar {n} satélites.", "tools.satellite.status.limit": "Selecciona como máximo 10 satélites.", "tools.satellite.status.fetching": "Descargando los TLE actuales de CelesTrak…", "tools.satellite.status.fetch_failed": "No se pudieron descargar los datos de CelesTrak: {status}. Reintenta o importa un archivo TLE.", "tools.satellite.status.api_not_found": "No se encontró la ruta de la API de AMSAT. Para una vista previa local, ejecuta site/build.py --serve; un servidor estático simple no puede descargar el boletín.", "tools.satellite.status.too_large": "La fuente TLE supera el límite de 1 MB.", "tools.satellite.status.missing": "Faltan estos ID de catálogo seleccionados: {ids}.", "tools.satellite.status.invalid": "Los datos TLE seleccionados no son válidos: {error}", "tools.satellite.status.read_failed": "No se pudo leer el boletín TLE: {error}", "tools.satellite.status.done": "Creado {name}.", "tools.satellite.status.push_failed": "Falló la sincronización con la radio: {error}", "tools.satellite.status.profile_version": "Para sincronizar más de cuatro satélites se requiere la versión 6 o posterior del protocolo satelital de la radio.", "tools.satellite.status.single_band": "Esta radio de una sola banda no puede usar los perfiles de frecuencia satelital seleccionados. Usa una radio de doble banda o ejecuta satellite_tle.py sync para instalar TLE sin perfiles de frecuencia.", "tools.satellite.status.band_error": "Las bandas admitidas por la radio no cubren los perfiles de frecuencia satelital seleccionados.", "tools.satellite.status.radio_connecting": "Elige y conecta la radio por USB/serial…", "tools.satellite.status.radio_checking": "Comprobando la radio seleccionada…", "tools.satellite.status.radio_writing": "Escribiendo los registros TLE seleccionados…", "tools.satellite.status.radio_committing": "Guardando los datos TLE y de frecuencia…", "tools.satellite.status.radio_verifying": "Verificando los datos de la radio…", "tools.satellite.status.radio_done": "Datos TLE y perfiles de frecuencia sincronizados. El codeplug no se modificó.", "tools.satellite.status.radio_not_found": "Ese puerto no respondió como una radio RadioFoundry. Comprueba la radio y el cable e inténtalo de nuevo.", "flash.err.no_serial": "Este navegador no puede comunicarse con la radio. Usa Chrome o Edge."}</script><script type="module" src="../../../static/js/tletool.js?v=b08dded20b"></script>
+</body>
+</html>

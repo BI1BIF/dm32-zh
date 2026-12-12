@@ -1,0 +1,522 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 2400 bit/s MBE codec · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="The 2400 bit/s MBE codec · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/spec/mbe-2400.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=b08dded20b">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/spec/mbe-2400.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/spec/mbe-2400.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/mbe-2400.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/mbe-2400.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/mbe-2400.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=b08dded20b" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=b08dded20b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/site.css?v=b08dded20b">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../../zh/index.html">首页</a><a href="../../../zh/flash/index.html">刷机</a><a href="../../../zh/tools/index.html">网页工具</a><a href="../../../zh/screenshots/index.html">界面预览</a><a href="../../../zh/docs/index.html" aria-current="page">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/spec/mbe-2400.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/spec/mbe-2400.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/spec/mbe-2400.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/spec/mbe-2400.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="规范">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 规范</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="digital-voice-tx.html">D-STAR and System Fusion voice</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-gd88.html">Radioddity GD-88 (Kydera DR-880UV) hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, MD-UV390 Plus 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="mbe-2400.html" aria-current="page">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<p class="notice">本页尚未翻译，目前显示英文。</p>
+		<div lang="en"><!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="the-2400-bits-mbe-codec">The 2400 bit/s MBE codec</h1>
+<p>A voice codec on the MBE core (<a href="mbe.html">mbe.md</a>): 48 parameter bits a 20 ms frame in a 72-bit frame with <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr> (3600
+bit/s on air). The frames are compatible with D-STAR's voice frames. Switch: <code>CONFIG_MBE2400</code>, enabled by CONFIG_DV_TX for D-STAR in this branch (<a href="../build-config.html">build-config.md</a>). Code: <code>core/mbe/mbe2400.h</code>.</p>
+<p>D-STAR is a registered trademark of Icom Incorporated. RadioFoundry is not affiliated with or endorsed by Icom.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame: bit map, Golay FEC, whitening, interleave</td>
+<td>written, host tested</td>
+</tr>
+<tr>
+<td>Dequantizer and decoder</td>
+<td>written, host tested; untested on air</td>
+</tr>
+<tr>
+<td>Quantizer and encoder</td>
+<td>written, host tested; untested on air</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-parameters">1. Parameters</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bits</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b0</td>
+<td>7</td>
+<td>pitch code, 0 to 125; 126 and 127 mark frames played as silence (2.4)</td>
+</tr>
+<tr>
+<td>b1</td>
+<td>4</td>
+<td>voicing of four 1 kHz bands</td>
+</tr>
+<tr>
+<td>b2</td>
+<td>6</td>
+<td>gain step</td>
+</tr>
+<tr>
+<td>b3</td>
+<td>9</td>
+<td>first codebook vector (G2..G4)</td>
+</tr>
+<tr>
+<td>b4</td>
+<td>7</td>
+<td>second codebook vector (G5..G8)</td>
+</tr>
+<tr>
+<td>b5..b8</td>
+<td>4 each</td>
+<td>the higher-order terms of blocks 1 to 4; b8's lowest bit is not sent (always 0)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-the-dequantizer-mbe2400_unpack">2. The dequantizer (<code>mbe2400_unpack</code>)</h2>
+<h3 id="21-pitch-and-voicing">2.1 Pitch and voicing</h3>
+<p>f0 = 2^(-4.311767578125 - 0.021336 (b0 - 1)) of the sample rate: 409 Hz at b0 0, 1.47 % lower a step. The harmonic
+count L (9 to 56) comes from a table by b0 (<code>mbe2400_L</code>); every harmonic is under 4 kHz.</p>
+<p>Harmonic l is in band floor(l f0 / 1 kHz). Bit 3 - k of b1 voices band k: the highest bit the lowest band.</p>
+<h3 id="22-gain-and-envelope">2.2 Gain and envelope</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gain</td>
+<td>gamma = Dg[b2] + gamma' / 2, gamma' the last frame's (log2)</td>
+</tr>
+<tr>
+<td>Codebooks</td>
+<td>G2..G4 = PRBA24[b3], G5..G8 = PRBA58[b4]</td>
+</tr>
+<tr>
+<td>Transform</td>
+<td>R_i = sum over m = 2..8 of 2 G_m cos(pi (m - 1)(i - 1/2) / 8), i = 1..8</td>
+</tr>
+<tr>
+<td>Blocks</td>
+<td>L harmonics in four blocks of J1..J4 by L (<code>mbe2400_J</code>). Block i: C1 = (R_{2i-1} + R_{2i}) / 2, C2 = (R_{2i-1} - R_{2i}) / (2 sqrt 2), C3..C6 from HOC_i[b(4 + i)], as many as the block has harmonics; C_k is 0 above C6</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td>T_j = C1 + 2 sum over k = 2..J of C_k cos(pi (k - 1)(j - 1/2) / J), for each harmonic j of the block</td>
+</tr>
+<tr>
+<td>Amplitudes</td>
+<td>log2 M_l = T_l - mean(T) + P_l + gamma - log2(L) / 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>P is the prediction (<code>mbe_predict</code>, <a href="mbe.html">mbe.md</a> 4): 0.65 times the last frame's log2 amplitudes resampled to L
+harmonics, mean removed, the value at harmonic 0 that of harmonic 1. A frame that resets the prediction leaves L' 30,
+all amplitudes 0 and gamma' 0.</p>
+<p>The codebooks are in <code>mbe2400_tab.c</code>, as integers that give every value exactly (G2..G4 in 1/16, the others in 1/128).</p>
+<h3 id="23-what-the-synthesis-gets">2.3 What the synthesis gets</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amplitudes</td>
+<td>log2 M_l plus the output gain, a factor of 4.2 (7, 4.4 dB down) to <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> units</td>
+</tr>
+<tr>
+<td>Unvoiced bands</td>
+<td>as a spectral density (<code>MBE_UV_DENSITY</code>, <a href="mbe.html">mbe.md</a> 1.1)</td>
+</tr>
+<tr>
+<td>Voiced phases</td>
+<td>regenerated from the amplitudes (<code>MBE_PHASE_REGEN</code>, <a href="mbe.html">mbe.md</a> 1.2)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="24-frames-played-as-silence">2.4 Frames played as silence</h3>
+<p>b0 126 or 127: the frame is not decoded. The decoder plays silence and resets the prediction. Tone frames are not
+written.</p>
+<h2 id="3-the-frame-mbe2400_framec">3. The frame (<code>mbe2400_frame.c</code>)</h2>
+<h3 id="31-the-three-words">3.1 The three words</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Bits</th>
+<th>Coding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W0</td>
+<td>b0 bits 6..1, b2 bits 5..2, b3 bits 8..7 (12)</td>
+<td>extended Golay (24,12): data bits 23..12, the overall parity bit 0 (<code>core/fec/golay.h</code>)</td>
+</tr>
+<tr>
+<td>W1</td>
+<td>b3 bits 6..2, b4 bits 6..2, b5 bits 3..2 (12)</td>
+<td>extended Golay (24,12), then whitened (3.3)</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>24 bits (3.2)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-the-third-word">3.2 The third word</h3>
+<p>From bit 23 down: b5 bits 1..0, b6 bits 3..0, b7 bits 3..0, b8 bits 3..1, b1 bits 3..0, b2 bits 1..0, b3 bits 1..0,
+b4 bits 1..0, b0 bit 0.</p>
+<h3 id="33-whitening">3.3 Whitening</h3>
+<p>W1 is XORed with a sequence seeded from W0's 12 data bits d: x0 = 16 d, then 24 steps of x = (173 x + 13849) mod
+65536; step s puts bit 15 of x on W1's bit 24 - s. A receiver removes the sequence with W0's corrected data.</p>
+<h3 id="34-interleave">3.4 Interleave</h3>
+<p>The frame is 72 bits, bit a in bit a mod 8 of byte a / 8 (least significant first). Air bit a = 24 blk + 2 p + h
+(blk 0..2, p 0..11, h 0..1) carries bit 8 - 4 blk + r[p] + 12 h of word w[p]:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>p</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>w[p]</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>r[p]</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The air positions of each word's bits 23 to 0:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Air bits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W0</td>
+<td>7 1 11 21 31 25 35 45 55 49 59 69 6 0 10 20 30 24 34 44 54 48 58 68</td>
+</tr>
+<tr>
+<td>W1</td>
+<td>5 15 9 19 29 39 33 43 53 63 57 67 4 14 8 18 28 38 32 42 52 62 56 66</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>3 13 23 17 27 37 47 41 51 61 71 65 2 12 22 16 26 36 46 40 50 60 70 64</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="35-errors-and-bad-frames">3.5 Errors and bad frames</h3>
+<p>Hard decisions only. Each Golay word corrects up to three bit errors; four are detected (<code>MBE2400_ERRS</code>: the bits
+corrected in W0 and W1, 4 for a failed word). A failed W1 is read as its 23-bit Golay word without the parity bit.</p>
+<p>A frame is bad when W0 failed (its data, the pitch and gain bits and W1's whitening are unknown), or when W0 needed
+three corrections and W1 failed. The decoder does not use a bad frame and repeats the last good one, up to three
+times, each 1 dB quieter, then plays silence and resets the prediction (<code>mbe_synth_conceal</code>, <a href="mbe.html">mbe.md</a> 2.1).</p>
+<h3 id="36-the-silence-frame">3.6 The silence frame</h3>
+<p><code>mbe2400_silence</code>, 9E 8D 32 88 26 1A 3F 61 E8: b0..b8 = 124 0 4 165 41 10 7 7 10, no errors. The frame D-STAR
+sends for a lost packet, decoded as near silence (a 65 Hz pitch, every band unvoiced, a low gain). The encoder
+sends this frame for input of zeros.</p>
+<h2 id="4-the-encoder-mbe2400_enc_frame">4. The encoder (<code>mbe2400_enc_frame</code>)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analysis</td>
+<td>the MBE core's estimator (<a href="mbe.html">mbe.md</a> 3)</td>
+</tr>
+<tr>
+<td>Pitch</td>
+<td><code>mbe_est_pitch</code> on this codec's grid. A frame with no pitch is coded at b0 90 (108 Hz), every band unvoiced</td>
+</tr>
+<tr>
+<td>Voicing and amplitudes</td>
+<td><code>mbe_est_params_hz</code>, four bands of 1 kHz, unvoiced levels as a density; the output gain taken off</td>
+</tr>
+<tr>
+<td>Quantizer</td>
+<td><code>mbe2400_pack</code> (4.1)</td>
+</tr>
+<tr>
+<td>Frame</td>
+<td><code>mbe2400_frame_pack</code> (3)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="41-the-quantizer">4.1 The quantizer</h3>
+<p>The inverse of the dequantizer, step by step, on what the receiver reconstructs:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b1</td>
+<td>a band is voiced when more of its harmonics are voiced than not</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>the amplitudes, none more than 96 dB under the loudest (a lower one is raised to that floor)</td>
+</tr>
+<tr>
+<td>b2</td>
+<td>the gain step nearest the target's mean; chosen again after the shape (below)</td>
+</tr>
+<tr>
+<td>R</td>
+<td>the residual (target less the prediction, mean removed) per block by its DCT; C1 and C2 of each block give R_{2i-1} and R_{2i}</td>
+</tr>
+<tr>
+<td>b3, b4</td>
+<td>G2..G8 from R by the inverse 8-point transform; the nearest PRBA24 vector to G2..G4, the nearest PRBA58 vector to G5..G8 (squared distance)</td>
+</tr>
+<tr>
+<td>b5..b8</td>
+<td>per block, the nearest HOC vector to C3..C6 over the terms the block has; block 4 only among even codes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gain step sets the mean of the log amplitudes. The shape codebooks cannot follow a spectrum of a few strong
+harmonics over deep gaps (a tone, a whistle, a hum): the gaps are filled and the peaks cut, and with the mean right
+the frame plays up to 8 dB low, at a level that moves from frame to frame. So the quantizer runs its fields through
+the dequantizer once on a copy of the state, and moves b2 by the difference between the target's energy (the sum of
+the squared amplitudes) and the reconstructed frame's. The gain shifts every log amplitude alike, so one trial is
+enough. Speech moves by about 1 dB.</p>
+<p>The quantizer then runs its fields through the dequantizer, so the two ends' prediction states stay equal.</p>
+<h2 id="5-memory">5. Memory</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decoder state (<code>mbe2400_state_t</code>)</td>
+<td>124</td>
+</tr>
+<tr>
+<td>Synthesis core</td>
+<td><a href="mbe.html">mbe.md</a></td>
+</tr>
+<tr>
+<td>Encoder: the estimator's state</td>
+<td>516</td>
+</tr>
+</tbody>
+</table></div>
+<p>The encoder and the decoder can share the core's scratch.</p>
+<h2 id="6-tests-testshostmbe2400testc">6. Tests (<code>tests/host/mbe2400Test.c</code>)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Silence frame</td>
+<td>3.6's bytes give its fields with no corrections, and pack back bit for bit</td>
+</tr>
+<tr>
+<td>Bit map</td>
+<td>20,000 random frames back; each bit of W2 alone at its air position; every air bit used once</td>
+</tr>
+<tr>
+<td>FEC</td>
+<td>1 to 3 errors in a word corrected and counted; 4 detected; a frame with a failed W0 bad</td>
+</tr>
+<tr>
+<td>Whitening</td>
+<td>the sequence of 3.3 seen on air with W1's data 0; one bit of d inverts every step</td>
+</tr>
+<tr>
+<td>Pitch</td>
+<td>every code's f0 to 0.02 %; L rising, harmonics under 4 kHz</td>
+</tr>
+<tr>
+<td>Voicing</td>
+<td>every b1 against 2.1's bands at many pitches</td>
+</tr>
+<tr>
+<td>Silence frames</td>
+<td>b0 126 and 127 play silence and reset the state</td>
+</tr>
+<tr>
+<td>Quantizer</td>
+<td>the parameters the quantizer leaves equal the dequantizer's from its fields, bit for bit; the states stay equal; smooth envelopes back within 4 dB rms</td>
+</tr>
+<tr>
+<td>Core options</td>
+<td>a density an octave down plays 3 dB quieter; regenerated phases do not depend on the noise seed, match <a href="mbe.html">mbe.md</a> 1.2's formula on a sloped envelope (sign and size) and follow a resonator's own phases</td>
+</tr>
+<tr>
+<td>Concealment</td>
+<td>repeats fade 1 dB each, then silence; a good frame resumes. Lost frames before any good one are silent; the prediction is held through the repeats and reset after them; after a frame played as silence the repeats are silent; which frames are bad by what the <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../dev/glossary.html#t-fec">FEC</abbr> found (3.5)</td>
+</tr>
+<tr>
+<td>Random frames</td>
+<td>12,000 frames of random bytes, lost frames, loudest gains, silence frames and b0 126 or 127 in any order: the count of bad frames follows the FEC, the state stays in range, silence plays as silence afterwards</td>
+</tr>
+<tr>
+<td>Wild parameters</td>
+<td>4,000 frames no dequantizer makes (any L, w0, amplitudes, flags, concealment policy) into the synthesis</td>
+</tr>
+<tr>
+<td>Digital silence</td>
+<td>zeros give the silence frame; the decoder plays near silence</td>
+</tr>
+<tr>
+<td>Encoder input</td>
+<td>full-scale noise, a square wave, DC, clicks, a 30 Hz hum, near silence: every frame valid, the receiver's prediction equal to the encoder's</td>
+</tr>
+<tr>
+<td>Steady signals</td>
+<td>two harmonics over deep gaps, one tone and 20 harmonics come back within 1 dB of the input's level, frame levels within 1 dB (2.5 dB for the 20 harmonics)</td>
+</tr>
+<tr>
+<td>Encoder pitch</td>
+<td>harmonic signals at six pitch codes across the range coded within a step, all bands voiced</td>
+</tr>
+<tr>
+<td>Speech</td>
+<td><code>tests/data/voice</code> through the encoder and the decoder: band distance (16 bands of 250 Hz, level removed per frame) under 6 dB clean, 6.5 dB at 2 % bit errors and 7.5 dB at 5 % (frames lost), level within 1.5 dB; the two ends' prediction equal after a clean run. The full-rate codec's decodes there score about 5.4 to 5.8 dB</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tests/host/mbeExactTest.c</code> holds CRCs of the codec's frames and samples for 12 s of made-up speech, random frames and
+lost frames, the same with 64-bit products and with products from 16-bit halves (<a href="mbe.html">mbe.md</a> 5). A change
+meant to change the codec's output writes the new CRCs down with the reason.</p>
+</div>
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/mbe-2400.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#1-parameters">1. Parameters</a></li><li class="l2"><a href="#2-the-dequantizer-mbe2400_unpack">2. The dequantizer (mbe2400_unpack)</a></li><li class="l3"><a href="#21-pitch-and-voicing">2.1 Pitch and voicing</a></li><li class="l3"><a href="#22-gain-and-envelope">2.2 Gain and envelope</a></li><li class="l3"><a href="#23-what-the-synthesis-gets">2.3 What the synthesis gets</a></li><li class="l3"><a href="#24-frames-played-as-silence">2.4 Frames played as silence</a></li><li class="l2"><a href="#3-the-frame-mbe2400_framec">3. The frame (mbe2400_frame.c)</a></li><li class="l3"><a href="#31-the-three-words">3.1 The three words</a></li><li class="l3"><a href="#32-the-third-word">3.2 The third word</a></li><li class="l3"><a href="#33-whitening">3.3 Whitening</a></li><li class="l3"><a href="#34-interleave">3.4 Interleave</a></li><li class="l3"><a href="#35-errors-and-bad-frames">3.5 Errors and bad frames</a></li><li class="l3"><a href="#36-the-silence-frame">3.6 The silence frame</a></li><li class="l2"><a href="#4-the-encoder-mbe2400_enc_frame">4. The encoder (mbe2400_enc_frame)</a></li><li class="l3"><a href="#41-the-quantizer">4.1 The quantizer</a></li><li class="l2"><a href="#5-memory">5. Memory</a></li><li class="l2"><a href="#6-tests-testshostmbe2400testc">6. Tests (tests/host/mbe2400Test.c)</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.0.45 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-12T02:31Z">2026-12-12 02:31 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=b08dded20b"></script>
+
+</body>
+</html>
