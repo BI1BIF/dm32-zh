@@ -1,0 +1,226 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM32 resource storage research · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="DM32 resource storage research · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/testing/dm32-resource-storage-research.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=b08dded20b">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/testing/dm32-resource-storage-research.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/testing/dm32-resource-storage-research.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/testing/dm32-resource-storage-research.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/testing/dm32-resource-storage-research.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/testing/dm32-resource-storage-research.html">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=b08dded20b" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=b08dded20b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=b08dded20b">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=b08dded20b">
+<link rel="stylesheet" href="../../static/css/site.css?v=b08dded20b">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="../../index.html">Home</a><a href="../../flash/index.html">Install</a><a href="../../tools/index.html">Web Tools</a><a href="../../screenshots/index.html">Screen Preview</a><a href="../../docs/index.html" aria-current="page">DM32 Docs</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="../../docs/testing/dm32-resource-storage-research.html" aria-current="true" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/docs/testing/dm32-resource-storage-research.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/docs/testing/dm32-resource-storage-research.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/docs/testing/dm32-resource-storage-research.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Testing">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Testing</p>
+		<ul><li><a href="index.html">Testing</a></li><li><a href="results/index.html">Bring-up results</a></li><li><a href="backlight-curve.html">Backlight curve</a></li><li><a href="dm1801pro-bringup.html">DM-1801 Pro bring-up checklist</a></li><li><a href="dm32-aprs-weak-rx.html">DM32 APRS receive and speaker squelch</a></li><li><a href="dm32-bringup.html">DM-32UV bring-up checklist</a></li><li><a href="dm32-resource-storage-research.html" aria-current="page">DM32 resource storage research</a></li><li><a href="dm32-zh-bench.html">DM-32UV Chinese UI bench</a></li><li><a href="dmr-bench.html">DMR bench testing on the SDR bench</a></li><li><a href="md380-bringup.html">MD-380 bring-up checklist</a></li><li><a href="md9600-bringup.html">MD-9600 bring-up checklist</a></li><li><a href="mduv380-bringup.html">MD-UV380 bring-up checklist</a></li><li><a href="mmdvm-audit.html">MMDVM implementation audit (2d45a21)</a></li><li><a href="on-air-coverage.html">On-air test coverage</a></li><li><a href="power-calibration.html">Transmit power calibration with a wattmeter</a></li><li><a href="tier3-discovery-research.html">Tier III discovery research</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="dm32-resource-storage-research">DM32 resource storage research</h1>
+<p>The development layout reserves 0xB00000–0xEFFFFF for resources. The test web installer can write the first resource
+image after a verified backup and explicit confirmation; no physical radio's existing data has been examined here. The current layout is in
+<a href="../spec/hardware-dm32.html">hardware-dm32.md</a> and <code>boards/dm32/board.c</code>.</p>
+<h2 id="public-documentation-observations">Public documentation observations</h2>
+<p>The <a href="https://github.com/va3bpf/OpenDMR/blob/develop/docs/i18n.en.md">OpenDMR language design</a> describes fonts and
+languages as separately installed external-flash resources, with a directory, lengths and checksums. Its stated
+font/language allocation is 0x280000–0x68BFFF; its text describes multiple font sizes and GB2312 conversion.
+That address range intersects this project's protected stock contact area. It is not available for copying into this
+board map. The document describes a design; it does not prove the behavior of every released device version.</p>
+<p>Its design describes writing a new resource in free space before switching a directory entry, and writing a language
+slot's identifying header last. A header written last can reject an interrupted new write; it does not by itself
+guarantee the old resource survives an erase or an interrupted directory update. A rollback guarantee needs suitable
+spare capacity and an independently recoverable directory. OpenDMR's
+<a href="https://github.com/va3bpf/OpenDMR/releases/tag/v0.10.2">0.10.2 notes</a> describe a font update for 24 px names, and
+the design page gives both 2.63 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">MB</abbr> and 3.75 MB for different face descriptions: neither is a verified size for every
+release. The <a href="https://github.com/va3bpf/OpenDMR/releases/tag/v0.12.0">0.12.0 release</a> describes RGB565 strip drawing
+and anti-aliased Han glyphs. Its public performance figures are specific to that implementation and test setup.</p>
+<p>The photograph provided by the owner labels its screen as a track, shows a distance, altitude and a clear command.
+It may be a GPS breadcrumb track. It does not by itself establish that a geographic road map is stored on the radio.</p>
+<h2 id="current-build-and-estimates">Current build and estimates</h2>
+<ul>
+<li>The checked-in CJK face contains 829 code points, not the complete GB2312 repertoire. The glyph generator can
+enumerate the 3,755 level-one characters; that is not evidence that those characters are installed.</li>
+<li><code>build/dm32-spectrum-eq-019/rfoundry_dm32.elf</code> contains approximately 87,277 bytes of CJK tables and bitmaps,
+measured from the ELF symbol sizes. This includes multiple rendered faces; it is not the size of a future font.</li>
+<li>6,763 GB2312 Han characters at 16x16 monochrome require 216,416 bytes of raw bitmap data before indices, conversion
+tables, metadata, punctuation, extra sizes or compression. Actual size and visual quality depend on the chosen font.</li>
+<li><code>tools/cjk_resource_pack.py</code> builds a separate offline prototype using the current licensed source face, all 7,445
+GB2312 characters including symbols, a GB2312 conversion table, Unicode-sorted glyph index and 16x16 one-bit glyphs.
+With the source Noto Sans SC file matching the existing font's SHA-256, it is 269,534 bytes; the pack records the
+font hash and <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>. An experimental reader behind <code>CONFIG_CJK_RESOURCE</code> verifies it and falls back from the built-in
+face. The switch defaults off; an experimental read-only mount and web installer are connected. The 18 px
+fallback is scaled one-bit data, not an antialiased face. Font attribution and unsupported Unicode characters still
+apply. <code>make -C tests/host run-cjk-resource CJK_RESOURCE_PACK=&lt;absolute-pack-path&gt;</code> checks the real pack, including
+corrupt and absent resource cases; it does not test a radio.</li>
+<li>The local two-table <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> symbol prototype has 188 slots at 24x24 and occupies 28,216 bytes. The source atlas has
+mixed licensing. An experimental reader and popup renderer behind <code>CONFIG_APRS_RESOURCE</code> validate it and render
+alternate-table overlays; the switch defaults off and the web installer is experimental. Use
+<code>make -C tests/host run-aprs-resource APRS_RESOURCE_PACK=&lt;absolute-pack-path&gt;</code> for the mock-storage checks. An
+approved distributable asset set, physical installation and real-pixel preview of this path are not complete.</li>
+<li>The two readers can also be exercised together from separate bounded windows in one simulated flash allocation:
+<code>make -C tests/host run-resource-integration CJK_RESOURCE_PACK=&lt;absolute-pack-path&gt; APRS_RESOURCE_PACK=&lt;absolute-pack-path&gt;</code>.
+This checks concurrent mounting, isolated resource corruption and fallback; it does not implement a flash partition,
+installer, update transaction, <abbr class="gl" tabindex="0" title="Serial peripheral interface: the 4-wire bus the processor uses to talk to chips such as the modem." data-more="../dev/glossary.html#t-spi">SPI</abbr> locking or power-loss recovery.</li>
+<li>With the two experimental switches enabled, startup checks read-only windows relative to the resource reserve:
+the CJK pack at offset 0 and the APRS pack at 0x42000. Each pack must pass its existing header and CRC checks before
+use; an absent or damaged pack keeps its built-in fallback. Reads use the storage lock, and startup yields after
+every 32 reads while validating. <code>make -C tests/host run-resource-flash CJK_RESOURCE_PACK=&lt;absolute-pack-path&gt; APRS_RESOURCE_PACK=&lt;absolute-pack-path&gt;</code> exercises the board map, real packs, invalid bounds, corruption and
+read-only behavior on simulated flash. These offsets are experimental and no provisioner writes them. Startup time,
+display latency and receiver interaction have not been measured on a radio. An offline image for these two windows
+can be built with <code>python3 tools/resource_flash_image.py &lt;cjk-pack&gt; &lt;aprs-pack&gt; &lt;new-image&gt;</code>. It validates both
+packs and refuses to overwrite an existing output. The source assets' licenses and notices apply to the image; the
+current mixed-license APRS prototype is not an approved distributable asset set.</li>
+<li>A GPS breadcrumb track requires coordinates and timestamps, not necessarily map tiles. As a simple storage budget,
+10,000 records of 16 bytes would be 160,000 bytes before indexing, wear management or metadata; an actual encoding
+and sampling policy must be designed and measured. Raster or vector basemaps have separate region-dependent sizes.</li>
+<li>The DM32 build currently uses a 4-bit indexed framebuffer over the safe display area, flushes changed rows and
+converts the palette to RGB565 for the panel. A strip-based RGB565 renderer is a possible separate experiment,
+not an established performance improvement for this firmware. It needs <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr>, <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr>, spectrum and voice-latency tests.</li>
+</ul>
+<h2 id="capacity-tradeoff-example">Capacity tradeoff example</h2>
+<p>The earlier layout allowed the open-firmware image to extend to 0xF00000. The development layout reserves the upper
+4 MiB (0xB00000–0xEFFFFF), leaving roughly 3.406 MiB of logical ID database capacity, including its header and both
+areas, with the standard second-area layout. A database extending past the new boundary is rejected, not migrated.
+Back up and migrate it before installing a build with this layout. Complete any pending journal transaction with the
+old firmware first: replay into the reserve is refused, and a later write can replace the pending journal. Older and
+original firmware do not honor the new boundary. Existing contents, database variants, asset updates, rollback and
+original-firmware recovery still need a migration procedure before resource writes are enabled.</p>
+<p>For illustration only, rounding each current prototype to a 4 KiB sector takes 299,008 bytes for one copy of both.
+Two such copies plus two 4 KiB metadata sectors total 606,208 bytes, leaving 3,588,096 bytes in a hypothetical 4 MiB
+region before any future map, track or other data and any additional metadata. This arithmetic is not an update
+protocol or a partition reservation; an implementation must establish ownership, recovery and wear behavior first.
+TETRA decoding would also require executable code and working <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr>, not just data-flash space. Neither its hardware
+feasibility nor its memory, <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr> or <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> requirements have been established for this radio.</p>
+<h3 id="offline-update-model">Offline update model</h3>
+<p><code>python3 tests/host/resourceBankModelTest.py</code> exercises a candidate double-bank update in RAM, not the firmware or a
+device installer. Each hypothetical bank has a 4 KiB header and up to 0x49000 payload bytes, so two banks occupy
+0x94000 bytes. The model checks the inactive bank before use, reads the new payload back, and writes its commit marker
+last. It tests interrupted operations during first installation and updates, every prefix of the ownership, metadata
+and commit writes, representative partial payload writes, a full-size 298,552-byte image, corrupt read-back, and
+unrecognized data. A previously committed copy survives these modeled cuts.</p>
+<p>The conservative model refuses to reclaim an incomplete or damaged bank. A cut can therefore preserve the active
+copy but prevent another update until an explicit recovery procedure exists. Erase tears are modeled as a prefix,
+not every possible physical failure, and flash timing, wear, concurrent writers, power-loss behavior of a real chip,
+and recovery after ownership metadata is damaged remain untested. The proposed bank layout also differs from the
+current raw read-only windows: do not write these modeled banks to a device. Integrating the existing artwork storage
+and host protocol requires a compatible migration and ownership design.</p>
+<p>The web flasher already provides full program/data backup, archive checksums, flash-UID matching, and a verified
+sector-by-sector reservation and restoration workflow for artwork (<code>artwork-reservation.js</code>). Its restricted loader
+I/O and backup verifier are now also used by experimental resource reservation and restoration functions for the two
+candidate banks, 0xB00000–0xB93FFF. Reservation compares the candidate bytes against the saved backup and checks the
+UID and contents again after confirmation; it only erases nonblank sectors and verifies each erase. Restoration can
+restore the entire candidate range, including sectors that were originally blank, with read-back verification. The
+functions require the existing identity-verified full backup. They are connected to the test web UI and covered by
+simulated-loader and page tests, but have not been tested on a radio. An experimental initial installer uses that same
+backup and restricted loader interface: it validates both resource headers, checksums and the sorted glyph index,
+rechecks the radio and candidate contents after confirmation, then writes and verifies each sector and the complete
+image. A stopped install must be restored from the backup before retrying; it does not provide automatic A/B updates.
+The installer targets the current raw read-only layout, not the offline dual-bank model. The prototype <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> image still
+has mixed licensing. Restoring the candidate area
+also replaces any current resources or database bytes there with the backed-up bytes.</p>
+<p>For a full, separately acquired 16 MiB physical data-flash backup, the offline command below reports the backup's
+SHA-256, non-erased sector count, and the end implied by a recognized database header. It never connects to a radio
+or modifies the input. The address is an example, not an allocation:</p>
+<pre><code class="language-sh">python3 tools/inspect_flash_reservation.py /path/to/full-data-flash.bin 0xB00000
+python3 tests/host/flash_reservation_test.py
+</code></pre>
+<p>The tool requires the entire physical flash image, not a <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> export or a program-flash image. Header-derived
+ends do not validate database contents. An unrecognized header, erased bytes, or a database ending before the
+candidate does not prove a range safe: other data or older CPS writers can still use it. Keep backups private and
+outside the repository. This tool does not reserve, install, migrate, recover, or write anything.</p>
+<h2 id="candidate-direction">Candidate direction</h2>
+<p>Keep a small built-in emergency face and install a versioned, checksummed font resource on external flash. Use one
+shared resource allocation and update mechanism for fonts, <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> symbols and optional track/map data. The development
+map advertises the reduced <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> boundary, but actual contents must be checked before resource writes. Preserve existing
+codeplugs, images, calibration and database. A verified full backup, explicit confirmation before releasing unknown
+data, read-back verification, interruption recovery and rollback must precede writes. Neither a blank header nor a
+single screenshot proves that a range is safe. Account for older tools that can still write the former database range.</p>
+<p>External glyph reads must not block or corrupt concurrent display/receiver activity. Measure glyph caching and pixel
+alignment on hardware or an accurate bench. No real radio or map dataset was tested in this investigation.</p>
+<h2 id="calibration-and-rf-behavior-2026-12-06">Calibration and RF behavior (2026-12-06)</h2>
+<p>The <a href="https://github.com/va3bpf/OpenDMR/blob/develop/docs/manual.en.md">OpenDMR manual</a> describes the factory calibration
+as read-only and describes a factory page, a retained copy and a generic fallback. This is its documented behavior,
+not evidence that any reported radio's calibration was changed or preserved. Its language design proposes writing
+resources into an area overlapping this project's protected stock contact data. Different firmware maps and users'
+prior histories must not be conflated with an erase of the factory calibration page.</p>
+<p>This firmware scans for block ID 2, reads its factory calibration into <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr>, and uses a decoded copy at 0x710000 when
+no factory page can be read. It reports <code>factory</code>, <code>copy</code>, or <code>none</code> in board diagnostics. The factory scan selects
+the first page with that marker; it does not authenticate the page or independently check its content against a
+verified pre-change backup. The decoded-copy path checks a header, not a whole-record checksum. A <code>factory</code> or <code>copy</code>
+status therefore identifies the selected source, not proof of correctness or that all <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr> calibration is applied.
+With neither source, the RF path uses fallback values: see <code>drivers/cal/baofeng/baofeng_cal.c</code>.</p>
+<p>No original-device backup, factory calibration sector, OpenDMR calibration result, or before/after RF measurements
+were examined in this investigation. A reliable comparison needs two verified backups tied to the same radio, read
+before and after, plus its displayed calibration source. A page marker can move, so compare the identified logical
+calibration page's full contents and its location rather than relying on one fixed physical address. Duplicate or
+ambiguous markers, missing backup or read errors must be reported rather than resolved by erasing data.</p>
+<p>RF differences also require comparing hardware revision, actual <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr>/TX frequency, bandwidth, squelch, tone/filter,
+power, modulation settings and test conditions. With a suitable attenuator/dummy load and calibrated equipment,
+compare <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> frequency error and deviation and RX threshold/DMR <abbr class="gl" tabindex="0" title="Bit error rate: the share of received bits that were wrong. A measure of how clean a signal is." data-more="../dev/glossary.html#t-ber">BER</abbr> at the same frequencies and levels. A display <abbr class="gl" tabindex="0" title="Received signal strength indicator: how strong the received signal is, in dBm." data-more="../user/22-glossary.html#t-rssi">RSSI</abbr>
+or an audio opening threshold alone is not a calibrated receiver sensitivity measurement. Do not substitute another
+radio's calibration or change undocumented calibration bytes to make a symptom disappear.</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/testing/dm32-resource-storage-research.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#public-documentation-observations">Public documentation observations</a></li><li class="l2"><a href="#current-build-and-estimates">Current build and estimates</a></li><li class="l2"><a href="#capacity-tradeoff-example">Capacity tradeoff example</a></li><li class="l3"><a href="#offline-update-model">Offline update model</a></li><li class="l2"><a href="#candidate-direction">Candidate direction</a></li><li class="l2"><a href="#calibration-and-rf-behavior-2026-12-06">Calibration and RF behavior (2026-12-06)</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.0.47 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-12T05:05Z">2026-12-12 05:05 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=b08dded20b"></script>
+
+</body>
+</html>

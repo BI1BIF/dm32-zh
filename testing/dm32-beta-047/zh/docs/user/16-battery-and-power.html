@@ -1,0 +1,175 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电池与供电 · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="电池与供电 · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/user/16-battery-and-power.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=b08dded20b">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/docs/user/16-battery-and-power.html">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/docs/user/16-battery-and-power.html">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/16-battery-and-power.html">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/16-battery-and-power.html">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/16-battery-and-power.html">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=b08dded20b" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=b08dded20b" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=b08dded20b">
+<link rel="stylesheet" href="../../../static/css/site.css?v=b08dded20b">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../../zh/index.html">首页</a><a href="../../../zh/flash/index.html">刷机</a><a href="../../../zh/tools/index.html">网页工具</a><a href="../../../zh/screenshots/index.html">界面预览</a><a href="../../../zh/docs/index.html" aria-current="page">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../../docs/user/16-battery-and-power.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../../es/docs/user/16-battery-and-power.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../../it/docs/user/16-battery-and-power.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../../zh/docs/user/16-battery-and-power.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="用户手册">
+		<p class="eyebrow"><a href="../../../zh/docs/index.html">文档</a> / 用户手册</p>
+		<ul><li><a href="index.html">RadioFoundry 用户手册</a></li><li><a href="01-introduction.html">简介</a></li><li><a href="02-installing.html">安装</a></li><li><a href="03-first-boot.html">首次启动</a></li><li><a href="04-programming.html">为电台编程</a></li><li><a href="05-keys-and-navigation.html">按键与导航</a></li><li><a href="06-home-screen.html">主屏幕</a></li><li><a href="07-channels-zones-vfo.html">信道、区域与 VFO</a></li><li><a href="08-fm.html">FM</a></li><li><a href="09-dmr.html">DMR</a></li><li><a href="10-messages-and-signaling.html">消息、呼叫提示与电台检查</a></li><li><a href="11-emergency.html">紧急</a></li><li><a href="12-scan.html">扫描与双守候</a></li><li><a href="13-aprs.html">APRS</a></li><li><a href="14-hotspot.html">热点模式</a></li><li><a href="15-usb-network.html">USB 网络模式</a></li><li><a href="16-battery-and-power.html" aria-current="page">电池与供电</a></li><li><a href="17-settings.html">设置</a></li><li><a href="18-moving-from-stock-md380.html">从原厂 MD-380 固件迁移</a></li><li><a href="18-satellite.html">卫星跟踪</a></li><li><a href="19-moving-from-stock-dm32.html">从原厂 DM-32UV 固件迁移</a></li><li><a href="20-troubleshooting.html">故障排查</a></li><li><a href="21-faq.html">常见问题</a></li><li><a href="22-glossary.html">术语表</a></li><li><a href="23-radios.html">电台参考</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<h1 id="battery-and-power">电池与供电</h1>
+<p>电池、功率级别和电源开关的取值取决于电台。<a href="23-radios.html">电台参考</a>列出了每款电台的这些信息。没有电池的电台（使用固定电源的移动台）没有本章中的任何电池项目：没有电池图标或百分比，没有工具 &gt; 电池页面，没有省电或低电量提示设置，也没有电池警告。</p>
+<h2 id="battery-level">电量</h2>
+<p>状态行以图标和百分比显示电池。小屏幕上，页面标题会占用状态行，因此电池显示在主屏幕和较大屏幕的页面上。电量在低电量提示级别及以下时变为警告色。该级别在<strong>设置 &gt; 电源 &gt; 低电量提示</strong>中设置（默认 15%）。</p>
+<p><strong>OK</strong>、<strong>6</strong>、<strong>9</strong> 打开工具 &gt; 电池，显示电量。在提示级别及以下时还会显示“请尽快充电”。</p>
+<p>电台每秒读取一次电池。发射时及发射后 3 秒内不读取，因为发射时电压会下降。</p>
+<h2 id="low-and-critical-battery">低电量与严重不足</h2>
+<p>在低电量提示级别，电台显示横幅“电池 15%：请尽快充电”（带实际百分比）并播放低电量提示音。电量保持在该级别及以下时，警告每 5 分钟重复一次。电量高于该级别 3%（已充电）后停止。</p>
+<p>大多数电台还有两个电压阈值。以先到的警告为准。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>级别</th>
+<th>电台的行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低</td>
+<td>低电量提示音（800 Hz，然后 600 Hz），每 2 分钟再次播放。背光限制为 30%</td>
+</tr>
+<tr>
+<td>严重</td>
+<td>严重提示音（600 Hz 三次），每 30 秒再次播放。拒绝所有发射</td>
+</tr>
+</tbody>
+</table></div>
+<p>连续三次读数低于阈值才会改变级别。电池高于阈值 0.2 V 后级别恢复。没有电压阈值的电台只有百分比警告。</p>
+<h2 id="transmit-power">发射功率</h2>
+<p>每款电台有自己的功率级别。每个信道的功率来自电台频率。没有设置的信道使用电台的默认级别。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>更改方式</th>
+<th>级别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>*</strong>、<strong>1</strong></td>
+<td>依次切换电台的所有功率档位，到最高档后回到最低档</td>
+</tr>
+<tr>
+<td>主屏幕的<strong>功率级别</strong>键</td>
+<td>电台所有级别，每按一次一级（仅限有该键的电台）</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种更改都是临时的。长按 <strong>OK</strong> 把级别保存到信道。</p>
+<p>功率级别使用电台的出厂校准。请使用能到达对方台站的最低功率。</p>
+<h2 id="backlight">背光</h2>
+<p><strong>设置 &gt; 显示 &gt; 亮度</strong>设置背光级别。快速设置中也有（<strong>*</strong>、<strong>9</strong>）。</p>
+<p><strong>设置 &gt; 显示 &gt; 背光变暗/关闭</strong>设置两个时间：背光变暗到亮度五分之一的时间，以及关闭的时间。<code>30s/2m</code> 表示 30 秒后变暗、2 分钟后关闭。任何按键都会使其恢复；背光关闭时，按键只点亮背光，PTT、监听和紧急除外，它们会立即生效。</p>
+<p>背光也会因需要你注意的事项而亮起：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>亮起</th>
+<th>保持不变</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>你听到的呼叫（DMR），或打开静噪的信号（FM）</td>
+<td>你不收听的某个通话组上的 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> 呼叫</td>
+</tr>
+<tr>
+<td>消息、呼叫提示、私密呼叫或紧急</td>
+<td>电台自身的数据：<abbr class="gl" tabindex="0" title="Automatic Registration Service: a radio tells a presence server it is on the air." data-more="22-glossary.html#t-ars">ARS</abbr> 注册、ACK、位置应答</td>
+</tr>
+<tr>
+<td>你自己的发射，或被拒绝的 PTT</td>
+<td>定时信标（<abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="13-aprs.html">APRS</abbr>）、漫游探测、热点流量</td>
+</tr>
+<tr>
+<td></td>
+<td>持续播放的调频广播</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="battery-saver">省电</h2>
+<p><strong>设置 &gt; 电源 &gt; 省电</strong>让接收机在空闲的 FM 信道上休眠。无活动 10 秒后，接收机休眠，每次醒来收听 100 ms。收听窗口中的任何信号都会使其完全唤醒。默认关闭。</p>
+<p>以下会停止省电：</p>
+<ul>
+<li>按键、监听、扫描或 <abbr class="gl" tabindex="0" title="Voice-operated transmit." data-more="22-glossary.html#t-vox">VOX</abbr>；</li>
+<li><abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> 信道或热点模式；</li>
+<li>电台频率中标记“无省电”的信道。</li>
+</ul>
+<h2 id="auto-power-off">自动关机</h2>
+<p><strong>设置 &gt; 电源 &gt; 自动关机</strong>在闲置一段时间后关闭电台：关、30 分钟、1 小时或 2 小时（默认关）。按键、收到或发起呼叫、扫描和热点模式都算使用。关机前一分钟，电台发出提示音并显示“1 分钟后关机 / 按任意键保持开机”。任何按键都会取消。</p>
+<p>电源开关在音量旋钮上的电台，自动关机生效时旋钮仍处于开启位置。每款电台能否自行断电见<a href="23-radios.html">电台参考</a>。无法断电的电台会在 2 秒后重新启动，显示“无法关机 / 请关闭旋钮”，并像以前一样继续运行。</p>
+<h2 id="turning-off">关机</h2>
+<p>用电源开关关闭电台。在手台上就是音量旋钮，逆时针转到“咔嗒”一声。在电台检测到开关的地方，它会完成当前工作（取消 <abbr class="gl" tabindex="0" title="Automatic Registration Service: a radio tells a presence server it is on the air." data-more="22-glossary.html#t-ars">ARS</abbr> 注册，最多 3 秒）、保存设置并关机。<a href="23-radios.html">电台参考</a>描述了每款电台的电源开关。</p>
+
+		<nav class="prev-next"><a class="prev" href="15-usb-network.html">USB 网络模式</a><a class="next" href="17-settings.html">设置</a></nav>
+		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/user/16-battery-and-power.md">查看本页源码</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="本页内容">
+		<p class="eyebrow">本页内容</p>
+		<ul><li class="l2"><a href="#battery-level">电量</a></li><li class="l2"><a href="#low-and-critical-battery">低电量与严重不足</a></li><li class="l2"><a href="#transmit-power">发射功率</a></li><li class="l2"><a href="#backlight">背光</a></li><li class="l2"><a href="#battery-saver">省电</a></li><li class="l2"><a href="#auto-power-off">自动关机</a></li><li class="l2"><a href="#turning-off">关机</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.0.47 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-12T05:05Z">2026-12-12 05:05 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=b08dded20b"></script>
+
+</body>
+</html>
