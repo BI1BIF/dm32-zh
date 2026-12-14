@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // 8 kHz G.711 mu-law assets in the existing transactional image/asset store.
-import { concat, crc32, equal, le32, u32le } from "./bytes.js?v=68bce71a71";
+import { concat, crc32, equal, le32, u32le } from "./bytes.js?v=0a0796a99b";
 export const SOUND_RATE = 8000;
 export const SOUND_LIMITS = Object.freeze([3000, 200, 800]);
 export const SOUND_HEADER = 16;

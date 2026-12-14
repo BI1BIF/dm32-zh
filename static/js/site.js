@@ -3,8 +3,8 @@
 // Shared page behavior: the language hint (langhint.js), theme toggle, the narrow-screen menu, the features filter, the home page's carousel, the
 // screenshots page's radio picker.
 
-import { initLanguageHint } from "./langhint.js?v=68bce71a71";
-import { initRadioDemo } from "./home-radio.js?v=68bce71a71";
+import { initLanguageHint } from "./langhint.js?v=0a0796a99b";
+import { initRadioDemo } from "./home-radio.js?v=0a0796a99b";
 
 const root = document.documentElement;
 

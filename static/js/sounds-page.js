@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { CABLES, Link, RFOUNDRY_USB, SerialStream, serialApi, serialSupported, noDeviceChosen } from "./flasher/link.js?v=68bce71a71";
-import { SoundLink, SOUND_LIMITS, SOUND_RATE, encodeSound, decodeSound, soundWav } from "./flasher/sound-profile.js?v=68bce71a71";
-import { SOUND_PRESETS, soundPreset } from "./flasher/sound-presets.js?v=68bce71a71";
+import { CABLES, Link, RFOUNDRY_USB, SerialStream, serialApi, serialSupported, noDeviceChosen } from "./flasher/link.js?v=0a0796a99b";
+import { SoundLink, SOUND_LIMITS, SOUND_RATE, encodeSound, decodeSound, soundWav } from "./flasher/sound-profile.js?v=0a0796a99b";
+import { SOUND_PRESETS, soundPreset } from "./flasher/sound-presets.js?v=0a0796a99b";
 
 const root = document.querySelector("[data-sounds]"), text = JSON.parse(root.querySelector("[data-sound-text]").textContent);
 const q = name => root.querySelector("[data-" + name + "]");

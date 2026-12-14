@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { ArtworkError, loadArtworkPixels } from "./artwork.js?v=68bce71a71";
+import { ArtworkError, loadArtworkPixels } from "./artwork.js?v=0a0796a99b";
 
 export const ARTWORK_PRESETS = ["signal", "summit", "orbit", "ink", "retro", "tide", "palace", "jade", "bamboo"];
 export const normalizeCallsign = (value) => String(value).toUpperCase().replace(/[^A-Z0-9/-]/g, "").slice(0, 16);

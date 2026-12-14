@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // Original synthesized tones. No manufacturer recordings are bundled.
-import { SOUND_RATE } from "./sound-profile.js?v=68bce71a71";
+import { SOUND_RATE } from "./sound-profile.js?v=0a0796a99b";
 export const SOUND_PRESETS = Object.freeze([
 	{ id: "single", pitches: [1600] },
 	{ id: "double", pitches: [1600, 0, 1600] },

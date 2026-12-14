@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { concat, crc32, equal, le32, startsWith, u32le } from "./bytes.js?v=68bce71a71";
+import { concat, crc32, equal, le32, startsWith, u32le } from "./bytes.js?v=0a0796a99b";
 
 export const ART_WIDTH = 120, ART_HEIGHT = 160, ART_BYTES = ART_WIDTH * ART_HEIGHT / 4;
 export const ART_COLOR_BYTES = ART_BYTES + 6;

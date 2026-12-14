@@ -3,8 +3,8 @@
 // Release manifests (rfoundry-release/1): checking one against its image and the radio. A port of verify() in
 // tools/rfoundry/rfoundry/manifest.py; the format is described in docs/dev/release.md.
 
-import { hex, sha256, startsWith } from "./bytes.js?v=68bce71a71";
-import { codecSectors } from "./plan.js?v=68bce71a71";
+import { hex, sha256, startsWith } from "./bytes.js?v=0a0796a99b";
+import { codecSectors } from "./plan.js?v=0a0796a99b";
 
 export class ManifestError extends Error {}
 
