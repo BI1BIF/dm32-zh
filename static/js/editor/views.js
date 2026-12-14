@@ -4,15 +4,15 @@
 // membership editor for zones and RX group lists. Setters parse what was typed and return an error text, or
 // nothing when the value was taken.
 
-import { h, button } from "../flasher/dom.js?v=d0d4c70cee";
-import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js?v=d0d4c70cee";
-import { LIMITS, POWER_NAMES } from "../codeplug/records.js?v=d0d4c70cee";
-import { refNumber, listenBand, followListen } from "../codeplug/model.js?v=d0d4c70cee";
-import { keyValid } from "../codeplug/kv.js?v=d0d4c70cee";
-import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js?v=d0d4c70cee";
-import { setKind } from "../codeplug/channelmodes.js?v=d0d4c70cee";
-import { specField } from "./modefields.js?v=d0d4c70cee";
-import { combo, comboText } from "./combo.js?v=d0d4c70cee";
+import { h, button } from "../flasher/dom.js?v=68bce71a71";
+import { parseFreq, parseTone, mhz, TONES } from "../codeplug/fields.js?v=68bce71a71";
+import { LIMITS, POWER_NAMES } from "../codeplug/records.js?v=68bce71a71";
+import { refNumber, listenBand, followListen } from "../codeplug/model.js?v=68bce71a71";
+import { keyValid } from "../codeplug/kv.js?v=68bce71a71";
+import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js?v=68bce71a71";
+import { setKind } from "../codeplug/channelmodes.js?v=68bce71a71";
+import { specField } from "./modefields.js?v=68bce71a71";
+import { combo, comboText } from "./combo.js?v=68bce71a71";
 
 // --- Parsers shared by the columns and the forms ---
 

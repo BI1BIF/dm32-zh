@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/spec/digital-voice-tx.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=68bce71a71">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/digital-voice-tx.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/digital-voice-tx.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/digital-voice-tx.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/site.css?v=d0d4c70cee">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=68bce71a71" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=68bce71a71" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/site.css?v=68bce71a71">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -64,11 +64,19 @@
 and protocol terminator before unkeying. The encoders are the stock <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> service for System Fusion DN,
 and the firmware's MBE2400 for D-STAR DV.</p>
 <p>After the channel passes its transmit checks and the header is queued, the local talk-permit tone follows the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr>
-signaling settings and plays before keying. The default is one 80 ms tone. The <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="../user/22-glossary.html#t-radio-check">radio checks</abbr> the speaker queue on
+signaling settings and plays before keying. With CONFIG_SIG_TONES the default NXDN and YSF cue
+takes 40 ms if the active audio driver can open an idle speaker route for immediate playback, or 60 ms otherwise.
+The short path streams the first block without waiting for a second one. Existing gate, settling and drain checks
+apply. Cancellation, mode changes and the end of the cue release the route.
+D-STAR and builds without signaling tones retain 80 ms. The <abbr class="gl" tabindex="0" title="A DMR request another radio answers automatically, to show it is on and in range." data-more="../user/22-glossary.html#t-radio-check">radio checks</abbr> the speaker queue on
 radio ticks and bounds the wait at 400 ms, as for a DMR permit. Releasing PTT during the tone cancels keying. Muting
 the permit skips the wait. After a normal PTT release, a DMR-configured local end tone waits until the transmitter
 and speaker gate are off, up to 400 ms. No end tone is played after a refusal, time-out or a canceled start. A new PTT
 or channel change cancels a pending end tone. DMR's on-air tone injection is not supplied by these air-mode encoders.</p>
+<p>The microphone encoder waits until the session starts transmitting. NXDN keeps the audio stream
+running for the local cue but also defers its encoder until the queued header starts. Canceling an
+unkeyed queue completes synchronously even when the provider drops the queue without an interrupt.
+A subsequent PTT can prime a new header immediately. Active transmissions still wait for completion.</p>
 <p>The idle channel owns a separate <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> session. PTT closes it before opening the transmit session and
 unkeying reopens the receiver. The modem task finds sync, checks the mode's framing, and queues compressed
 20 ms voice units. The audio task decodes the units to speaker <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr>. A valid voice stream opens RX, the green
@@ -143,7 +151,7 @@ frequencies separately for a repeater. DG-ID is independent of the frequency off
 published seven-bit squelch-code field; interoperability with Fusion II repeaters and DG-ID nodes is unverified on <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr>.
 D-STAR tags may append RPT1 and RPT2, eight ASCII bytes each, zero padded. A shorter older tag, or an empty
 repeater field, uses <code>DIRECT</code>. The handset editor and Codeplug Editor can set these fields; the configured RPT2
-and RPT1 are copied into both the opening radio header and the repeated slow-data header. The operator must
+and RPT1 are copied into both the opening radio header and the repeated slow-data header. Flag 1 bit 6 follows the access repeater (RPT1) in both copies. A blank or DIRECT RPT1 leaves it clear. The operator must
 enter the correct repeater and gateway module letters, including spaces in the eight-character callsign.
 The D-STAR destination also accepts a leading slash and leading spaces for fixed-position routing and gateway
 commands. Enter all eight positions as required by the gateway; command support varies between gateways. After a
@@ -179,6 +187,11 @@ section 4.2, documents the idle slow-data slot.</li>
 <li><a href="https://hb9uf.github.io/gr-ysf/Yaesu_Amateur_Radio_Digital_Specs_1V01.pdf">Yaesu Amateur Radio Digital Specs v1.01</a>,
 sections 3.2, 4.2 and 4.5.</li>
 </ul>
+<p>The DG-ID regression checks exercise legacy 22-byte YSF tags and explicit 24-byte 00/00 tags through the radio <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> adapter, including the header and terminator. Those default tags produce identical boundaries. Nonzero DG-ID remains covered. This is software framing evidence, not verification that a physical repeater accepts this transmitter.</p>
+<p>The four-chunk provider can preload 120 ms before keying. For YSF the first 96 alternating symbols
+precede the intact 480-symbol header. The first refill can arrive late without cutting the header.
+The DG-ID and voice bits stay unchanged. D-STAR queues the first four chunks of its longer header.
+These tests cover queue starvation during the opening, not real repeater acquisition.</p>
 </div>
 		<nav class="prev-next"></nav>
 		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/digital-voice-tx.md">查看本页源码</a></p>
@@ -195,10 +208,10 @@ sections 3.2, 4.2 and 4.5.</li>
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.3 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.4 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:39Z">2026-12-14 13:39 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=d0d4c70cee"></script>
+<script type="module" src="../../../static/js/site.js?v=68bce71a71"></script>
 
 </body>
 </html>

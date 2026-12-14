@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/spec/ui.html">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=68bce71a71">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/ui.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/ui.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/ui.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/site.css?v=d0d4c70cee">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=68bce71a71" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=68bce71a71" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/site.css?v=68bce71a71">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
@@ -99,7 +99,6 @@ The gradient uses three shades to fit indexed panels. Changing spacing clears ol
 <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> block until the radio task acknowledges the return. A backstop restores the home state if the UI stops.
 On a center change, the overlapping spectrum and waterfall columns move with their frequencies and only the new edge
 columns are cleared; sampling starts at the newly exposed edge. A zero RSSI following a retune is not a measurement.
-Positive readings clip at the same graph ceiling as other strong readings. The center guide is drawn behind the trace.
 Sweep mode mutes <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> audio and continuously samples the span. OK switches to listening on the center frequency;
 OK again resumes the sweep. The center RSSI is shown when measured. On exit, a changed
 center is selected in the VFO after the detour returns; the original stored channel is not edited. The transmit block
@@ -107,8 +106,8 @@ stays on until the VFO confirms the frequency. The receiver is occupied while sw
 entry, cancellation before a queued mark, sweep and knob. Analog, digital and dual-watch restoration need radio tests.
 Measurements and retunes continue independently of drawing; spectrum sample and RSSI changes coalesce to at most one
 display refresh per 125 ms. A measured point schedules the next tuning immediately.
-While the spectrum is open, the UI waits at most 5 ms between service passes rather than 25 ms. The UI wakes at the settling deadline and checks more often while waiting for the next receiver sample.
-The 35 ms settling guard and the receiver's 25 ms status polling remain unchanged. A synchronous host receiver without drawing completes
+While the spectrum is open, the UI waits at most 5 ms between service passes rather than 25 ms. The 35 ms settling
+guard and the receiver's 25 ms status polling remain unchanged. A synchronous host receiver without drawing completes
 41 points in 1435 ms instead of 2050 ms; task scheduling, retuning and display transfers add time on hardware.</p>
 <p>Detailed <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> notices use compact 24 × 24 car and repeater symbols adapted from the <a href="https://github.com/hessu/aprs-symbols">aprs.fi symbol set</a>
 by Heikki Hannikainen, OH7LZB, licensed <abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">CC</abbr> BY-SA 2.0; see the generated resource and its license. Other symbols use
@@ -272,6 +271,16 @@ or its group lists. Radio state changes still refresh these screens. Home and Di
 <p>Core code never includes a board header and never tests a radio define. What differs by radio comes from the board
 descriptor: the display geometry and insets (<code>hal_display_t</code>), and the key map (<code>board.keymap</code>), which turns keys
 into logical actions (<code>hal_input.h</code>).</p>
+<p>With responsive updates, indexed displays that accept rectangles can reuse the row cache for 20 by 8 pixel tiles.
+Comparisons use RGB565 colors after palette lookup. The selected dual-watch tag goes first, both on press and release.
+Adjacent changed tiles in a band share a window. A running notice wipe still owns its unpainted rows, and interrupting
+it repairs those rows. Other panels and geometries that exceed the cache use the original row path.</p>
+<p>For up to 300 ms after a digital PTT press (NXDN or YSF), defer new idle Home transfers while awaiting TX.
+Continue processing input, releases and denials. A confirmed TX frame presents the clock before expanding any
+wallpaper or choosing pane fonts. Repeated source rows are copied only inside the current update band.
+When TX starts, a normal idle transfer may stop after a complete tile band. Full repairs and wipes still finish.
+The new frame sends its TX clock and selected dual-watch tag as they are drawn, in bursts of at most eight rows.
+The final pass reconciles those pixels with any overlays. This shortcut requires a confirmed TX state.</p>
 <h2 id="2-screens-and-the-stack">2. Screens and the stack</h2>
 <p>The stack holds up to 6 frames; Home is frame 0. Each screen is a <code>ui_scr_def_t</code> (<code>ui_nav.h</code>): a name (the debug
 link's <code>ui.screen</code>), flags, and callbacks for list rows, SELECT, CONTEXT, the <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr> of the focused row, a title,
@@ -1213,9 +1222,7 @@ Monitor and Tone burst need raw edges, and Emergency the 1.5 s hold the input en
 is Emergency (a home key's long action is its home key action, so its hold would fire at the ordinary long press). None
 of the three can go on a home key (<code>keyassign_home_allowed</code>): Settings skips them and a slot holding one reads as
 Default. Settings shows Default as what the key does on Home (&quot;Prev zone&quot;, &quot;Next zone&quot;).
-With dual watch on, Home's arrows stay the zone keys and move the selected channel to another zone when the key map
-has an A/B key (<code>ACT_AB</code>), which switches A and B; without one they pick A or B. A home key left at Default does the
-same as its arrow.</p>
+With dual watch on, Home's arrows pick A or B (a home key left at Default still does).</p>
 <p>Both places edit the same slots, so there is one copy:</p>
 <ul>
 <li>Settings &gt; Keys (rows SK1, SK1 hold, SK2, ...: a pair per role, named by <code>side_key_names</code>): the change applies at once
@@ -1436,6 +1443,11 @@ A zone share offer's banner has no timer (<code>ui_banner_t.hold</code>): it sta
 <td>Settings &gt; Display has no Theme, Highlight color or Filled status bar row and the screen keeps the dark theme's colors (about 600 B). For radios whose only screen is monochrome</td>
 </tr>
 <tr>
+<td><code>CONFIG_UI_LARGE_TEXT</code></td>
+<td>y</td>
+<td>Offers the reduced-information large-text Home layout. When off, the menu row is omitted and a previously saved large-text flag is ignored. Other font sizes, including large Chinese channel names, remain available</td>
+</tr>
+<tr>
 <td><code>CONFIG_UI_RESPONSIVE</code></td>
 <td>n</td>
 <td>Paces redraws at 24 ms instead of 50 ms and caps queued-input redraw deferral at 48 ms. Repeating Up and Down actions start on the debounced press. Main, Settings and Tools lists animate adjacent visible selections at 16 ms intervals and repaint only the moving highlight's two edges. The selected item changes immediately</td>
@@ -1624,13 +1636,16 @@ PTT then talks to it once, and the radio follows it for a <abbr class="gl" tabin
 codeplug's <abbr class="gl" tabindex="0" title="How long after a call a repeater or radio keeps the call&#x27;s talkgroup ready for a reply." data-more="../user/22-glossary.html#t-hang-time">hang time</abbr>) before going back to the channel's talk target. A channel change, the call ending outside
 the window, Reply cancel or a new manual target end it.</li>
 </ul>
+<p><abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> builds offer <strong>Send APRS once</strong> in long side-key assignments. It queues the existing manual position request, preserves automatic beacon settings and respects the normal key lock and APRS transmit checks. The stored function is appended to preserve old assignments.</p>
+<h3 id="additional-highlight-presets">Additional highlight presets</h3>
+<p>Highlight indices 0–7 retain their original meanings. Indices 8–15 add Mint, Lime, Sky, Indigo, Magenta, Coral, Amber and Silver. The former reserved byte at offset 407 stores extended indices, with 0 selecting the original three accent bits. Missing, zero or invalid extension values fall back to the old field. Selecting an original color clears the extension. Extended colors save Default in the old field for an older firmware. Color changes preserve the filled status bar, crash report and vocoder option bits in the same settings byte. Night remains red.</p>
 </div>
 		<nav class="prev-next"></nav>
 		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/ui.md">Ver el código fuente de esta página</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="En esta página">
 		<p class="eyebrow">En esta página</p>
-		<ul><li class="l2"><a href="#1-layout">1. Layout</a></li><li class="l2"><a href="#2-screens-and-the-stack">2. Screens and the stack</a></li><li class="l3"><a href="#21-channel-editor">2.1 Channel editor</a></li><li class="l3"><a href="#22-zone-editor">2.2 Zone editor</a></li><li class="l3"><a href="#23-gps-screen">2.3 GPS screen</a></li><li class="l3"><a href="#24-contact-editor">2.4 Contact editor</a></li><li class="l3"><a href="#25-languages">2.5 Languages</a></li><li class="l2"><a href="#3-key-meanings">3. Key meanings</a></li><li class="l3"><a href="#31-key-assignment">3.1 Key assignment</a></li><li class="l2"><a href="#4-data-other-packages-own">4. Data other packages own</a></li><li class="l2"><a href="#5-build-switches">5. Build switches</a></li><li class="l2"><a href="#6-debug-link">6. Debug link</a></li><li class="l2"><a href="#7-host-simulator-and-tests">7. Host simulator and tests</a></li><li class="l2"><a href="#8-decisions-and-open-points">8. Decisions and open points</a></li></ul>
+		<ul><li class="l2"><a href="#1-layout">1. Layout</a></li><li class="l2"><a href="#2-screens-and-the-stack">2. Screens and the stack</a></li><li class="l3"><a href="#21-channel-editor">2.1 Channel editor</a></li><li class="l3"><a href="#22-zone-editor">2.2 Zone editor</a></li><li class="l3"><a href="#23-gps-screen">2.3 GPS screen</a></li><li class="l3"><a href="#24-contact-editor">2.4 Contact editor</a></li><li class="l3"><a href="#25-languages">2.5 Languages</a></li><li class="l2"><a href="#3-key-meanings">3. Key meanings</a></li><li class="l3"><a href="#31-key-assignment">3.1 Key assignment</a></li><li class="l2"><a href="#4-data-other-packages-own">4. Data other packages own</a></li><li class="l2"><a href="#5-build-switches">5. Build switches</a></li><li class="l2"><a href="#6-debug-link">6. Debug link</a></li><li class="l2"><a href="#7-host-simulator-and-tests">7. Host simulator and tests</a></li><li class="l2"><a href="#8-decisions-and-open-points">8. Decisions and open points</a></li><li class="l3"><a href="#additional-highlight-presets">Additional highlight presets</a></li></ul>
 	</aside>
 </div>
 
@@ -1640,10 +1655,10 @@ the window, Reply cancel or a new manual target end it.</li>
 	<div class="wrap footer-row">
 		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.3 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.4 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:39Z">2026-12-14 13:39 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=d0d4c70cee"></script>
+<script type="module" src="../../../static/js/site.js?v=68bce71a71"></script>
 
 </body>
 </html>

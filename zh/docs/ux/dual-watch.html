@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/ux/dual-watch.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=68bce71a71">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/ux/dual-watch.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/ux/dual-watch.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/ux/dual-watch.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/site.css?v=d0d4c70cee">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=68bce71a71" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=68bce71a71" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/site.css?v=68bce71a71">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -110,12 +110,12 @@ read, or the same channel twice: &quot;Can't watch that channel: pick another&qu
 <td>On (last B, or the default B) / off</td>
 </tr>
 <tr>
-<td><strong>Back</strong> twice on Home (within 2 s)</td>
-<td>Off, staying on the selected channel. Back first clears what it clears on the normal Home (<abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> entry, a banner, the reply target, hear all, changes for now); then the first press says &quot;Press Back again to stop dual watch&quot;</td>
+<td><strong>Back</strong> on Home</td>
+<td>Clears entry, banners, reply targets and changes for now. Repeated presses keep dual watch running</td>
 </tr>
 <tr>
 <td>Tools › Scan, the <strong>Scan</strong> key function</td>
-<td>A zone scan (the band in the VFO) in its place: dual watch stops on the selected channel, then the scan starts</td>
+<td>A zone scan (the band in the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>) in its place: dual watch stops on the selected channel, then the scan starts</td>
 </tr>
 <tr>
 <td><strong>#</strong> <strong>3</strong> while it runs</td>
@@ -299,8 +299,8 @@ and both names in one font (the largest both fit, never smaller than row 2; a lo
 <td>A channel picked there becomes the selected channel; the other channel picked selects it</td>
 </tr>
 <tr>
-<td><strong>Back</strong>, twice</td>
-<td>Stops, staying on the selected channel (section 2)</td>
+<td><strong>Back</strong>, including repeated presses</td>
+<td>Keeps dual watch running (section 2)</td>
 </tr>
 </tbody>
 </table></div>
@@ -363,7 +363,7 @@ hold #. Every side key can take A/B or Dual watch in Settings › Keys (press or
 key) stops it.</p>
 </li>
 <li>
-<p>Only the user stops it: Back twice, <code>*</code> <code>7</code>, hold SK2, the Dual watch key, # 5, a zone scan, or a scan stop over the
+<p>Only the user stops it: <code>*</code> <code>7</code>, hold SK2, the Dual watch key, # 5, a zone scan, or a scan stop over the
 <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> (<code>rfoundry_debug.py radio scan stop</code>). Everything else keeps it going:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -468,7 +468,7 @@ the other one at the time.</p>
 </tr>
 <tr>
 <td>Stop</td>
-<td>1 (hold SK2), 2 (Back Back, <code>* 7</code>)</td>
+<td>1 (hold SK2), 1 ( <code>* 7</code>)</td>
 </tr>
 <tr>
 <td>Zone scan</td>
@@ -493,8 +493,7 @@ the other one at the time.</p>
 <li>The zone keys move the selected channel to another zone; they no longer end the watch (owner, 2026-10-22).
 Left / Right stay zone keys on a radio with an A/B key, which already switches A and B (#1434).</li>
 <li>Nothing ends the watch but a deliberate stop, and power on resumes it (owner, 2026-10-22).</li>
-<li>One Back doesn't stop it: two presses within 2 s do. A hold isn't used, since a long Back is Home from anywhere
-(owner, 2026-10-22).</li>
+<li>Repeated Back presses keep the watch running. Each pane shows its <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> power where applicable.</li>
 </ol>
 </div>
 		<nav class="prev-next"></nav>
@@ -512,10 +511,10 @@ Left / Right stay zone keys on a radio with an A/B key, which already switches A
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.3 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.4 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:39Z">2026-12-14 13:39 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=d0d4c70cee"></script>
+<script type="module" src="../../../static/js/site.js?v=68bce71a71"></script>
 
 </body>
 </html>

@@ -15,32 +15,32 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=d0d4c70cee";
-import { crc32, hex, sha256, sleep } from "./bytes.js?v=d0d4c70cee";
-import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=d0d4c70cee";
-import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, SECTOR, hasRomFlag } from "./stub.js?v=d0d4c70cee";
-import * as c7 from "./c7000.js?v=d0d4c70cee";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=d0d4c70cee";
-import { pickProblem } from "./explain.js?v=d0d4c70cee";
-import { upgradeSlot } from "./c7000v1.js?v=d0d4c70cee";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=d0d4c70cee";
-import { putBlob, getBlob } from "./codecsave.js?v=d0d4c70cee";
-import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=d0d4c70cee";
+import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=68bce71a71";
+import { crc32, hex, sha256, sleep } from "./bytes.js?v=68bce71a71";
+import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=68bce71a71";
+import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, SECTOR, hasRomFlag } from "./stub.js?v=68bce71a71";
+import * as c7 from "./c7000.js?v=68bce71a71";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=68bce71a71";
+import { pickProblem } from "./explain.js?v=68bce71a71";
+import { upgradeSlot } from "./c7000v1.js?v=68bce71a71";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=68bce71a71";
+import { putBlob, getBlob, keepFullBackup } from "./codecsave.js?v=68bce71a71";
+import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=68bce71a71";
 import { ARTWORK_BASE, ARTWORK_AREA, artworkDataUid, artworkStubIO, classifyArtworkBanks, artworkBanksToReserve, planFromArtworkBackup, reserveArtworkBanks, restoreArtworkBanks,
 	RESOURCE_BASE, RESOURCE_AREA, RESOURCE_IMAGE_OLD_SIZE, RESOURCE_IMAGE_SIZE, CHECKED_RESOURCE_IMAGE_SIZE,
 	resourceStubIO, planFromResourceBackup, validateResourceImage, installResourceImage, restoreResourceSectors,
-	paddedResourceImage, resourceChecksumTable, resourceChanges, planResourceUpdate, writeResourceUpdate } from "./artwork-reservation.js?v=d0d4c70cee";
-import { register } from "./backends.js?v=d0d4c70cee";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=d0d4c70cee";
-import { confirmNoCodec } from "./nocodec.js?v=d0d4c70cee";
-import { versionText, writable } from "./variant.js?v=d0d4c70cee";
-import { Usmart, stockVersion, stockName } from "./usmart.js?v=d0d4c70cee";
-import { Iap, checkInstallImage } from "./iap.js?v=d0d4c70cee";
-import { BfLoader } from "./bfloader.js?v=d0d4c70cee";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=d0d4c70cee";
-import * as diag from "../diag.js?v=d0d4c70cee";
-import { fromSerialInfo, isCh340 } from "./adapter.js?v=d0d4c70cee";
-import * as crumbs from "./trail.js?v=d0d4c70cee";
+	paddedResourceImage, resourceChecksumTable, resourceChanges, planResourceUpdate, writeResourceUpdate } from "./artwork-reservation.js?v=68bce71a71";
+import { register } from "./backends.js?v=68bce71a71";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=68bce71a71";
+import { confirmNoCodec } from "./nocodec.js?v=68bce71a71";
+import { versionText, writable } from "./variant.js?v=68bce71a71";
+import { Usmart, stockVersion, stockName } from "./usmart.js?v=68bce71a71";
+import { Iap, checkInstallImage } from "./iap.js?v=68bce71a71";
+import { BfLoader } from "./bfloader.js?v=68bce71a71";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=68bce71a71";
+import * as diag from "../diag.js?v=68bce71a71";
+import { fromSerialInfo, isCh340 } from "./adapter.js?v=68bce71a71";
+import * as crumbs from "./trail.js?v=68bce71a71";
 
 const CH340 = 0x1A86;
 const ROM_WAIT = 180000;		// how long the page listens for the boot ROM per try
@@ -149,6 +149,10 @@ export async function dropC7() {
 	c.artworkReady = false;
 	c.artworkBackupUid = null;
 	c.artworkProgramUid = null;
+	c.artworkBackupFile = null;
+	c.keptFullBackup = null;
+	c.localBackupFailed = false;
+	c.autoArtworkBackup = false;
 	c.resourcePlan = null;
 	c.resourceSelection = null;
 	c.resourceInstalled = false;
@@ -930,7 +934,7 @@ export function checkView() {
 	const dm32Flow = boardId() === "dm32" && ["install", "update"].includes(S().task) && !viaIap();
 	const start = S().dm32AutoStart;
 	if (dm32Flow && start?.task === S().task && start.firmware === S().firmware?.image) {
-		c.autoInstall = { task: start.task, firmware: start.firmware, step: S().step, write: false };
+		c.autoInstall = { ...start, step: S().step, write: false };
 		S().dm32AutoStart = null;
 	}
 	const oldFeatures = new Set(String(c.rfoundry?.features || "").split(","));
@@ -957,11 +961,12 @@ export function checkView() {
 	const prog = progressBar({ stay: false });
 	const status = h("div");
 	const artworkStatus = h("div");
+	const artworkPrompt = h("div", { class: "flash-artwork-prompt", "aria-live": "polite" });
 	const resourceStatus = h("div", { "aria-live": "polite" });
 	const resourceConfirm = h("div", { "aria-live": "polite" });
 	const flow = dm32Flow && supportsResources(S().firmware?.image) ? resourceSteps({
 		backup: c.backupSaved || (!requireFull && c.resourceNeedsUpdate) ? "ok" : requireFull ? "wait" : "skip",
-		inspect: (keepLayout && !c.resourceNeedsUpdate) || c.resourcePlan ? "ok" : "wait",
+		inspect: c.artworkReady && ((keepLayout && !c.resourceNeedsUpdate) || c.resourcePlan) ? "ok" : "wait",
 		resources: keepLayout && !c.resourceNeedsUpdate ? "skip" : "wait",
 	}, c.log) : null;
 	const track = (name, done, total, label) => flow ? flow.update(name, done, total, label) : prog.set(done, total, label);
@@ -980,7 +985,7 @@ export function checkView() {
 	})) : null;
 	const checkStep = S().step;
 	const run = button(t(oneClick ? "flash.c7.check.install_all" : "flash.c7.check.run"), () => {
-		if (oneClick) c.autoInstall = { task: "install", firmware: S().firmware.image, step: checkStep, write: false };
+		if (oneClick) c.autoInstall = { task: "install", firmware: S().firmware.image, step: checkStep, write: false, storageConfirmed: true };
 		go();
 	}, { primary: true });
 	// A first install may take the codec from the stock file instead of the program memory read: before the reading
@@ -1000,8 +1005,7 @@ export function checkView() {
 	if (skip) refreshSkip();
 	const stopRead = canSkip ? button(t("flash.c7.check.skip_stop"), () => reading?.abort()) : null;
 	if (stopRead) stopRead.hidden = true;
-	out.append(panel(t("flash.c7.check.title"), flow?.el, h("div", { class: flow ? "c7-grid flash-transfer-grid" : "c7-grid" },
-		h("div", { class: flow ? "flash-transfer-main" : "" }, dm32Flow && requireFull && !keepLayout && !checkingLayout && supportsResources(S().firmware?.image) ?
+	const checkDetails = h("div", { class: flow ? "flash-transfer-main" : "" }, dm32Flow && requireFull && !keepLayout && !checkingLayout && supportsResources(S().firmware?.image) ?
 			h("div", { class: "notice info" }, h("strong", {}, t("flash.resource.migration_time_title")),
 				h("p", {}, t("flash.resource.migration_time_text"))) : null,
 			flow ? null : prog.el, resourceConfirm, comparison,
@@ -1009,7 +1013,10 @@ export function checkView() {
 			oneClick ? notice(t("flash.c7.check.install_all_text"), "warn") : null,
 			firstInstall && !viaIap() && !S().radio.flash.stock_download ? h("div", { class: "notice action" }, h("p", {}, h("b", {}, t("flash.c7.check.only_copy"))), h("p", {}, t("flash.c7.check.only_copy_text"))) : null,
 			skip, checkingLayout ? null : options,
-			checks, stopRead, status, artworkStatus, resourceStatus, cableBanner()), flow ? flashLog(c.log) : null, top.el)));
+			checks, stopRead, status, artworkStatus, resourceStatus, cableBanner());
+	out.append(panel(t("flash.c7.check.title"), flow?.el, h("div", { class: flow ? "c7-grid flash-transfer-grid" : "c7-grid" },
+		flow ? h("div", { class: "flash-transfer-checks" }, artworkPrompt, checkDetails) : checkDetails,
+		flow ? flashLog(c.log) : null, top.el)));
 	// before the reading the choices say what happens; once it starts the progress list takes their place
 	checks.hidden = prog.el.hidden = true;
 	const started = () => {
@@ -1051,7 +1058,7 @@ export function checkView() {
 							const data = await makeBundle(meta, [{ file: "resource-area.bin", what: "dm32-resource-area",
 								addr: RESOURCE_BASE, data: result.area, complete: true }], { git: S().data.site.git, url: location.origin });
 							const name = `DM32_Resource_Backup_${new Date().toISOString().slice(0, 10)}.zip`;
-							const image = result.image ? { name: expected.path.split("/").at(-1), data: result.image } : null;
+							const image = result.image ? { name: expected.path.split("/").at(-1), data: result.image, published: true } : null;
 							if (S().c7 !== c || c.stub !== stub) return;
 							download(name, data, "application/zip");
 							selection = { backup: { name, data }, image, autoStarted: false };
@@ -1277,10 +1284,11 @@ export function checkView() {
 			d && d.mode === "none" ? noCodecNotice(c.analysis?.notRead) : null,
 			c.progmem ? h("p", { class: "small" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); saveBundle(); } }, t("flash.c7.check.download_again"))) : null,
 			flow ? null : h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
-		const imageReady = await artworkGate();
-		resourcePanel();
 		const resourceRequired = dm32Flow && supportsResources(S().firmware?.image) && (!keepLayout || c.resourceNeedsUpdate);
 		const resourceReady = c.resourcePlan?.firmware === S().firmware?.image;
+		const imageReady = (!resourceRequired || resourceReady) && await artworkGate();
+		if (imageReady) flow?.set("inspect", "ok");
+		resourcePanel();
 		forward(button(t("flash.nav.to_write"), () => { if (!c.reading) ctx.next(); },
 			{ primary: true, disabled: !d || !imageReady || (resourceRequired && !resourceReady) }));
 		// Continue only after the backup, identity checks and resource validation have all finished.
@@ -1328,7 +1336,7 @@ export function checkView() {
 			flow?.work("inspect", t("flash.resource.downloading"));
 			loadPublishedResources(meta).then((image) => {
 				if (c.resourceSelection === selection && S().firmware?.image === fw.image && !selection.image)
-					selection.image = { name: meta.path.split("/").at(-1), data: image };
+					selection.image = { name: meta.path.split("/").at(-1), data: image, published: true };
 			}).catch((e) => { selection.loadError = ctx.errorText(e); }).finally(() => {
 				selection.loading = false;
 				if (selection.loadError) {
@@ -1371,17 +1379,18 @@ export function checkView() {
 				const accept = button(t("flash.resource.accept"), () => {
 					if (S().c7 !== c || c.stub !== stub || selection.backup !== backup || selection.image !== image || S().firmware?.image !== fw.image) return;
 					c.resourcePlan = resourcePlan;
-					flow?.set("inspect", "ok");
 					void decideView();
 				}, { primary: true });
 				const expanding = image.data.length >= RESOURCE_IMAGE_SIZE && c.resourceLayout !== true;
-				if (c.autoInstall && !expanding && S().step === c.autoInstall.step && fw.image === c.autoInstall.firmware) {
+				const automatic = c.autoInstall;
+				const approvedExpansion = storageApproved(c) && image.published && c.keptFullBackup?.data === backup.data;
+				if (automatic && (!expanding || approvedExpansion) && S().step === automatic.step && fw.image === automatic.firmware) {
 					c.resourcePlan = resourcePlan;
-					flow?.set("inspect", "ok");
 				} else {
 					flow?.set("inspect", "confirm");
 					fill(resourceConfirm, notice(t(updating ? "flash.resource.confirm_update" : "flash.resource.confirm",
-						{ n: updating ? plan.sectors.length : plan.reserve.length }), "warn"));
+						{ n: updating ? plan.sectors.length : plan.reserve.length }), "warn"),
+						c.localBackupFailed ? notice(t("flash.resource.local_backup_unavailable"), "warn") : null);
 					forward([accept, button(t("flash.nav.to_write"), () => {}, { primary: true, disabled: true })]);
 				}
 			} catch (e) {
@@ -1412,18 +1421,28 @@ export function checkView() {
 
 	async function artworkGate() {
 		fill(artworkStatus);
+		fill(artworkPrompt);
 		if (boardId() !== "dm32") return true;
 		if (!c.stub) {
 			fill(artworkStatus, notice(t("flash.artwork_reserve.no_loader"), "bad"));
 			return !!(S().recovering && viaIap());
 		}
+		const stub = c.stub, image = S().firmware?.image;
+		const current = () => S().c7 === c && c.stub === stub && S().step === checkStep && S().firmware?.image === image;
+		const autoArtwork = () => storageApproved(c) && !!c.decision && c.decision.mode !== "none";
+		const afterRead = (action) => {
+			if (c.reading) void c.readDone?.then(() => { if (current()) action(); });
+			else if (current()) action();
+		};
 		if (!Array.isArray(c.artworkReserve)) {
 			try {
+				flow?.work("inspect", t("flash.artwork_reserve.checking"));
 				await quiet(c);
-				const io = await artworkStubIO(c.stub);
+				const io = await artworkStubIO(stub);
 				c.artworkReserve = artworkBanksToReserve(classifyArtworkBanks(await io.read(ARTWORK_BASE, ARTWORK_AREA)));
 				c.artworkReady = c.artworkReserve.length === 0;
 			} catch (e) {
+				flow?.set("inspect", "bad");
 				fill(artworkStatus, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })));
 				return false;
 			}
@@ -1433,64 +1452,118 @@ export function checkView() {
 			return true;
 		}
 		const detail = h("div");
-		fill(artworkStatus, notice(t("flash.artwork_reserve.needed", { n: c.artworkReserve.length }), "info"), detail);
-		if (!c.q128 || !c.progmem || !c.artworkBackupUid || c.artworkBackupUid !== c.artworkProgramUid || !c.backupName) {
+		const warning = h("p", {}, t("flash.artwork_reserve.needed", { n: c.artworkReserve.length }));
+		fill(flow ? artworkPrompt : artworkStatus, h("section", { class: "notice action" },
+			h("p", {}, h("strong", {}, t("flash.artwork_reserve.waiting_title"))), warning, detail));
+		const full = c.artworkBackupFile;
+		if (!full && (!c.q128 || !c.progmem || !c.artworkBackupUid || c.artworkBackupUid !== c.artworkProgramUid || !c.backupName)) {
 			const backUp = button(t("flash.artwork_reserve.backup"), async () => {
 				const finish = beginArtworkTransfer(c);
 				if (!finish) return;
 				backUp.disabled = true;
 				flow?.work("backup", t("flash.c7.check.reading"));
 				await busy(true);
+				let saved = false;
 				try {
 					await quiet(c);
-					c.progmem = await readProgramBackup(c, c.stub, { progress: (d, n) => track("backup", d, n, t("flash.c7.check.progmem")) });
-					c.q128 = await readDataBackup(c, c.stub, { progress: (d, n) => track("backup", d, n, t("flash.c7.check.q128")) });
-					if (!c.artworkBackupUid || c.artworkBackupUid !== c.artworkProgramUid) throw new Error(t("flash.artwork_reserve.uid"));
+					c.progmem = await readProgramBackup(c, stub, { progress: (d, n) => track("backup", d, n, t("flash.c7.check.progmem")) });
+					c.q128 = await readDataBackup(c, stub, { progress: (d, n) => track("backup", d, n, t("flash.c7.check.q128")) });
+					if (!current() || !c.artworkBackupUid || c.artworkBackupUid !== c.artworkProgramUid) throw new Error(t("flash.artwork_reserve.uid"));
 					flow?.work("backup", t("flash.resource.saving_backup"));
 					await saveBundle();
 					flow?.set("backup", "ok");
-					await decideView();
+					saved = true;
 				} catch (e) {
 					flow?.set("backup", "bad");
 					if (flow) flashLogEvent(c.log, ctx.errorText(e));
 					fill(detail, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })), backUp);
 					backUp.disabled = false;
 				} finally { finish(); await busy(false); }
+				if (saved && current()) await decideView();
 			}, { primary: true });
 			fill(detail, h("p", {}, t("flash.artwork_reserve.backup_first")), backUp);
+			if (autoArtwork() && !c.autoArtworkBackup) {
+				c.autoArtworkBackup = true;
+				afterRead(() => { if (autoArtwork()) backUp.click(); });
+			} else flow?.set("inspect", "confirm");
 			return false;
 		}
 		const selected = h("div");
-		fill(detail, h("p", {}, t("flash.artwork_reserve.select_backup")),
-			filePicker(t("flash.artwork_reserve.pick"), ".zip", async (file) => {
-				const finish = beginArtworkTransfer(c);
-				if (!finish) return;
-				try {
-					await quiet(c);
-					const io = await artworkStubIO(c.stub);
-					const plan = await planFromArtworkBackup(file.data, await io.read(ARTWORK_BASE, ARTWORK_AREA), await io.uid());
-					if (!plan.reserve.length) { c.artworkReady = true; await decideView(); return; }
-					const apply = button(t("flash.artwork_reserve.confirm"), async () => {
-						const finish = beginArtworkTransfer(c);
-						if (!finish) return;
-						apply.disabled = true;
-						await busy(true);
-						try {
-							await quiet(c);
-							await reserveArtworkBanks(io, file.data, async () => true);
-							if (artworkBanksToReserve(classifyArtworkBanks(await io.read(ARTWORK_BASE, ARTWORK_AREA))).length)
-								throw new Error(t("flash.artwork_reserve.not_ready"));
-							c.artworkReady = true;
-							await decideView();
-						} catch (e) {
-							fill(selected, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })), h("p", {}, t("flash.artwork_reserve.recovery")));
-						} finally { finish(); await busy(false); }
-					}, { danger: true });
-					fill(selected, notice(t("flash.artwork_reserve.confirm_text", { n: plan.reserve.length }), "info"), apply);
-				} catch (e) { fill(selected, errorNotice(t("flash.artwork_reserve.invalid", { error: ctx.errorText(e) }))); }
-				finally { finish(); }
-			}), selected);
+		const picker = filePicker(t("flash.artwork_reserve.pick"), ".zip", review);
+		const guide = h("p", {}, t(full ? "flash.artwork_reserve.use_saved" : "flash.artwork_reserve.select_backup"));
+		fill(detail, guide, c.localBackupFailed ? h("p", {}, t("flash.resource.local_backup_unavailable")) : null, picker, selected);
+		if (full) afterRead(() => { void review(full); });
+		else flow?.set("inspect", "confirm");
 		return false;
+
+		async function review(file) {
+			if (!current()) return;
+			const finish = beginArtworkTransfer(c);
+			if (!finish) return;
+			const label = t("flash.artwork_reserve.checking");
+			flow?.work("inspect", label);
+			picker.hidden = true;
+			fill(selected, h("p", {}, label));
+			await busy(true);
+			let checked = false, approvedBanks = null;
+			try {
+				await quiet(c);
+				const io = await artworkStubIO(stub);
+				const plan = await planFromArtworkBackup(file.data, await io.read(ARTWORK_BASE, ARTWORK_AREA), await io.uid());
+				if (!current()) return;
+				checked = true;
+				if (!plan.reserve.length) c.artworkReady = true;
+				else if (autoArtwork() && file === c.keptFullBackup) approvedBanks = plan.reserve;
+				else {
+					flow?.set("inspect", "confirm");
+					guide.hidden = !full;
+					warning.textContent = t("flash.artwork_reserve.confirm_text", { n: plan.reserve.length });
+					fill(selected, button(t("flash.artwork_reserve.confirm"), () => release(file, plan.reserve), { danger: true }));
+				}
+			} catch (e) {
+				if (!current()) return;
+				flow?.set("inspect", "bad");
+				if (flow) flashLogEvent(c.log, ctx.errorText(e));
+				fill(selected, errorNotice(t("flash.artwork_reserve.invalid", { error: ctx.errorText(e) })));
+			} finally { picker.hidden = checked; finish(); await busy(false); }
+			if (approvedBanks && current()) await release(file, approvedBanks, true);
+			else if (c.artworkReady && current()) await decideView();
+		}
+
+		async function release(file, expectedBanks, automatic = false) {
+			if (!current()) return;
+			const finish = beginArtworkTransfer(c);
+			if (!finish) return;
+			const label = t("flash.artwork_reserve.freeing");
+			flow?.work("inspect", label);
+			picker.hidden = true;
+			fill(selected, h("p", {}, label));
+			await busy(true);
+			try {
+				await quiet(c);
+				const io = await artworkStubIO(stub);
+				const result = await reserveArtworkBanks(io, file.data, (banks) =>
+					current() && (!automatic || (autoArtwork() && file === c.keptFullBackup)) &&
+					banks.length === expectedBanks.length && banks.every((bank, i) => bank === expectedBanks[i]),
+				(d, n) => {
+					const counts = t("flash.artwork_reserve.freeing_count", { d, n });
+					if (flow) flow.update("inspect", d, n, counts, label);
+					else track("inspect", d, n, counts);
+				});
+				if (!current()) return;
+				if (result.cancelled || artworkBanksToReserve(classifyArtworkBanks(await io.read(ARTWORK_BASE, ARTWORK_AREA))).length)
+					throw new Error(t("flash.artwork_reserve.not_ready"));
+				c.artworkReady = true;
+			} catch (e) {
+				if (!current()) return;
+				flow?.set("inspect", "bad");
+				if (flow) flashLogEvent(c.log, ctx.errorText(e));
+				fill(selected, errorNotice(t("flash.artwork_reserve.failed", { error: ctx.errorText(e) })),
+					h("p", {}, t("flash.artwork_reserve.recovery")));
+				picker.hidden = false;
+			} finally { finish(); await busy(false); }
+			if (c.artworkReady && current()) await decideView();
+		}
 	}
 
 
@@ -1557,6 +1630,12 @@ export function supportsResources(image) {
 	return new TextDecoder("latin1").decode(image).includes("CJK_RESOURCE,APRS_RESOURCE,");
 }
 
+function storageApproved(c) {
+	const { autoInstall: run } = c;
+	return S().c7 === c && run?.storageConfirmed === true && run.task === S().task &&
+		run.step === S().step && run.firmware === S().firmware?.image;
+}
+
 async function saveBundle() {
 	const c = session();
 	const parts = [];
@@ -1575,7 +1654,18 @@ async function saveBundle() {
 	const bytes = await makeBundle(meta, parts, { git: S().data.site.git, url: location.origin });
 	c.backupName = bundleName(meta);
 	download(c.backupName, bytes, "application/zip");
-	S().lastBackup = { name: c.backupName, data: bytes };
+	const backup = { name: c.backupName, data: bytes };
+	S().lastBackup = backup;
+	c.artworkBackupFile = meta.artwork_identity_verified ? backup : null;
+	c.keptFullBackup = null;
+	c.localBackupFailed = false;
+	if (storageApproved(c) && meta.artwork_identity_verified) {
+		if (await keepFullBackup(meta.radio.chip.uid, bytes)) c.keptFullBackup = backup;
+		else {
+			c.localBackupFailed = true;
+			flashLogEvent(c.log, t("flash.resource.local_backup_unavailable"));
+		}
+	}
 	c.backupSaved = true;
 }
 

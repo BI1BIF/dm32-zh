@@ -4,9 +4,9 @@
 // replaces the channels, zones, contacts, lists and APRS configurations as one undoable change; what neither side can
 // hold is listed afterwards.
 
-import { register } from "./extensions.js?v=d0d4c70cee";
-import { importQdmr, exportQdmr, QdmrError } from "../codeplug/qdmr.js?v=d0d4c70cee";
-import { datedName } from "./files.js?v=d0d4c70cee";
+import { register } from "./extensions.js?v=68bce71a71";
+import { importQdmr, exportQdmr, QdmrError } from "../codeplug/qdmr.js?v=68bce71a71";
+import { datedName } from "./files.js?v=68bce71a71";
 
 register({
 	saveItems(api) {

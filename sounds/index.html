@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startup and transmit sounds · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="Startup and transmit sounds · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/sounds/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=68bce71a71">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/sounds/">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/sounds/">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/sounds/">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/sounds/">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/sounds/">
+<link rel="icon" href="../static/img/bi1bif-avatar.jpg?v=68bce71a71" type="image/jpeg">
+<link rel="icon" href="../static/img/bi1bif-icon-32.png?v=68bce71a71" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../static/img/bi1bif-touch-icon.png?v=68bce71a71">
+<link rel="stylesheet" href="../static/css/tokens.css?v=68bce71a71">
+<link rel="stylesheet" href="../static/css/site.css?v=68bce71a71">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-sounds" data-root="../" data-home="../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="../index.html">Home</a><a href="../flash/index.html">Install</a><a href="../tools/index.html" aria-current="location">Web Tools</a><a href="../screenshots/index.html">Screen Preview</a><a href="../docs/index.html">DM32 Docs</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="Language" title="Language">EN</summary><nav aria-label="Language"><a href="../sounds/index.html" aria-current="true" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../es/sounds/index.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../it/sounds/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../zh/sounds/index.html" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: MIT -->
+<section class="wrap section sound-workspace" data-sounds data-boards="DM-32|DM-32UV|dm32">
+	<header class="page-head"><h1>Startup and transmit sounds</h1><p class="lead">Upload audio, trim it and listen before writing. Startup up to 3 s, transmit start 0.2 s, transmit end 0.8 s.</p></header>
+	<div class="panel sound-connect actions">
+		<button type="button" class="btn btn-primary" data-connect>Connect radio</button>
+		<button type="button" class="btn" data-disconnect hidden>Disconnect</button>
+		<button type="button" class="btn" data-backup disabled>Download radio sound backup</button>
+		<label class="btn">Import sound profile<input type="file" data-import accept=".json,application/json" hidden></label>
+		<p role="status" aria-live="polite" data-status>Prepare and preview offline. Connect compatible firmware to write.</p>
+	</div>
+	<div class="sound-tabs" role="tablist" aria-label="Startup and transmit sounds">
+		<button type="button" role="tab" aria-selected="true" class="btn" data-role="0">Startup</button>
+		<button type="button" role="tab" aria-selected="false" class="btn" data-role="1">Transmit start</button>
+		<button type="button" role="tab" aria-selected="false" class="btn" data-role="2">Transmit end</button>
+	</div>
+	<div class="sound-grid">
+		<section class="panel" aria-labelledby="sound-source"><h2 id="sound-source">Choose sound</h2>
+			<label class="btn sound-file">Choose local audio<input type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aac,.flac,.webm" data-file></label>
+			<h3>Built-in sounds</h3><div class="sound-presets" data-presets></div>
+			<p class="small muted">Original synthesized presets, ready to select and preview.</p>
+			<div class="sound-crop">
+				<label>Clip start (s)<input type="number" data-start min="0" step="0.01" value="0"></label>
+				<label>Clip duration (ms)<input type="number" data-duration min="20" step="1" value="100"></label>
+			</div>
+			<p class="small" data-limit></p>
+			<canvas data-wave width="960" height="140" role="img" aria-label="Audio waveform and selected clip"></canvas>
+			<label>Playback destination<select data-route><option value="2">Radio speaker only (default)</option><option value="3">Transmit over DMR</option><option value="4">Speaker and DMR transmission</option></select></label>
+			<p class="small muted">Recorded audio can be transmitted over DMR. Other modes support local playback only. DMR-only audio stays silent there. Startup audio is local only.</p>
+			<label>Sound level<input type="range" data-level min="1" max="100" value="80"><output data-volume>80%</output></label>
+		</section>
+		<section class="panel sound-listen" aria-labelledby="sound-preview"><h2 id="sound-preview">Preview and write</h2>
+			<h3>Original upload</h3><audio data-original controls preload="metadata"></audio>
+			<h3>Radio-format preview</h3><audio data-converted controls preload="metadata"></audio>
+			<p class="small muted">Converted to 8 kHz mono voice-band audio while preserving the recording. Music loses high frequencies and stereo. Radio volume and speaker also affect the result. DMR transmission also applies its voice codec. Check the result on a radio.</p>
+			<p data-result aria-live="polite">No sound selected. Restoring defaults uses the radio’s existing prompts.</p>
+			<progress data-progress value="0" max="100" hidden></progress>
+			<div class="actions">
+				<button type="button" class="btn btn-primary" data-write disabled>Write current sound</button>
+				<button type="button" class="btn" data-clear disabled>Restore default sound</button>
+				<button type="button" class="btn" data-download disabled>Download preview WAV</button>
+			</div>
+			<p class="small muted">The sound plays at its next event. A start sound uses its selected duration. Keep it short. PTT interrupts startup audio.</p>
+		</section>
+	</div>
+	<script type="application/json" data-sound-text>{"sounds.title": "Startup and transmit sounds", "sounds.lead": "Upload audio, trim it and listen before writing. Startup up to 3 s, transmit start 0.2 s, transmit end 0.8 s.", "sounds.connect": "Connect radio", "sounds.disconnect": "Disconnect", "sounds.backup": "Download radio sound backup", "sounds.import": "Import sound profile", "sounds.offline": "Prepare and preview offline. Connect compatible firmware to write.", "sounds.boot": "Startup", "sounds.begin": "Transmit start", "sounds.end": "Transmit end", "sounds.source": "Choose sound", "sounds.local": "Choose local audio", "sounds.presets": "Built-in sounds", "sounds.original_presets": "Original synthesized presets, ready to select and preview.", "sounds.start": "Clip start (s)", "sounds.duration": "Clip duration (ms)", "sounds.wave": "Audio waveform and selected clip", "sounds.limit": "Maximum {ms} ms for this sound. Select the portion to keep from a longer file.", "sounds.route": "Playback destination", "sounds.local_only": "Radio speaker only (default)", "sounds.air": "Transmit over DMR", "sounds.both": "Speaker and DMR transmission", "sounds.air_note": "Recorded audio can be transmitted over DMR. Other modes support local playback only. DMR-only audio stays silent there. Startup audio is local only.", "sounds.volume": "Sound level", "sounds.preview": "Preview and write", "sounds.original": "Original upload", "sounds.converted": "Radio-format preview", "sounds.quality": "Converted to 8 kHz mono voice-band audio while preserving the recording. Music loses high frequencies and stereo. Radio volume and speaker also affect the result. DMR transmission also applies its voice codec. Check the result on a radio.", "sounds.empty": "No sound selected. Restoring defaults uses the radio’s existing prompts.", "sounds.write": "Write current sound", "sounds.clear": "Restore default sound", "sounds.download": "Download preview WAV", "sounds.trigger": "The sound plays at its next event. A start sound uses its selected duration. Keep it short. PTT interrupts startup audio.", "sounds.ready": "Ready, {ms} ms and {bytes} bytes. Preview the radio format first.", "sounds.converting": "Decoding and converting audio…", "sounds.crop_error": "The clip exceeds the source or duration limit. Adjust start and duration.", "sounds.file_large": "Choose an audio file up to 20 MB.", "sounds.file_long": "Trim the source to two minutes or less, then select your clip.", "sounds.decode_failed": "The browser could not decode this format. Try WAV or MP3.", "sounds.failed": "Operation incomplete. Check connection and firmware sound support.", "sounds.wrong_radio": "This radio is not supported by this tool.", "sounds.connected": "Connected and sounds read. You can download a backup first.", "sounds.disconnected": "Disconnected. The preview remains on this page.", "sounds.writing": "Writing and verifying sound. Keep connected.", "sounds.written": "Sound written and read-back verified.", "sounds.cleared": "Default radio sound restored.", "sounds.imported": "Profile loaded for preview. Select a sound to write it.", "sounds.invalid_profile": "Invalid or unsupported sound profile.", "sounds.no_serial": "Preview works here. Use Chrome or Edge with serial support to connect.", "sounds.preset.single": "Short beep", "sounds.preset.double": "Double confirmation", "sounds.preset.rise": "Rising triple", "sounds.preset.fall": "Falling finish", "sounds.preset.chime": "Soft chime", "sounds.preset.digital": "Digital pulse", "sounds.preset.welcome": "Four-note welcome", "sounds.preset.soft": "Gentle double", "sounds.old_firmware": "This firmware does not support uploaded sounds. Update to compatible firmware first.", "sounds.radio_busy": "The radio is transmitting or playing audio. Wait before writing."}</script>
+</section>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../docs/index.html">DM32 Docs</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">Firmware beta 0.1.4 · <a href="../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:39Z">2026-12-14 13:39 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../static/js/site.js?v=68bce71a71"></script>
+<script type="module" src="../static/js/sounds-page.js?v=68bce71a71"></script>
+</body>
+</html>

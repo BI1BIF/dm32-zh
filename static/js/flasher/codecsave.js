@@ -11,8 +11,8 @@
 // before it is written (codecSegments). The copy is never deleted: it is what lets an install that stopped halfway, at
 // any step, be run again (docs/spec/codec-placement.md, "Moving to a new layout"). The same rules as rfoundry/codecsave.py.
 
-import { u32le } from "./bytes.js?v=d0d4c70cee";
-import { checkForm, forms, fromForm, placedWindows } from "./stockfw.js?v=d0d4c70cee";
+import { equal, u32le } from "./bytes.js?v=68bce71a71";
+import { checkForm, forms, fromForm, placedWindows } from "./stockfw.js?v=68bce71a71";
 
 // The stock profiles whose codec this board runs
 export const profilesFor = (board, fb) =>
@@ -124,6 +124,25 @@ export async function getBlob(id) {
 	} catch (e) {
 		return null;
 	}
+}
+
+const BACKUP_PREFIX = "flash-full-backup/";
+export async function keepFullBackup(uid, bytes) {
+	const id = `${BACKUP_PREFIX}${Date.now()}/${uid}/${globalThis.crypto.randomUUID()}`;
+	if (!await putBlob(id, bytes)) return false;
+	const saved = await getBlob(id);
+	return saved !== null && equal(saved, bytes);
+}
+
+export async function fullBackupCopies() {
+	try {
+		const keys = await tx("readonly", (s) => s.getAllKeys());
+		return keys.filter((id) => typeof id === "string" && id.startsWith(BACKUP_PREFIX)).sort().reverse()
+			.map((id) => {
+				const [, time, uid] = id.split("/");
+				return { id, when: new Date(Number(time)), suffix: uid.slice(-6) };
+			});
+	} catch { return []; }
 }
 
 // true when saved; false where the browser keeps nothing (private window, storage off). uid: the chip UID of the radio

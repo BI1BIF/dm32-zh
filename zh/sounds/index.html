@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开机与发射音效 · BI1BIF的DM32 中文优化版</title>
+<meta name="description" content="适用于数字电台的开源多模固件。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BI1BIF的DM32 中文优化版">
+<meta property="og:title" content="开机与发射音效 · BI1BIF的DM32 中文优化版">
+<meta property="og:description" content="适用于数字电台的开源多模固件。">
+<meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/sounds/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=68bce71a71">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/build.py 348b44db">
+<link rel="alternate" hreflang="en" href="https://bi1bif.github.io/dm32-zh/sounds/">
+<link rel="alternate" hreflang="es" href="https://bi1bif.github.io/dm32-zh/es/sounds/">
+<link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/sounds/">
+<link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/sounds/">
+<link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/sounds/">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=68bce71a71" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=68bce71a71" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=68bce71a71">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=68bce71a71">
+<link rel="stylesheet" href="../../static/css/site.css?v=68bce71a71">
+<script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="page-sounds" data-root="../../" data-home="../../zh/" data-gl-more="更多">
+<a class="skip" href="#main">跳到内容</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../../zh/index.html"><b>BI1BIF</b></a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
+		<nav id="site-nav" class="site-nav" aria-label="主导航">
+			<a href="../../zh/index.html">首页</a><a href="../../zh/flash/index.html">刷机</a><a href="../../zh/tools/index.html" aria-current="location">网页工具</a><a href="../../zh/screenshots/index.html">界面预览</a><a href="../../zh/docs/index.html">DM32 文档</a>
+			<a class="nav-github" href="https://github.com/BI1BIF" target="_blank" rel="noopener noreferrer" aria-label="BI1BIF GitHub" title="BI1BIF · GitHub">
+				<span class="icon icon-github" aria-hidden="true"></span><span class="nav-github-label">GitHub</span>
+			</a>
+		</nav>
+		<div class="header-tools">
+			<details class="lang-switch"><summary aria-label="语言" title="语言">ZH</summary><nav aria-label="语言"><a href="../../sounds/index.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a><a href="../../es/sounds/index.html" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="../../it/sounds/index.html" lang="it" hreflang="it" data-hint="Questo sito è disponibile anche in italiano." data-go="Leggi in italiano" data-no="No, grazie">Italiano</a><a href="../../zh/sounds/index.html" aria-current="true" lang="zh" hreflang="zh" data-hint="本站也提供简体中文版。" data-go="查看简体中文版" data-no="不用了，谢谢">简体中文</a></nav></details>
+			<button class="theme-toggle" type="button" aria-label="切换浅色和深色" title="切换浅色和深色"><span class="icon icon-moon" aria-hidden="true"></span></button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<!-- SPDX-License-Identifier: MIT -->
+<section class="wrap section sound-workspace" data-sounds data-boards="DM-32|DM-32UV|dm32">
+	<header class="page-head"><h1>开机与发射音效</h1><p class="lead">上传音频、裁剪和试听，再写入电台。开机音最长 3 秒，发射起始音 0.2 秒，尾音 0.8 秒。</p></header>
+	<div class="panel sound-connect actions">
+		<button type="button" class="btn btn-primary" data-connect>连接电台</button>
+		<button type="button" class="btn" data-disconnect hidden>断开连接</button>
+		<button type="button" class="btn" data-backup disabled>下载电台音效备份</button>
+		<label class="btn">导入音效配置<input type="file" data-import accept=".json,application/json" hidden></label>
+		<p role="status" aria-live="polite" data-status>可先离线制作和试听，连接支持音效的新固件后写入。</p>
+	</div>
+	<div class="sound-tabs" role="tablist" aria-label="开机与发射音效">
+		<button type="button" role="tab" aria-selected="true" class="btn" data-role="0">开机音</button>
+		<button type="button" role="tab" aria-selected="false" class="btn" data-role="1">发射起始音</button>
+		<button type="button" role="tab" aria-selected="false" class="btn" data-role="2">发射尾音</button>
+	</div>
+	<div class="sound-grid">
+		<section class="panel" aria-labelledby="sound-source"><h2 id="sound-source">选择音效</h2>
+			<label class="btn sound-file">选择本地音频<input type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aac,.flac,.webm" data-file></label>
+			<h3>内置音效</h3><div class="sound-presets" data-presets></div>
+			<p class="small muted">以下为原创合成音效，可直接选择和试听。</p>
+			<div class="sound-crop">
+				<label>片段开始（秒）<input type="number" data-start min="0" step="0.01" value="0"></label>
+				<label>片段时长（毫秒）<input type="number" data-duration min="20" step="1" value="100"></label>
+			</div>
+			<p class="small" data-limit></p>
+			<canvas data-wave width="960" height="140" role="img" aria-label="音频波形与所选片段"></canvas>
+			<label>播放位置<select data-route><option value="2">仅本机播放（默认）</option><option value="3">随 DMR 发出</option><option value="4">本机播放并随 DMR 发出</option></select></label>
+			<p class="small muted">录音随无线电发送目前支持 DMR。其他模式仅支持本机播放。选择“仅随 DMR 发出”时，其他模式不播放。开机音仅本机播放。</p>
+			<label>音效音量<input type="range" data-level min="1" max="100" value="80"><output data-volume>80%</output></label>
+		</section>
+		<section class="panel sound-listen" aria-labelledby="sound-preview"><h2 id="sound-preview">试听与写入</h2>
+			<h3>上传的原音</h3><audio data-original controls preload="metadata"></audio>
+			<h3>电台效果试听</h3><audio data-converted controls preload="metadata"></audio>
+			<p class="small muted">自动转换为 8 kHz 单声道语音带宽音频，保留录音内容。音乐的高频和立体声会减少。电台实际音量还受旋钮和扬声器影响。 通过 DMR 发送时还会经过语音编码，效果需实机试听。</p>
+			<p data-result aria-live="polite">尚未选择音效。恢复默认后使用电台原有提示音。</p>
+			<progress data-progress value="0" max="100" hidden></progress>
+			<div class="actions">
+				<button type="button" class="btn btn-primary" data-write disabled>写入当前音效</button>
+				<button type="button" class="btn" data-clear disabled>恢复默认音效</button>
+				<button type="button" class="btn" data-download disabled>下载试听 WAV</button>
+			</div>
+			<p class="small muted">音效将在下次对应事件发生时播放。起始音会占用所选时长，请选择简短的音效。按 PTT 可打断开机音。</p>
+		</section>
+	</div>
+	<script type="application/json" data-sound-text>{"sounds.title": "开机与发射音效", "sounds.lead": "上传音频、裁剪和试听，再写入电台。开机音最长 3 秒，发射起始音 0.2 秒，尾音 0.8 秒。", "sounds.connect": "连接电台", "sounds.disconnect": "断开连接", "sounds.backup": "下载电台音效备份", "sounds.import": "导入音效配置", "sounds.offline": "可先离线制作和试听，连接支持音效的新固件后写入。", "sounds.boot": "开机音", "sounds.begin": "发射起始音", "sounds.end": "发射尾音", "sounds.source": "选择音效", "sounds.local": "选择本地音频", "sounds.presets": "内置音效", "sounds.original_presets": "以下为原创合成音效，可直接选择和试听。", "sounds.start": "片段开始（秒）", "sounds.duration": "片段时长（毫秒）", "sounds.wave": "音频波形与所选片段", "sounds.limit": "当前音效最长 {ms} 毫秒。上传长文件后，请选择要保留的片段。", "sounds.route": "播放位置", "sounds.local_only": "仅本机播放（默认）", "sounds.air": "随 DMR 发出", "sounds.both": "本机播放并随 DMR 发出", "sounds.air_note": "录音随无线电发送目前支持 DMR。其他模式仅支持本机播放。选择“仅随 DMR 发出”时，其他模式不播放。开机音仅本机播放。", "sounds.volume": "音效音量", "sounds.preview": "试听与写入", "sounds.original": "上传的原音", "sounds.converted": "电台效果试听", "sounds.quality": "自动转换为 8 kHz 单声道语音带宽音频，保留录音内容。音乐的高频和立体声会减少。电台实际音量还受旋钮和扬声器影响。 通过 DMR 发送时还会经过语音编码，效果需实机试听。", "sounds.empty": "尚未选择音效。恢复默认后使用电台原有提示音。", "sounds.write": "写入当前音效", "sounds.clear": "恢复默认音效", "sounds.download": "下载试听 WAV", "sounds.trigger": "音效将在下次对应事件发生时播放。起始音会占用所选时长，请选择简短的音效。按 PTT 可打断开机音。", "sounds.ready": "已准备 {ms} 毫秒，{bytes} 字节。可先试听电台格式。", "sounds.converting": "正在解码并转换音频…", "sounds.crop_error": "片段超出音频范围或当前时长上限，请调整开始时间和时长。", "sounds.file_large": "请选择不超过 20 MB 的音频文件。", "sounds.file_long": "请先将源文件裁剪到两分钟以内，再选择所需片段。", "sounds.decode_failed": "浏览器无法解码此格式，请尝试 WAV 或 MP3。", "sounds.failed": "操作未完成，请检查连接和固件是否支持音效。", "sounds.wrong_radio": "所连接电台不适用于此工具。", "sounds.connected": "已连接并读取电台音效，可先下载备份。", "sounds.disconnected": "连接已断开，预览保留在网页中。", "sounds.writing": "正在写入并校验音效，请保持连接。", "sounds.written": "音效已写入并回读校验通过。", "sounds.cleared": "已恢复电台默认音效。", "sounds.imported": "配置已载入预览，选择对应音效后写入。", "sounds.invalid_profile": "音效配置文件无效或版本不支持。", "sounds.no_serial": "当前浏览器可试听。连接电台请使用支持串口的 Chrome 或 Edge。", "sounds.preset.single": "短单音", "sounds.preset.double": "双音确认", "sounds.preset.rise": "上升三音", "sounds.preset.fall": "下降尾音", "sounds.preset.chime": "柔和铃音", "sounds.preset.digital": "数字哔声", "sounds.preset.welcome": "四音开机", "sounds.preset.soft": "轻柔双音", "sounds.old_firmware": "当前固件不支持上传音效，请先更新支持音效的新固件。", "sounds.radio_busy": "电台正在发射或播放音效，请稍候再写入。"}</script>
+</section>
+
+</main>
+<footer class="site-footer">
+	
+	<div class="wrap footer-row">
+		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../zh/docs/index.html">DM32 文档</a></p>
+		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
+		<p class="build-stamp">固件 beta 0.1.4 · <a href="../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:39Z">2026-12-14 13:39 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=68bce71a71"></script>
+<script type="module" src="../../static/js/sounds-page.js?v=68bce71a71"></script>
+</body>
+</html>

@@ -6,9 +6,9 @@
 // their references cleared. A file may hold only some columns: the others keep their values. Problems come back as
 // {row, column, code, params}, and the page words them.
 
-import { parseFreq, parseTone, mhz } from "./fields.js?v=d0d4c70cee";
-import { LIMITS, POWER_NAMES, CALL_TYPES, validDtmf } from "./records.js?v=d0d4c70cee";
-import { newChannel, newContact, remove, assignNumbers } from "./model.js?v=d0d4c70cee";
+import { parseFreq, parseTone, mhz } from "./fields.js?v=68bce71a71";
+import { LIMITS, POWER_NAMES, CALL_TYPES, validDtmf } from "./records.js?v=68bce71a71";
+import { newChannel, newContact, remove, assignNumbers } from "./model.js?v=68bce71a71";
 
 // --- RFC 4180 ---
 
@@ -336,6 +336,13 @@ export const TABLES = {
 		],
 		create: () => newChannel(),
 		required: ["name", "rxHz"],
+		// A new channel the file gave no TX frequency transmits where it listens, never on the blank channel's default.
+		// With a TX cell that can't be read it is receive only, as a CHIRP row without a usable transmit frequency is
+		fresh: (r, set, bad) => {
+			if (set.has("txHz")) return;
+			r.txHz = r.rxHz;
+			if (bad.has("txHz")) r.rxOnly = true;
+		},
 	},
 	zones: {
 		file: "zones.csv",
@@ -445,11 +452,14 @@ export function importTable(m, text, table = detect(text)) {
 		else taken.add(rec);
 		const work = { ...rec };
 		let skip = false;
+		const set = new Set(), bad = new Set();	// the columns this row gave a value, and those it gave a bad one
 		for (const { col, index } of found) {
 			try {
 				col.set(work, row[index] ?? "", m, (e) => problems.push({ row: i + 1, column: col.header, code: e.code, params: e.params }));
+				set.add(col.key);
 			} catch (e) {
 				if (!(e instanceof Bad)) throw e;
+				bad.add(col.key);
 				// a new record without a usable required value (name, frequency, ID) would only be a default; skip it
 				const lost = fresh && spec.required.includes(col.key);
 				problems.push({ row: i + 1, column: col.header, code: e.code, params: e.params, skipped: lost });
@@ -461,6 +471,7 @@ export function importTable(m, text, table = detect(text)) {
 			skip = true;
 		}
 		if (skip) continue;
+		if (fresh && spec.fresh) spec.fresh(work, set, bad);
 		Object.assign(rec, work);
 		if (fresh) added++;
 		else updated++;

@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/user/17-settings.html">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=68bce71a71">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/17-settings.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/17-settings.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/17-settings.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/site.css?v=d0d4c70cee">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=68bce71a71" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=68bce71a71" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/site.css?v=68bce71a71">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
@@ -141,8 +141,8 @@ or between steps, isn't taken: the radio says &quot;Not changed&quot; with the r
 <td>Talk permit tone</td>
 <td>On, Off</td>
 <td>On</td>
-<td>The beep when a <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> transmission starts (<a href="09-dmr.html">DMR</a>)</td>
-<td>Works</td>
+<td>With the default <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> start tone, NXDN, YSF and D-STAR also play a local cue before keying. Hold PTT through the cue. Releasing early cancels the start. See <a href="09-dmr.html">DMR</a></td>
+<td>Timing needs radio testing</td>
 </tr>
 <tr>
 <td>Call end tone</td>
@@ -216,7 +216,9 @@ or between steps, isn't taken: the radio says &quot;Not changed&quot; with the r
 </tr>
 </tbody>
 </table></div>
+<p>NXDN and YSF use a 40 ms default permit tone when the speaker route can start early, otherwise 60 ms. CUE marks the request for local sound and VIEW marks the first published TX state. After releasing PTT, open Advanced → Diagnostics to check PTT&gt;<abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="22-glossary.html#t-led">LED</abbr> (key scan to red LED) and LED&gt;<abbr class="gl" tabindex="0" title="Liquid crystal display: the radio&#x27;s screen." data-more="22-glossary.html#t-lcd">LCD</abbr> (red LED to first screen marker sent). A dash means no sample. These times do not measure <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="22-glossary.html#t-rf">RF</abbr> output or a full screen refresh.</p>
 <h3 id="display-key-2">Display (key 2)</h3>
+<p>On supported color panels the selected A/B marker updates first during <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="22-glossary.html#t-dual-watch">dual watch</abbr>. Only changed regions are sent to the screen. The marker follows the radio’s transmit state.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -274,7 +276,7 @@ or between steps, isn't taken: the radio says &quot;Not changed&quot; with the r
 <td>S-meter</td>
 <td>On, Off</td>
 <td>On</td>
-<td>Shows a full-width scale on Home in standby and receive on supported wide displays. In <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="22-glossary.html#t-dual-watch">dual watch</abbr> it shows the selected channel in standby and follows the channel whose squelch is open during reception. The footer shows the S reading, the A/B source in dual watch, and dBm</td>
+<td>Shows a full-width scale on Home in standby and receive on supported wide displays. In dual watch it shows the selected channel in standby and follows the channel whose squelch is open during reception. The footer shows the S reading, the A/B source in dual watch, and dBm</td>
 <td>Host tested</td>
 </tr>
 <tr>
@@ -288,7 +290,7 @@ or between steps, isn't taken: the radio says &quot;Not changed&quot; with the r
 <td>Standby beacon</td>
 <td>Off, 1 to 60 s</td>
 <td>Off</td>
-<td>After this time without a call or an input, the green <abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="22-glossary.html#t-led">LED</abbr> flashes for 60 ms every 5 s. A call or a key press restarts the wait.</td>
+<td>After this time without a call or an input, the green LED flashes for 60 ms every 5 s. A call or a key press restarts the wait.</td>
 <td>Host tested</td>
 </tr>
 <tr>
@@ -316,7 +318,7 @@ or between steps, isn't taken: the radio says &quot;Not changed&quot; with the r
 <td>Large text</td>
 <td>On, Off</td>
 <td>Off</td>
-<td>Home shows only the status line, the channel and the <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="22-glossary.html#t-talk-target">talk target</abbr>, large</td>
+<td>Home shows only the status line, the channel and the <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="22-glossary.html#t-talk-target">talk target</abbr>, large. Available only with <code>CONFIG_UI_LARGE_TEXT</code>; when absent, saved preferences use standard Home</td>
 <td>Works</td>
 </tr>
 <tr>
@@ -820,7 +822,7 @@ written to the radio can set them, and a change here is written to the codeplug.
 <tbody>
 <tr>
 <td>About</td>
-<td>One line each: Firmware (&quot;RadioFoundry&quot;), Release (the release name, such as v26.11; not shown for a build between releases), Build (the commit it was built from), Date (the commit's date, or the build's for a build with local changes) and Radio (the radio model). Then the support info a bug report needs (<a href="../spec/support-info.html">Support info</a>): Source (where the firmware was built: CI build for RadioFoundry's own builds, Build service, Pull request, a local build or a fork), Image (the start of the firmware's fingerprint, which shows whether it is one of our release images; it reads &quot;checking&quot; for a second or two after the page opens), and the radio's chips: MCU, Flash, Display, DMR chip, <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="22-glossary.html#t-rf">RF</abbr> chip, Hardware and any hardware options. A photo of these lines, or the web site's <strong>Download support info</strong> on the Support page, goes with a bug report. Then RadioFoundry's license (MIT), its maintainers, where its contributors are listed, and the license of each other part: the third-party libraries and the <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> codec. The codec shows as &quot;stock&quot;: it comes from your radio's own firmware and isn't part of RadioFoundry. The page is text in small print, with nothing cut short and no status bar. The status bar comes back during a call. <strong>Up</strong>, <strong>Down</strong> or the knob scroll a page longer than the screen</td>
+<td>One line each: Firmware (&quot;RadioFoundry&quot;), Release (the release name, such as v26.11; not shown for a build between releases), Build (the commit it was built from), Date (the commit's date, or the build's for a build with local changes) and Radio (the radio model). Then the support info a bug report needs (<a href="../spec/support-info.html">Support info</a>): Source (where the firmware was built: CI build for RadioFoundry's own builds, Build service, Pull request, a local build or a fork), Image (the start of the firmware's fingerprint, which shows whether it is one of our release images; it reads &quot;checking&quot; for a second or two after the page opens), and the radio's chips: MCU, Flash, Display, DMR chip, RF chip, Hardware and any hardware options. A photo of these lines, or the web site's <strong>Download support info</strong> on the Support page, goes with a bug report. Then RadioFoundry's license (MIT), its maintainers, where its contributors are listed, and the license of each other part: the third-party libraries and the <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE+2</abbr> codec. The codec shows as &quot;stock&quot;: it comes from your radio's own firmware and isn't part of RadioFoundry. The page is text in small print, with nothing cut short and no status bar. The status bar comes back during a call. <strong>Up</strong>, <strong>Down</strong> or the knob scroll a page longer than the screen</td>
 </tr>
 <tr>
 <td>Codeplug</td>
@@ -1002,13 +1004,17 @@ that it arrived.</p>
 Roaming</strong> (<a href="09-dmr.html#roaming">DMR</a>).</p>
 <p>A build without the Settings menu (<code>CONFIG_UI_SETTINGS=n</code>) shows &quot;Set them with <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr>&quot; instead, and keeps the stored
 values.</p>
+<h3 id="uploaded-sound-files">Uploaded sound files</h3>
+<p>The web tools include a sound page for startup (up to 3 seconds), <abbr class="gl" tabindex="0" title="Transmit." data-more="22-glossary.html#t-tx">transmit</abbr> start (0.2 seconds) and transmit end (0.8 seconds). Choose an original synthesized preset or local audio supported by the browser. Trim a longer source, compare the original and 8 kHz mono preview, then connect to compatible firmware to write the selected sound. Audio remains in your browser. Download the radio's sound backup before replacing its clips; import that profile to preview and restore them. Restore default removes only that slot's uploaded cue.</p>
+<p>The default output is the local speaker. Recorded on-air audio is supported over <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> only. A start cue takes its selected time, so keep it short. PTT interrupts startup audio. Music loses stereo and frequencies above the radio's voice bandwidth. Knob position and the physical speaker affect the sound heard on the radio.</p>
+<p>While an uploaded start or end clip is installed, the corresponding handset signaling rows show Web audio and direct configuration to the web tool. Restoring the default clip makes the original chain settings editable again.</p>
 </div>
 		<nav class="prev-next"><a class="prev" href="16-battery-and-power.html">Battery and Power</a><a class="next" href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></nav>
 		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/user/17-settings.md">Ver el código fuente de esta página</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="En esta página">
 		<p class="eyebrow">En esta página</p>
-		<ul><li class="l2"><a href="#changing-a-setting">Changing a setting</a></li><li class="l2"><a href="#reference">Reference</a></li><li class="l3"><a href="#sound-key-1">Sound (key 1)</a></li><li class="l3"><a href="#display-key-2">Display (key 2)</a></li><li class="l3"><a href="#talk--listen-key-3">Talk &amp; listen (key 3)</a></li><li class="l3"><a href="#privacy-key-4">Privacy (key 4)</a></li><li class="l3"><a href="#location-key-5">Location (key 5)</a></li><li class="l3"><a href="#connections-key-6">Connections (key 6)</a></li><li class="l3"><a href="#power-saving-key-7">Power saving (key 7)</a></li><li class="l3"><a href="#keys-key-8">Keys (key 8)</a></li><li class="l3"><a href="#key-lock-key-9">Key lock (key 9)</a></li><li class="l3"><a href="#my-radio-key-0">My radio (key 0)</a></li><li class="l3"><a href="#advanced-last-row">Advanced (last row)</a></li><li class="l2"><a href="#signaling-tones">Signaling tones</a></li><li class="l2"><a href="#factory-reset">Factory reset</a></li><li class="l2"><a href="#crash-log">Crash log</a></li><li class="l2"><a href="#settings-without-a-menu">Settings without a menu</a></li></ul>
+		<ul><li class="l2"><a href="#changing-a-setting">Changing a setting</a></li><li class="l2"><a href="#reference">Reference</a></li><li class="l3"><a href="#sound-key-1">Sound (key 1)</a></li><li class="l3"><a href="#display-key-2">Display (key 2)</a></li><li class="l3"><a href="#talk--listen-key-3">Talk &amp; listen (key 3)</a></li><li class="l3"><a href="#privacy-key-4">Privacy (key 4)</a></li><li class="l3"><a href="#location-key-5">Location (key 5)</a></li><li class="l3"><a href="#connections-key-6">Connections (key 6)</a></li><li class="l3"><a href="#power-saving-key-7">Power saving (key 7)</a></li><li class="l3"><a href="#keys-key-8">Keys (key 8)</a></li><li class="l3"><a href="#key-lock-key-9">Key lock (key 9)</a></li><li class="l3"><a href="#my-radio-key-0">My radio (key 0)</a></li><li class="l3"><a href="#advanced-last-row">Advanced (last row)</a></li><li class="l2"><a href="#signaling-tones">Signaling tones</a></li><li class="l2"><a href="#factory-reset">Factory reset</a></li><li class="l2"><a href="#crash-log">Crash log</a></li><li class="l2"><a href="#settings-without-a-menu">Settings without a menu</a></li><li class="l3"><a href="#uploaded-sound-files">Uploaded sound files</a></li></ul>
 	</aside>
 </div>
 
@@ -1018,10 +1024,10 @@ values.</p>
 	<div class="wrap footer-row">
 		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.3 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.4 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:39Z">2026-12-14 13:39 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=d0d4c70cee"></script>
+<script type="module" src="../../../static/js/site.js?v=68bce71a71"></script>
 
 </body>
 </html>

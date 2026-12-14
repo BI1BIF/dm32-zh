@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/user/17-settings.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=d0d4c70cee">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=68bce71a71">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/17-settings.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/17-settings.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/17-settings.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=d0d4c70cee" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=d0d4c70cee" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=d0d4c70cee">
-<link rel="stylesheet" href="../../../static/css/site.css?v=d0d4c70cee">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=68bce71a71" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=68bce71a71" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=68bce71a71">
+<link rel="stylesheet" href="../../../static/css/site.css?v=68bce71a71">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -132,11 +132,11 @@
 <td>有效</td>
 </tr>
 <tr>
-<td>允许发射提示音</td>
+<td>准许通话提示音</td>
 <td>开、关</td>
 <td>开</td>
-<td>数字模式发射开始时的本机提示音，遵循 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> 提示音设置（<a href="09-dmr.html">DMR</a>）</td>
-<td>待实机验证</td>
+<td>当「设置 → 信令音 → <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> 开始音」为默认时，NXDN、YSF 和 D-STAR 也会在起发前播放本机提示音。请按住 PTT 等提示音结束，提前松开会取消本次发射。参见 <a href="09-dmr.html">DMR</a></td>
+<td>延迟待实机验证</td>
 </tr>
 <tr>
 <td>语音提示</td>
@@ -169,7 +169,9 @@
 </tbody>
 </table></div>
 <p>其他数字模式的本机发射开始和结束提示音遵循 DMR 的信令音设置。非 DMR 数字模式目前不会将该提示音加入发射音频；关闭信道提示音时，本机也不播放。</p>
+<p>NXDN、YSF 在扬声器通路空闲且可提前开启时使用 40 毫秒默认短提示音，否则沿用 60 毫秒。诊断页的 CUE 表示提示音请求已提交，VIEW 表示发射状态已提供给屏幕任务。松开 PTT 后，在「设置 → 高级 → 诊断」查看 PTT&gt;<abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="22-glossary.html#t-led">LED</abbr>（检测到按键至点亮红灯）和 LED&gt;<abbr class="gl" tabindex="0" title="Liquid crystal display: the radio&#x27;s screen." data-more="22-glossary.html#t-lcd">LCD</abbr>（亮灯至首个屏幕标记传输完成）。短横线表示未采到数据。这两项无法测量实际射频起发时间或整屏刷新时间。</p>
 <h3 id="display-key-2">显示（按键 2）</h3>
+<p>支持局部刷新的彩屏在双守时优先更新所选信道的 A/B 标记。红色标记跟随电台进入发射状态，松开后随状态恢复。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -712,13 +714,20 @@
 </ul>
 <p>开发者通过调试链路更改它们（<code>tools/rfoundry_debug.py radio set ...</code>、<code>data settings ...</code>、<code>data ip-settings ...</code>、<code>snmp ...</code>）。电台会保留它们。漫游测量和信标设置在<strong>工具 &gt; 漫游</strong>中（<a href="09-dmr.html#roaming">DMR</a>）。</p>
 <p>没有设置菜单的构建（<code>CONFIG_UI_SETTINGS=n</code>）改为显示“请用 <abbr class="gl" tabindex="0" title="A free, open source codeplug editor for DMR radios." data-more="04-programming.html">qdmr</abbr> 设置”，并保留已存值。</p>
+<h3 id="signaling-tones">标准主页</h3>
+<p>未启用 <code>CONFIG_UI_LARGE_TEXT</code> 的固件不显示“大字体”选项。此前保存的大字模式设置会使用标准主页，保留频率、功率等参数；中文信道名的大号字体仍然可用。工具仅在固件支持 USB 网络接口时显示 USB 网络，其他工具的数字快捷键保持原编号。</p>
+<h3 id="factory-reset">上传音效</h3>
+<p>网页工具新增开机音、发射起始音和尾音，分别最长 3 秒、0.2 秒和 0.8 秒。可选内置合成音效，或上传浏览器能解码的音频，裁剪后对照原音与电台格式试听，再连接支持的新固件写入。音频在浏览器本地处理。可下载电台音效备份，导入后选择对应音效恢复。恢复默认仅移除该音效，沿用电台原有提示。</p>
+<p>默认仅本机播放，录音随无线电发送目前支持 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr>。其他制式的 PCM 发射注入尚未实现。发射起始音会占用选择的时长，建议选短音。PTT 会打断开机音。音频转换为 8 kHz 单声道，音乐的高频和立体声会减少，实际音量还受旋钮和扬声器影响。</p>
+<p>高亮颜色增加薄荷绿、草绿、天蓝、靛蓝、玫红、珊瑚、琥珀和银白。夜间主题仍固定为红色。</p>
+<p>已安装上传音效时，手台对应信令音行显示“网页音效”，在网页调整或恢复默认后可继续编辑原有音调序列。</p>
 
 		<nav class="prev-next"><a class="prev" href="16-battery-and-power.html">电池与供电</a><a class="next" href="18-moving-from-stock-md380.html">从原厂 MD-380 固件迁移</a></nav>
 		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/user/17-settings.md">查看本页源码</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="本页内容">
 		<p class="eyebrow">本页内容</p>
-		<ul><li class="l2"><a href="#changing-a-setting">更改设置</a></li><li class="l2"><a href="#reference">参考</a></li><li class="l3"><a href="#sound-key-1">声音（按键 1）</a></li><li class="l3"><a href="#display-key-2">显示（按键 2）</a></li><li class="l3"><a href="#boot-image-and-home-wallpaper">通话与收听（按键 3）</a></li><li class="l3"><a href="#talk--listen-key-3">加密（按键 4）</a></li><li class="l3"><a href="#privacy-key-4">位置（按键 5）</a></li><li class="l3"><a href="#location-key-5">连接（按键 6）</a></li><li class="l3"><a href="#position">电源（按键 7）</a></li><li class="l3"><a href="#connections-key-6">按键（按键 8）</a></li><li class="l3"><a href="#power-saving-key-7">我的电台（按键 9）</a></li><li class="l3"><a href="#keys-key-8">高级（按键 0）</a></li><li class="l2"><a href="#key-lock-key-9">恢复出厂设置</a></li><li class="l2"><a href="#my-radio-key-0">崩溃日志</a></li><li class="l2"><a href="#advanced-last-row">没有菜单的设置</a></li></ul>
+		<ul><li class="l2"><a href="#changing-a-setting">更改设置</a></li><li class="l2"><a href="#reference">参考</a></li><li class="l3"><a href="#sound-key-1">声音（按键 1）</a></li><li class="l3"><a href="#display-key-2">显示（按键 2）</a></li><li class="l3"><a href="#boot-image-and-home-wallpaper">通话与收听（按键 3）</a></li><li class="l3"><a href="#talk--listen-key-3">加密（按键 4）</a></li><li class="l3"><a href="#privacy-key-4">位置（按键 5）</a></li><li class="l3"><a href="#location-key-5">连接（按键 6）</a></li><li class="l3"><a href="#position">电源（按键 7）</a></li><li class="l3"><a href="#connections-key-6">按键（按键 8）</a></li><li class="l3"><a href="#power-saving-key-7">我的电台（按键 9）</a></li><li class="l3"><a href="#keys-key-8">高级（按键 0）</a></li><li class="l2"><a href="#key-lock-key-9">恢复出厂设置</a></li><li class="l2"><a href="#my-radio-key-0">崩溃日志</a></li><li class="l2"><a href="#advanced-last-row">没有菜单的设置</a></li><li class="l3"><a href="#signaling-tones">标准主页</a></li><li class="l3"><a href="#factory-reset">上传音效</a></li></ul>
 	</aside>
 </div>
 
@@ -728,10 +737,10 @@
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.3 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-08T16:50Z">2026-12-08 16:50 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.4 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:39Z">2026-12-14 13:39 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=d0d4c70cee"></script>
+<script type="module" src="../../../static/js/site.js?v=68bce71a71"></script>
 
 </body>
 </html>

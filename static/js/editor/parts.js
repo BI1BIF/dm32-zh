@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // The editor's optional parts. Each registers itself with extensions.js when imported.
 
-import "./csvpart.js?v=d0d4c70cee";
-import "./qdmrpart.js?v=d0d4c70cee";
-import "./chirppart.js?v=d0d4c70cee";
-import "./contactspart.js?v=d0d4c70cee";
+import "./csvpart.js?v=68bce71a71";
+import "./qdmrpart.js?v=68bce71a71";
+import "./chirppart.js?v=68bce71a71";
+import "./contactspart.js?v=68bce71a71";

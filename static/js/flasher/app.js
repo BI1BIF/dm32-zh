@@ -17,52 +17,52 @@
 // on its stock firmware (no hardware; for trying the flow), #sim=<board> for one that already runs RadioFoundry, #sim for the
 // first radio on stock firmware. The fake is built from the board's data.
 
-import { hex, sha256, toHex, fromHex, startsWith, sleep, crc32 } from "./bytes.js?v=d0d4c70cee";
-import { unzip } from "./zip.js?v=d0d4c70cee";
-import * as stockfw from "./stockfw.js?v=d0d4c70cee";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=d0d4c70cee";
-import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=d0d4c70cee";
-import { confirmNoCodec } from "./nocodec.js?v=d0d4c70cee";
-import { makePlan, KEEP, MERGE } from "./plan.js?v=d0d4c70cee";
-import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=d0d4c70cee";
-import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=d0d4c70cee";
-import { verify, segments, forDevBuild } from "./manifest.js?v=d0d4c70cee";
-import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=d0d4c70cee";
-import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=d0d4c70cee";
-import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=d0d4c70cee";
-import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=d0d4c70cee";
-import { Selection, dm32UpdateProfile, dm32ProfileRemoves } from "./select.js?v=d0d4c70cee";
-import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=d0d4c70cee";
-import { tooBig } from "./buildfit.js?v=d0d4c70cee";
-import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=d0d4c70cee";
-import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=d0d4c70cee";
-import { ARTWORK_PRESETS, loadPresetPixels, normalizeCallsign } from "./artwork-presets.js?v=d0d4c70cee";
-import { readBootKey } from "./bootkey.js?v=d0d4c70cee";
-import { codecSegments, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=d0d4c70cee";
-import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=d0d4c70cee";
-import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=d0d4c70cee";
-import { stepHistory } from "./stephistory.js?v=d0d4c70cee";
-import * as c7ui from "./c7000ui.js?v=d0d4c70cee";
-import { variantWarning, variantVerdict } from "./iapui.js?v=d0d4c70cee";
-import { groups as variantGroups } from "./variant.js?v=d0d4c70cee";
-import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=d0d4c70cee";
-import { APP_ENTRY } from "./iap.js?v=d0d4c70cee";
-import { slotBytes, locateCodec } from "./c7000.js?v=d0d4c70cee";
-import { Stub, StubError } from "./stub.js?v=d0d4c70cee";
-import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=d0d4c70cee";
-import { f4LoaderReader } from "./readers.js?v=d0d4c70cee";
-import * as openfw from "./openfw.js?v=d0d4c70cee";
-import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=d0d4c70cee";
-import * as diag from "../diag.js?v=d0d4c70cee";
-import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=d0d4c70cee";
-import * as adapter from "./adapter.js?v=d0d4c70cee";
-import * as crumbs from "./trail.js?v=d0d4c70cee";
-import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=d0d4c70cee";
-import { showBetaNotice } from "./beta.js?v=d0d4c70cee";
-import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=d0d4c70cee";
-import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=d0d4c70cee";
-import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=d0d4c70cee";
-import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=d0d4c70cee";
+import { hex, sha256, toHex, fromHex, startsWith, sleep, crc32 } from "./bytes.js?v=68bce71a71";
+import { unzip } from "./zip.js?v=68bce71a71";
+import * as stockfw from "./stockfw.js?v=68bce71a71";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, offerFile, logId, whyNot } from "./vendorfile.js?v=68bce71a71";
+import { pickProblem, errorProblem, vendorContext, supportedFiles, foldSupported, keepNote, nowFor, nowChoice, OFFER } from "./explain.js?v=68bce71a71";
+import { confirmNoCodec } from "./nocodec.js?v=68bce71a71";
+import { makePlan, KEEP, MERGE } from "./plan.js?v=68bce71a71";
+import { radioPicture, holdKeys, hasNoScreen } from "./radiotop.js?v=68bce71a71";
+import { validRef, refShort, defaultRef, firmwareName, betaLink } from "./version.js?v=68bce71a71";
+import { verify, segments, forDevBuild } from "./manifest.js?v=68bce71a71";
+import { Dfu, DfuError, NormalModeError, WebUsbTransport, checkKey, usbSupported } from "./dfu.js?v=68bce71a71";
+import { Link, LinkError, CableError, SerialStream, RFOUNDRY_USB, RFOUNDRY_NET, CABLES, probe, whyNoAnswer, noAnswerKey, serialSupported, serialApi, browserErrorKey, noDeviceChosen, knownRadioPort } from "./link.js?v=68bce71a71";
+import { readRadio, makeBundle, openBundle, bundleFolder, notBundle, bundleName, describeFirmware, CODEPLUG_SPAN } from "./backup.js?v=68bce71a71";
+import { targets, planInternal, planStock, codeplugSectors, writeCodeplug, codeplugLayout } from "./restore.js?v=68bce71a71";
+import { Selection, dm32UpdateProfile, dm32ProfileRemoves } from "./select.js?v=68bce71a71";
+import { codecPresent, decideCodec, DecisionError } from "./decide.js?v=68bce71a71";
+import { tooBig } from "./buildfit.js?v=68bce71a71";
+import { dm32Languages, packCode, startCode, startLanguage, setDm32Language } from "./langsuggest.js?v=68bce71a71";
+import { ART_WIDTH, ART_HEIGHT, drawArtworkPixels, loadArtworkPixels, withBootDefaults } from "./artwork.js?v=68bce71a71";
+import { ARTWORK_PRESETS, loadPresetPixels, normalizeCallsign } from "./artwork-presets.js?v=68bce71a71";
+import { readBootKey } from "./bootkey.js?v=68bce71a71";
+import { codecSegments, fullBackupCopies, getBlob, loadCodec, readCodec, saveCodec } from "./codecsave.js?v=68bce71a71";
+import { FakeRadio, simulation, randomBytes, rng } from "./fake.js?v=68bce71a71";
+import { t, tOr, num, LANG, ROOT, HOME, h, download, filePicker, progressBar, stopBars, logBox, notice, button, spinner, panel, localTime, partNames, barsRunning } from "./dom.js?v=68bce71a71";
+import { stepHistory } from "./stephistory.js?v=68bce71a71";
+import * as c7ui from "./c7000ui.js?v=68bce71a71";
+import { variantWarning, variantVerdict } from "./iapui.js?v=68bce71a71";
+import { groups as variantGroups } from "./variant.js?v=68bce71a71";
+import { FakeC7000, c7000Simulation, fakeC7000Options } from "./fakec7000.js?v=68bce71a71";
+import { APP_ENTRY } from "./iap.js?v=68bce71a71";
+import { slotBytes, locateCodec } from "./c7000.js?v=68bce71a71";
+import { Stub, StubError } from "./stub.js?v=68bce71a71";
+import { F4Stub, f4Image, registerShort, withCodec } from "./f4stub.js?v=68bce71a71";
+import { f4LoaderReader } from "./readers.js?v=68bce71a71";
+import * as openfw from "./openfw.js?v=68bce71a71";
+import { register, backendOf, bundleBackend, allBackends } from "./backends.js?v=68bce71a71";
+import * as diag from "../diag.js?v=68bce71a71";
+import { initReporting, reportLine, reportingActive, errorNotice, reportButton, setAdapter } from "../report.js?v=68bce71a71";
+import * as adapter from "./adapter.js?v=68bce71a71";
+import * as crumbs from "./trail.js?v=68bce71a71";
+import { missingApi, kitPanel, kitLine, supportNotices } from "./manual.js?v=68bce71a71";
+import { showBetaNotice } from "./beta.js?v=68bce71a71";
+import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=68bce71a71";
+import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=68bce71a71";
+import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=68bce71a71";
+import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=68bce71a71";
 
 // ---------------------------------------------------------------------------------------------------------------
 // strings and DOM
@@ -1075,7 +1075,7 @@ function updateView() {
 			S.forward(button(t("flash.update.go"), async () => {
 				if (!S.firmware?.prepared) await loadDm32Prepared(draw, S.dm32Profile);
 				if (S.firmware?.prepared) {
-					S.dm32AutoStart = { task: "update", firmware: S.firmware.image };
+					S.dm32AutoStart = { task: "update", firmware: S.firmware.image, storageConfirmed: true };
 					next();
 				}
 			}, { primary: true, disabled: !!backupPanel || (removesInstalled && !S.dm32ProfileConfirmed) }));
@@ -1162,7 +1162,7 @@ function updateView() {
 			if (!S.firmware && S.sim) await ensureFirmware();
 			if (!S.firmware && !S.sim) await requestBuild(draw);
 			if (S.firmware) {
-				if (S.radio.id === "dm32") S.dm32AutoStart = { task: "update", firmware: S.firmware.image };
+				if (S.radio.id === "dm32") S.dm32AutoStart = { task: "update", firmware: S.firmware.image, storageConfirmed: true };
 				next();
 			}
 		};
@@ -1246,7 +1246,7 @@ function selectRadio(r) {
 // install: the build (variant, a la carte)
 
 const enhancements = ["CJK_GLYPHS", "CJK_MENU_FONT", "CJK_RESOURCE", "UI_RESPONSIVE", "RTC_CLOCK",
-	"UI_HOME_IDENTITY", "UI_S_METER", "UI_SPECTRUM", "UI_ARTWORK", "FM_RX_PROFILE", "DV_TX", "SATELLITE_TLE",
+	"UI_HOME_IDENTITY", "UI_S_METER", "UI_SPECTRUM", "UI_ARTWORK", "CUSTOM_SOUNDS", "FM_RX_PROFILE", "DV_TX", "SATELLITE_TLE",
 	"DMR_TRUNK", "DMR_TRUNK_DISCOVERY", "APRS_RX", "APRS_POPUP", "APRS_RESOURCE", "RX_EXT", "STANDBY_LED"];
 
 function bootChoiceView(available, redraw) {
@@ -1340,6 +1340,7 @@ async function applyBootDefaults(fw) {
 
 function buildView() {
 	const sel = S.selection;
+	const autoDm32 = S.board.id === "dm32" && ["install", "update"].includes(S.task);
 	const wrap = h("div", { class: "flasher" });
 	const vtitle = (v) => (t(`variant.${v.id}.title`) !== `variant.${v.id}.title` ? t(`variant.${v.id}.title`) : v.title);
 	const gtitle = (g) => (t(`group.${slug(g)}`) !== `group.${slug(g)}` ? t(`group.${slug(g)}`) : g);
@@ -1371,8 +1372,8 @@ function buildView() {
 			}
 		}
 		if (S.firmware || S.sim) {
-			if (S.task === "install" && S.radio.id === "dm32" && S.firmware)
-				S.dm32AutoStart = { task: "install", firmware: S.firmware.image };
+			if (autoDm32 && S.firmware)
+				S.dm32AutoStart = { task: S.task, firmware: S.firmware.image, storageConfirmed: true };
 			next();
 		}
 	};
@@ -1478,7 +1479,7 @@ function buildView() {
 		const availablePrepared = preparedProfile === "default" ? S.data.site.artwork_base :
 			preparedProfile === "satellite" ? S.data.site.dm32_satellite?.path : null;
 		const recipe = sel.makeCommand(S.buildOptions);
-		forward(button(busy ? [spinner(), t("flash.nav.building")] : t(missing ? "flash.nav.choose" : S.task === "install" && S.board.id === "dm32" ? "flash.dm32.auto_start_button" : S.firmware || S.sim || (offline && (availablePrepared || S.board.id === "dm32")) ? `flash.nav.to_${stepsFor()[S.step + 1]}`
+		forward(button(busy ? [spinner(), t("flash.nav.building")] : t(missing ? "flash.nav.choose" : autoDm32 ? (S.task === "update" ? "flash.update.go" : "flash.dm32.auto_start_button") : S.firmware || S.sim || (offline && (availablePrepared || S.board.id === "dm32")) ? `flash.nav.to_${stepsFor()[S.step + 1]}`
 			: VERSION_REF ? "flash.nav.build_version" : "flash.nav.build", { what: missing?.title.toLowerCase(), ref: VERSION_REF && versionShort() }), go,
 			{ primary: true, disabled: busy || !!missing || (offline && !S.firmware && !availablePrepared) ||
 				(S.bootProfile.mode === "custom" && !S.bootProfile.pixels) }), summary);
@@ -1510,7 +1511,7 @@ function buildView() {
 				bootChoiceView(sel.on.has("UI_ARTWORK"), draw),
 				match ? null : h("h3", {}, t("flash.build.features_title")),
 				h("div", { class: "feature-groups" }, groups),
-				image, S.task === "install" && S.board.id === "dm32" ? notice(t("flash.dm32.auto_start_notice"), "warn") : null));
+				image, autoDm32 ? notice(t("flash.dm32.auto_start_notice"), "warn") : null));
 	};
 	draw();
 	// a redraw replaces the buttons: put the focus back on the one that was used
@@ -3034,6 +3035,23 @@ function restartView() {
 function bundleView() {
 	const status = h("div");
 	const vendor = S.radio && backend().vendorRestore;
+	const saved = h("div");
+	if (!S.radio || S.radio.id === "dm32") void fullBackupCopies().then((copies) => {
+		if (!copies.length) return;
+		const copyRows = copies.map(({ id, when, suffix }) => {
+			const getCopy = button(t("flash.restore.local_backup", { time: localTime(when), suffix }), async () => {
+				try {
+					const data = await getBlob(id);
+					if (!data) throw new Error(t("flash.restore.local_backup_missing"));
+					const bundle = await openBundle(data);
+					download(bundleName(bundle.meta), data, "application/zip");
+				} catch (e) { status.replaceChildren(failureNotice(e)); }
+			}, { quiet: true });
+			return h("li", {}, getCopy);
+		});
+		saved.replaceChildren(h("details", { class: "small" }, h("summary", {}, t("flash.restore.local_backups")),
+			h("ul", {}, copyRows)));
+	});
 	return panel(t("flash.restore.title"), h("p", {}, t(vendor ? "flash.restore.lead_or_file" : "flash.restore.lead", { radio: S.radio?.name })),
 		filePicker(t(vendor ? "flash.restore.pick_or_file" : "flash.restore.pick"), vendor ? ".zip,.bin" : ".zip", async (f) => {
 			try {
@@ -3054,7 +3072,7 @@ function bundleView() {
 			} catch (e) {
 				status.replaceChildren(failureNotice(e, vendor ? f : null));
 			}
-		}), status);
+		}), saved, status);
 }
 
 // A file that isn't a backup, picked before any radio was chosen (OPENDIGITALRADIO-12, -1S: a backup's unpacked files,

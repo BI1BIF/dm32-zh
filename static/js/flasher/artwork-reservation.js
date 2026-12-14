@@ -2,9 +2,9 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Plan a minimal reservation against a verified full data-flash backup, without modifying the radio.
 
-import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=d0d4c70cee";
-import { openBundle } from "./backup.js?v=d0d4c70cee";
-import { SECTOR, WINDOW } from "./stub.js?v=d0d4c70cee";
+import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=68bce71a71";
+import { openBundle } from "./backup.js?v=68bce71a71";
+import { SECTOR, WINDOW } from "./stub.js?v=68bce71a71";
 
 export const ARTWORK_BASE = 0xff0000, ARTWORK_AREA = 0x10000, ARTWORK_BANK = 8192;
 export const RESOURCE_BASE = 0xb00000, RESOURCE_BANK = 0x4a000, RESOURCE_AREA = 0x288000;
@@ -179,7 +179,7 @@ export function planArtworkReservation(backup, current, backupUid, radioUid) {
 }
 
 // io runs in the radio's exclusive loader session; no write occurs until confirm accepts the concrete bank list.
-export async function reserveArtworkBanks(io, file, confirm) {
+export async function reserveArtworkBanks(io, file, confirm, progress = () => {}) {
 	const uid = await io.uid();
 	const backup = await verifiedBackup(file, uid);
 	const current = await io.read(ARTWORK_BASE, ARTWORK_AREA);
@@ -198,6 +198,7 @@ export async function reserveArtworkBanks(io, file, confirm) {
 			if (actual.length !== 4096 || !actual.every((byte) => byte === 0xff))
 				throw new Error("artwork reservation did not verify; keep the backup for recovery");
 			erased.push(bank + offset);
+			progress(erased.length, plan.reserve.length * 2);
 		}
 	}
 	return { cancelled: false, erased };
