@@ -2,9 +2,9 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Plan a minimal reservation against a verified full data-flash backup, without modifying the radio.
 
-import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=0a0796a99b";
-import { openBundle } from "./backup.js?v=0a0796a99b";
-import { SECTOR, WINDOW } from "./stub.js?v=0a0796a99b";
+import { crc32, equal, startsWith, toHex, u16le, u32le } from "./bytes.js?v=e1b05396c8";
+import { openBundle } from "./backup.js?v=e1b05396c8";
+import { SECTOR, WINDOW } from "./stub.js?v=e1b05396c8";
 
 export const ARTWORK_BASE = 0xff0000, ARTWORK_AREA = 0x10000, ARTWORK_BANK = 8192;
 export const RESOURCE_BASE = 0xb00000, RESOURCE_BANK = 0x4a000, RESOURCE_AREA = 0x288000;
@@ -124,6 +124,95 @@ async function flashStubIO(stub, base, area) {
 
 export const artworkStubIO = (stub) => flashStubIO(stub, ARTWORK_BASE, ARTWORK_AREA);
 export const resourceStubIO = (stub) => flashStubIO(stub, RESOURCE_BASE, RESOURCE_AREA);
+
+export const SOUND_BASE = 0xec0000, SOUND_AREA = 0x30000, SOUND_BANK = 0x8000;
+export const soundStubIO = (stub) => flashStubIO(stub, SOUND_BASE, SOUND_AREA);
+export function classifySoundBanks(current) {
+	if (!(current instanceof Uint8Array) || current.length !== SOUND_AREA)
+		throw new Error("the complete sound area is required");
+	return Array.from({ length: 6 }, (_, i) => {
+		const data = current.subarray(i * SOUND_BANK, (i + 1) * SOUND_BANK);
+		return data.every((v) => v === 0xff) ? "blank" :
+			u32le(data, 0) === OWNER || u32le(data, SOUND_BANK - 4) === OWNER ? "owned" : "unknown";
+	});
+}
+export function soundBanksToReserve(current) {
+	return classifySoundBanks(current).flatMap((kind, i) => kind === "unknown" ? [SOUND_BASE + i * SOUND_BANK] : []);
+}
+// Ordinary updates compare short sector checksums, then only the ownership sectors of nonblank banks.
+// A write still checks every unknown byte in firmware; a CRC collision cannot authorize erasing it here.
+export async function inspectSoundBanks(io) {
+	if (!io.checksums) return classifySoundBanks(await io.read(SOUND_BASE, SOUND_AREA));
+	const checks = await io.checksums(SOUND_BASE, SOUND_AREA);
+	if (checks.length !== SOUND_AREA / SECTOR || checks.some(c => !Number.isInteger(c) || c < 0 || c > 0xffffffff))
+		throw new Error("incomplete sound sector checksums");
+	const blank = crc32(new Uint8Array(SECTOR).fill(0xff)), banks = [];
+	for (let i = 0; i < 6; i++) {
+		if (checks.slice(i * 8, i * 8 + 8).every(c => c === blank)) { banks.push("blank"); continue; }
+		const addr = SOUND_BASE + i * SOUND_BANK;
+		const head = await io.read(addr, SECTOR), tail = await io.read(addr + SOUND_BANK - SECTOR, SECTOR);
+		if (head.length !== SECTOR || tail.length !== SECTOR) throw new Error("short sound ownership read");
+		banks.push(u32le(head, 0) === OWNER || u32le(tail, SECTOR - 4) === OWNER ? "owned" : "unknown");
+	}
+	return banks;
+}
+export async function planFromSoundBackup(file, current, uid) {
+	const backup = await verifiedBackup(file, uid);
+	if (!equal(backup.data.subarray(SOUND_BASE, SOUND_BASE + SOUND_AREA), current))
+		throw new Error("the sound area changed after the backup");
+	return { reserve: soundBanksToReserve(current) };
+}
+
+// Unknown data is released only after a full, checksummed same-radio backup and concrete consent.
+export async function reserveSoundBanks(io, file, confirm, progress = () => {}, current = () => true) {
+	const uid = await io.uid(), backup = await verifiedBackup(file, uid);
+	const before = await io.read(SOUND_BASE, SOUND_AREA);
+	if (!equal(backup.data.subarray(SOUND_BASE, SOUND_BASE + SOUND_AREA), before))
+		throw new Error("the sound area changed after the backup");
+	const banks = soundBanksToReserve(before);
+	if (!banks.length) return { cancelled: false, erased: [] };
+	if (!current() || await confirm([...banks]) !== true) return { cancelled: true, erased: [] };
+	if (!current() || await io.uid() !== backup.uid || !equal(await io.read(SOUND_BASE, SOUND_AREA), before))
+		throw new Error("radio or sound area changed after confirmation");
+	const erased = [];
+	for (const bank of banks) {
+		for (let off = 0; off < SOUND_BANK; off += SECTOR) {
+			const addr = bank + off;
+			if (!current() || await io.uid() !== backup.uid ||
+			    !equal(await io.read(addr, SECTOR), backup.data.subarray(addr, addr + SECTOR)))
+				throw new Error("radio or sound sector changed before preparation");
+			await io.erase(addr);
+			const erasedBytes = await io.read(addr, SECTOR);
+			if (erasedBytes.length !== SECTOR || !erasedBytes.every((v) => v === 0xff))
+				throw new Error("sound preparation readback failed; keep the backup");
+			erased.push(addr); progress(erased.length, banks.length * SOUND_BANK / SECTOR);
+		}
+	}
+	return { cancelled: false, erased };
+}
+
+// A partial erase can be restored, but a subsequently uploaded owned bank is never overwritten.
+export async function restoreSoundBanks(io, file, confirm, progress = () => {}, current = () => true) {
+	const backup = await verifiedBackup(file, await io.uid());
+	const original = backup.data.subarray(SOUND_BASE, SOUND_BASE + SOUND_AREA);
+	const banks = soundBanksToReserve(original);
+	if (!current() || await confirm([...banks]) !== true) return { cancelled: true, restored: [] };
+	const restored = [];
+	for (const bank of banks) {
+		const now = await io.read(bank, SOUND_BANK), old = backup.data.subarray(bank, bank + SOUND_BANK);
+		if (classifySoundBanks(await io.read(SOUND_BASE, SOUND_AREA))[(bank - SOUND_BASE) / SOUND_BANK] === "owned" ||
+		    now.some((v, i) => (v | old[i]) !== v))
+			throw new Error("sound bank contains newer data; refusing restore");
+		for (let off = 0; off < SOUND_BANK; off += SECTOR) {
+			const addr = bank + off, bytes = backup.data.subarray(addr, addr + SECTOR);
+			if (!current() || await io.uid() !== backup.uid) throw new Error("radio changed before restore");
+			await io.write(addr, bytes);
+			if (!equal(await io.read(addr, SECTOR), bytes)) throw new Error("sound restore verification failed");
+			restored.push(addr); progress(restored.length, banks.length * SOUND_BANK / SECTOR);
+		}
+	}
+	return { cancelled: false, restored };
+}
 
 // Re-open the file selected from disk: openBundle checks the checksum of every part before returning it.
 async function verifiedBackup(file, radioUid) {

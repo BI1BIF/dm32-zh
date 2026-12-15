@@ -15,32 +15,33 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=0a0796a99b";
-import { crc32, hex, sha256, sleep } from "./bytes.js?v=0a0796a99b";
-import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=0a0796a99b";
-import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, SECTOR, hasRomFlag } from "./stub.js?v=0a0796a99b";
-import * as c7 from "./c7000.js?v=0a0796a99b";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=0a0796a99b";
-import { pickProblem } from "./explain.js?v=0a0796a99b";
-import { upgradeSlot } from "./c7000v1.js?v=0a0796a99b";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=0a0796a99b";
-import { putBlob, getBlob, keepFullBackup } from "./codecsave.js?v=0a0796a99b";
-import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=0a0796a99b";
+import { h, t, HOME, ROOT, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=e1b05396c8";
+import { crc32, hex, sha256, sleep } from "./bytes.js?v=e1b05396c8";
+import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts, CABLES } from "./link.js?v=e1b05396c8";
+import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, SECTOR, hasRomFlag } from "./stub.js?v=e1b05396c8";
+import * as c7 from "./c7000.js?v=e1b05396c8";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=e1b05396c8";
+import { pickProblem } from "./explain.js?v=e1b05396c8";
+import { upgradeSlot } from "./c7000v1.js?v=e1b05396c8";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=e1b05396c8";
+import { putBlob, getBlob, keepFullBackup } from "./codecsave.js?v=e1b05396c8";
+import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=e1b05396c8";
 import { ARTWORK_BASE, ARTWORK_AREA, artworkDataUid, artworkStubIO, classifyArtworkBanks, artworkBanksToReserve, planFromArtworkBackup, reserveArtworkBanks, restoreArtworkBanks,
+	SOUND_BASE, SOUND_AREA, SOUND_BANK, soundStubIO, soundBanksToReserve, inspectSoundBanks, planFromSoundBackup, reserveSoundBanks, restoreSoundBanks,
 	RESOURCE_BASE, RESOURCE_AREA, RESOURCE_IMAGE_OLD_SIZE, RESOURCE_IMAGE_SIZE, CHECKED_RESOURCE_IMAGE_SIZE,
 	resourceStubIO, planFromResourceBackup, validateResourceImage, installResourceImage, restoreResourceSectors,
-	paddedResourceImage, resourceChecksumTable, resourceChanges, planResourceUpdate, writeResourceUpdate } from "./artwork-reservation.js?v=0a0796a99b";
-import { register } from "./backends.js?v=0a0796a99b";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=0a0796a99b";
-import { confirmNoCodec } from "./nocodec.js?v=0a0796a99b";
-import { versionText, writable } from "./variant.js?v=0a0796a99b";
-import { Usmart, stockVersion, stockName } from "./usmart.js?v=0a0796a99b";
-import { Iap, checkInstallImage } from "./iap.js?v=0a0796a99b";
-import { BfLoader } from "./bfloader.js?v=0a0796a99b";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=0a0796a99b";
-import * as diag from "../diag.js?v=0a0796a99b";
-import { fromSerialInfo, isCh340 } from "./adapter.js?v=0a0796a99b";
-import * as crumbs from "./trail.js?v=0a0796a99b";
+	paddedResourceImage, resourceChecksumTable, resourceChanges, planResourceUpdate, writeResourceUpdate } from "./artwork-reservation.js?v=e1b05396c8";
+import { register } from "./backends.js?v=e1b05396c8";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=e1b05396c8";
+import { confirmNoCodec } from "./nocodec.js?v=e1b05396c8";
+import { versionText, writable } from "./variant.js?v=e1b05396c8";
+import { Usmart, stockVersion, stockName } from "./usmart.js?v=e1b05396c8";
+import { Iap, checkInstallImage } from "./iap.js?v=e1b05396c8";
+import { BfLoader } from "./bfloader.js?v=e1b05396c8";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=e1b05396c8";
+import * as diag from "../diag.js?v=e1b05396c8";
+import { fromSerialInfo, isCh340 } from "./adapter.js?v=e1b05396c8";
+import * as crumbs from "./trail.js?v=e1b05396c8";
 
 const CH340 = 0x1A86;
 const ROM_WAIT = 180000;		// how long the page listens for the boot ROM per try
@@ -147,6 +148,7 @@ export async function dropC7() {
 	c.stub = null;
 	c.artworkReserve = null;
 	c.artworkReady = false;
+	c.soundReady = false; c.soundPanel = null; c.soundAutoBackup = false;
 	c.artworkBackupUid = null;
 	c.artworkProgramUid = null;
 	c.artworkBackupFile = null;
@@ -961,6 +963,7 @@ export function checkView() {
 	const prog = progressBar({ stay: false });
 	const status = h("div");
 	const artworkStatus = h("div");
+	const soundStatus = h("div");
 	const artworkPrompt = h("div", { class: "flash-artwork-prompt", "aria-live": "polite" });
 	const resourceStatus = h("div", { "aria-live": "polite" });
 	const resourceConfirm = h("div", { "aria-live": "polite" });
@@ -1013,7 +1016,7 @@ export function checkView() {
 			oneClick ? notice(t("flash.c7.check.install_all_text"), "warn") : null,
 			firstInstall && !viaIap() && !S().radio.flash.stock_download ? h("div", { class: "notice action" }, h("p", {}, h("b", {}, t("flash.c7.check.only_copy"))), h("p", {}, t("flash.c7.check.only_copy_text"))) : null,
 			skip, checkingLayout ? null : options,
-			checks, stopRead, status, artworkStatus, resourceStatus, cableBanner());
+			checks, stopRead, status, artworkStatus, soundStatus, resourceStatus, cableBanner());
 	out.append(panel(t("flash.c7.check.title"), flow?.el, h("div", { class: flow ? "c7-grid flash-transfer-grid" : "c7-grid" },
 		flow ? h("div", { class: "flash-transfer-checks" }, artworkPrompt, checkDetails) : checkDetails,
 		flow ? flashLog(c.log) : null, top.el)));
@@ -1286,7 +1289,7 @@ export function checkView() {
 			flow ? null : h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
 		const resourceRequired = dm32Flow && supportsResources(S().firmware?.image) && (!keepLayout || c.resourceNeedsUpdate);
 		const resourceReady = c.resourcePlan?.firmware === S().firmware?.image;
-		const imageReady = (!resourceRequired || resourceReady) && await artworkGate();
+		const imageReady = (!resourceRequired || resourceReady) && await artworkGate() && soundGate();
 		if (imageReady) flow?.set("inspect", "ok");
 		resourcePanel();
 		forward(button(t("flash.nav.to_write"), () => { if (!c.reading) ctx.next(); },
@@ -1418,6 +1421,24 @@ export function checkView() {
 	}
 
 
+
+	function soundGate() {
+		if (boardId() !== "dm32" || !supportsSounds(S().firmware?.image) || c.soundReady) return true;
+		if (!c.stub) { fill(soundStatus, errorNotice(t("flash.artwork_reserve.no_loader"))); return false; }
+		if (!c.soundPanel) {
+			let phase;
+			c.soundPanel = soundPreparationPanel(c, {
+				target: S().firmware.image,
+				after: () => ctx.render(),
+				track: (kind, d, n, label) => {
+					if (phase !== kind) { flow?.work(kind, label); phase = kind; }
+					track(kind, d, n, label);
+				},
+			});
+		}
+		fill(soundStatus, c.soundPanel);
+		return false;
+	}
 
 	async function artworkGate() {
 		fill(artworkStatus);
@@ -1630,6 +1651,10 @@ export function supportsResources(image) {
 	return new TextDecoder("latin1").decode(image).includes("CJK_RESOURCE,APRS_RESOURCE,");
 }
 
+export function supportsSounds(image) {
+	return image instanceof Uint8Array && new TextDecoder("latin1").decode(image).includes("CUSTOM_SOUNDS,");
+}
+
 function storageApproved(c) {
 	const { autoInstall: run } = c;
 	return S().c7 === c && run?.storageConfirmed === true && run.task === S().task &&
@@ -1659,7 +1684,7 @@ async function saveBundle() {
 	c.artworkBackupFile = meta.artwork_identity_verified ? backup : null;
 	c.keptFullBackup = null;
 	c.localBackupFailed = false;
-	if (storageApproved(c) && meta.artwork_identity_verified) {
+	if ((storageApproved(c) || S().prepareSounds) && meta.artwork_identity_verified) {
 		if (await keepFullBackup(meta.radio.chip.uid, bytes)) c.keptFullBackup = backup;
 		else {
 			c.localBackupFailed = true;
@@ -2146,6 +2171,113 @@ function untriedOffer(c) {
 // The backup is saved and the radio restarted: the task ends here, with the ways on (Update only for a radio that runs
 // RadioFoundry). The next task starts with a new session, as from the start page: its check step reads the radio again.
 // The backup's reads can't stand in for that one: they set no codec slot and keep no copy in this browser before a write
+function soundPreparationPanel(c, { target = null, after, track = null }) {
+	const stub = c.stub, step = S().step, task = S().task;
+	const current = () => S().c7 === c && c.stub === stub && S().step === step && S().task === task &&
+		(!target || S().firmware?.image === target);
+	const supported = () => target ? supportsSounds(target) :
+		String(c.rfoundry?.features || "").split(",").includes("CUSTOM_SOUNDS") || supportsSounds(c.progmem);
+	const box = h("section", { class: "notice action", "data-sound-migration": "" });
+	const state = h("p", { role: "status" }), actions = h("div", { class: "actions" }), prog = progressBar();
+	let file = c.soundBackupFile || c.artworkBackupFile, banks = [], working = false, checked = false;
+	const saved = h("input", { type: "checkbox", onchange: () => refresh() });
+	const ack = h("label", {}, saved, " ", t("flash.sound.saved"));
+	const update = (kind, d, n, label) => track ? track(kind, d, n, label) : prog.set(d, n, label);
+	const soundConsent = () => storageApproved(c) && t("flash.dm32.auto_start_notice").includes("0xEC0000");
+	const textReady = () => t("flash.sound.saved") !== "flash.sound.saved" && t("flash.sound.confirm_text") !== "flash.sound.confirm_text";
+	const automatic = () => soundConsent() && textReady() && file && file === c.keptFullBackup;
+	function refresh() {
+		backup.disabled = recheck.disabled = working; picker.querySelector("input").disabled = working;
+		prepare.disabled = working || !checked || !supported() || !textReady() || (!saved.checked && !automatic());
+		restore.disabled = working || !file || !saved.checked;
+		saved.disabled = working;
+	}
+	async function run(fn) {
+		if (!current() || working) return;
+		const finish = beginArtworkTransfer(c);
+		if (!finish) { if (!c.readDone) return; await c.readDone; if (current()) return run(fn); return; }
+		working = true; refresh(); await busy(true);
+		try { await quiet(c); await fn(); }
+		catch (e) {
+			checked = false;
+			state.textContent = t("flash.sound.failed", { error: ctx.errorText(e) });
+			flashLogEvent(c.log, state.textContent);
+			restore.hidden = !file;
+		} finally { finish(); working = false; refresh(); await busy(false); }
+	}
+	async function inspect() {
+		let ready = false;
+		await run(async () => {
+			state.textContent = t("flash.sound.checking");
+			const io = await soundStubIO(stub), uid = await io.uid();
+			const kinds = await inspectSoundBanks(io);
+			if (!current() || !uid || await io.uid() !== uid) throw new Error("radio identity changed");
+			banks = kinds.flatMap((kind, i) => kind === "unknown" ? [SOUND_BASE + i * SOUND_BANK] : []);
+			if (!supported() && (c.progmem || c.rfoundry)) throw new Error(t("flash.sound.unsupported"));
+			if (!banks.length && supported()) { ready = true; return; }
+			state.textContent = t("flash.sound.needed", { n: banks.length });
+			if (file) {
+				const bytes = await io.read(SOUND_BASE, SOUND_AREA, (d, n) => update("inspect", d, n, t("flash.sound.checking")));
+				const plan = await planFromSoundBackup(file.data, bytes, uid);
+				banks = plan.reserve; checked = true; c.soundBackupFile = file;
+				state.textContent = t("flash.sound.confirm_text", { ranges: banks.map(a =>
+					`0x${a.toString(16).toUpperCase()}–0x${(a + SOUND_BANK - 1).toString(16).toUpperCase()}`).join(", ") });
+			}
+		});
+		if (!current()) return;
+		if (ready) { c.soundReady = true; after(); }
+		else if (checked && automatic()) await prepare.click();
+		else if (!file && soundConsent() && !c.soundAutoBackup) { c.soundAutoBackup = true; backup.click(); }
+	}
+	const backup = button(t("flash.sound.backup"), async () => {
+		let done = false;
+		await run(async () => {
+			state.textContent = t("flash.sound.backing");
+			c.progmem = await readProgramBackup(c, stub, { progress: (d, n) => update("backup", d, n, t("flash.c7.check.progmem")) });
+			c.q128 = await readDataBackup(c, stub, { progress: (d, n) => update("backup", d, n, t("flash.c7.check.q128")) });
+			if (!current() || !c.artworkBackupUid || c.artworkBackupUid !== c.artworkProgramUid)
+				throw new Error("backup radio identity is not verified");
+			await readCalibration(c, prog);
+			c.analysis = await c7.analyze(c.progmem, C(), boardId());
+			await saveBundle(); file = c.artworkBackupFile;
+			if (!file) throw new Error("full backup was not saved");
+			done = true;
+		});
+		if (done && current()) await inspect();
+	}, { quiet: true });
+	const recheck = button(t("flash.c7.done.check"), inspect, { quiet: true });
+	const picker = filePicker(t("flash.artwork_reserve.pick"), ".zip", async f => { if (working || !current()) return; file = f; saved.checked = false; checked = false; await inspect(); });
+	const prepare = button(t("flash.sound.confirm"), async () => {
+		let done = false;
+		await run(async () => {
+			if (!file || !checked || !supported() || !textReady() || (!saved.checked && !automatic())) throw new Error("verified backup and consent required");
+			state.textContent = t("flash.sound.preparing");
+			const io = await soundStubIO(stub), expected = [...banks];
+			const result = await reserveSoundBanks(io, file.data, list => current() &&
+				(saved.checked || automatic()) && list.length === expected.length && list.every((a, i) => a === expected[i]),
+				(d, n) => update("inspect", d, n, t("flash.sound.preparing")), current);
+			if (result.cancelled || soundBanksToReserve(await io.read(SOUND_BASE, SOUND_AREA)).length)
+				throw new Error("sound preparation did not complete");
+			done = true;
+		});
+		if (done && current()) { c.soundReady = true; after(); }
+	}, { danger: true, disabled: true });
+	const restore = button(t("flash.sound.restore"), () => run(async () => {
+		if (!file || !saved.checked) throw new Error("verified backup and consent required");
+		await restoreSoundBanks(await soundStubIO(stub), file.data, banks => current() && saved.checked &&
+			globalThis.confirm(t("flash.sound.restore_confirm", { ranges: banks.map(a => `0x${a.toString(16).toUpperCase()}–0x${(a + SOUND_BANK - 1).toString(16).toUpperCase()}`).join(", ") })),
+			(d, n) => update("inspect", d, n, t("flash.sound.restore")), current);
+		state.textContent = t("flash.sound.restored"); checked = false;
+	}), { danger: true });
+	restore.hidden = true;
+	actions.append(backup, recheck, prepare, restore);
+	box.append(h("h3", {}, t("flash.sound.title")), state, prog.el,
+		h("p", { class: "small" }, t("flash.sound.recovery")), picker, ack, actions);
+	if (track) prog.el.hidden = true;
+	queueMicrotask(inspect);
+	return box;
+}
+
 function backupDoneView() {
 	const c = session();
 	const out = h("div", { class: "flasher" });
@@ -2171,6 +2303,17 @@ export function backupView() {
 	const out = h("div", { class: "flasher" });
 	if (!c.stub || c.stream?.lost) {
 		out.append(connectPanel(() => ctx.render()));
+		return out;
+	}
+	if (S().prepareSounds && boardId() === "dm32") {
+		if (c.soundReady) {
+			out.append(panel(t("flash.sound.title"), notice(t("flash.sound.ready"), "ok")));
+			S().forward(leaveLoaderButton(t("flash.sound.return"), () => { location.href = HOME + "sounds/index.html"; }));
+		} else {
+			if (!c.soundPanel) c.soundPanel = soundPreparationPanel(c, { after: () => ctx.render() });
+			out.append(panel(t("flash.sound.title"), c.soundPanel));
+			S().forward(leaveLoaderButton(t("flash.c7.leave")));
+		}
 		return out;
 	}
 	const top = radioTop(S().radio, { led: "wait", screen: screenNow() });

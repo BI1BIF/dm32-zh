@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
-import { CABLES, Link, RFOUNDRY_USB, SerialStream, serialApi, serialSupported, noDeviceChosen } from "./flasher/link.js?v=0a0796a99b";
-import { SoundLink, SOUND_LIMITS, SOUND_RATE, encodeSound, decodeSound, soundWav } from "./flasher/sound-profile.js?v=0a0796a99b";
-import { SOUND_PRESETS, soundPreset } from "./flasher/sound-presets.js?v=0a0796a99b";
+import { CABLES, Link, RFOUNDRY_USB, SerialStream, serialApi, serialSupported, noDeviceChosen } from "./flasher/link.js?v=e1b05396c8";
+import { SoundLink, soundFailureKey, SOUND_LIMITS, SOUND_RATE, encodeSound, decodeSound, soundWav } from "./flasher/sound-profile.js?v=e1b05396c8";
+import { SOUND_PRESETS, soundPreset } from "./flasher/sound-presets.js?v=e1b05396c8";
 
 const root = document.querySelector("[data-sounds]"), text = JSON.parse(root.querySelector("[data-sound-text]").textContent);
 const q = name => root.querySelector("[data-" + name + "]");
@@ -21,6 +21,7 @@ function render() {
 	q("connect").hidden = !!device; q("disconnect").hidden = !device;
 	q("connect").disabled = busy || !serialSupported(); q("disconnect").disabled = busy;
 	q("backup").disabled = busy || !device;
+	q("prepare").disabled = busy;
 	q("write").disabled = busy || preparing || !device || !drafts[event];
 	q("clear").disabled = busy || !device || !saved[event];
 	q("download").disabled = busy || preparing || !drafts[event];
@@ -166,7 +167,7 @@ for (const name of ["start", "duration", "level", "route"]) q(name).addEventList
 });
 async function run(operation) {
 	if (busy) return; busy = true; render();
-	try { await operation(); } catch (error) { if (!noDeviceChosen(error)) status(error.status === 3 ? t("radio_busy") : t("failed") + " " + (error.message || "")); }
+	try { await operation(); } catch (error) { if (!noDeviceChosen(error)) status(t(soundFailureKey(error)) + " " + (error.message || "")); }
 	finally { busy = false; render(); }
 }
 q("connect").addEventListener("click", () => run(async () => {
@@ -213,3 +214,9 @@ q("import").addEventListener("change", () => run(async () => {
 }));
 if (!serialSupported()) status(t("no_serial"));
 setPreview();
+
+q("prepare").addEventListener("click", () => run(async () => {
+	if (drafts.some(Boolean)) download("RadioFoundry-pending-sounds.json", profile(drafts));
+	generation++; await stream?.close(); stream = null; device = null;
+	location.href = new URL("../flash/index.html#prepare-sounds", location.href).href;
+}));

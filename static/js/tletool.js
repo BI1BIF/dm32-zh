@@ -4,12 +4,12 @@
 import {
 	CELESTRAK_AMATEUR, buildTleBundle, DEFAULT_SELECTED_IDS, MAX_SELECTED_PROFILES, filterFmSatellites,
 	parseTleCatalog, SATELLITES,
-} from "./satellite-tle.js?v=0a0796a99b";
-import { pushSatelliteBundle } from "./satellite-radio.js?v=0a0796a99b";
+} from "./satellite-tle.js?v=e1b05396c8";
+import { pushSatelliteBundle } from "./satellite-radio.js?v=e1b05396c8";
 import {
 	Link, SerialStream, RFOUNDRY_USB, CABLES, browserErrorKey, probe, serialApi, serialSupported,
-} from "./flasher/link.js?v=0a0796a99b";
-import { page } from "./i18n.js?v=0a0796a99b";
+} from "./flasher/link.js?v=e1b05396c8";
+import { page } from "./i18n.js?v=e1b05396c8";
 
 const { t } = page;
 const fileInput = document.getElementById("satellite-tle-file");

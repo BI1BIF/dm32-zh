@@ -5,9 +5,9 @@
 // import does; rows it can't hold are counted in the notes. The column layout is the one CHIRP's documentation shows for
 // its CSV files, not CHIRP's source.
 
-import { parse } from "./csv.js?v=0a0796a99b";
-import { LIMITS } from "./records.js?v=0a0796a99b";
-import { parseTone } from "./fields.js?v=0a0796a99b";
+import { parse } from "./csv.js?v=e1b05396c8";
+import { LIMITS } from "./records.js?v=e1b05396c8";
+import { parseTone } from "./fields.js?v=e1b05396c8";
 
 export class ChirpError extends Error {
 	constructor(code, params = {}) {

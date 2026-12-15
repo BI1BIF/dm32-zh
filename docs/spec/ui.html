@@ -12,7 +12,7 @@
 <meta property="og:description" content="Open-source multi-mode firmware for digital radios.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/docs/spec/ui.html">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=0a0796a99b">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=e1b05396c8">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="The radios RadioFoundry runs on, each showing a different screen.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/spec/ui.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/spec/ui.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/spec/ui.html">
-<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=0a0796a99b" type="image/jpeg">
-<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=0a0796a99b" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=0a0796a99b">
-<link rel="stylesheet" href="../../static/css/tokens.css?v=0a0796a99b">
-<link rel="stylesheet" href="../../static/css/site.css?v=0a0796a99b">
+<link rel="icon" href="../../static/img/bi1bif-avatar.jpg?v=e1b05396c8" type="image/jpeg">
+<link rel="icon" href="../../static/img/bi1bif-icon-32.png?v=e1b05396c8" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../static/img/bi1bif-touch-icon.png?v=e1b05396c8">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=e1b05396c8">
+<link rel="stylesheet" href="../../static/css/site.css?v=e1b05396c8">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../" data-home="../../" data-gl-more="More">
@@ -1637,15 +1637,20 @@ codeplug's <abbr class="gl" tabindex="0" title="How long after a call a repeater
 the window, Reply cancel or a new manual target end it.</li>
 </ul>
 <p><abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> builds offer <strong>Send APRS once</strong> in long side-key assignments. It queues the existing manual position request, preserves automatic beacon settings and respects the normal key lock and APRS transmit checks. The stored function is appended to preserve old assignments.</p>
+<h3 id="sound-sources">Sound sources</h3>
+<p>With custom sounds enabled, Settings &gt; Event sounds lists Startup, TX start, TX end and RX end. The first three open an event page with a persisted source selector: built-in, uploaded or off. Only built-in TX sources show Digital/FM output rows and Tone steps; uploaded sources show their output as a read-only summary on Edit on web. Off hides dependent controls. RX end retains its two output settings and tone sequence, without an uploaded source selector. These event groups are indexed by Find, but are not additional top-level Settings entries. Two bits per event in the appended sound_sources settings word select 0 uploaded (legacy default), 1 built-in or 2 off; invalid 3 reads built-in. Changing sources never modifies audio asset banks. A missing uploaded file falls back to existing built-in behavior. Built-in startup uses the existing short key pattern locally. Off suppresses the event at routing time, including its on-air copy. TX built-in sources keep the existing chain and output settings. Audio already playing completes normally unless PTT interrupts the boot cue.</p>
 <h3 id="additional-highlight-presets">Additional highlight presets</h3>
 <p>Highlight indices 0–7 retain their original meanings. Indices 8–15 add Mint, Lime, Sky, Indigo, Magenta, Coral, Amber and Silver. The former reserved byte at offset 407 stores extended indices, with 0 selecting the original three accent bits. Missing, zero or invalid extension values fall back to the old field. Selecting an original color clears the extension. Extended colors save Default in the old field for an older firmware. Color changes preserve the filled status bar, crash report and vocoder option bits in the same settings byte. Night remains red.</p>
+<h3 id="sound-area-preparation-on-the-web">Sound-area preparation on the web</h3>
+<p>The existing loader backup and reservation service inspects the board sound area before allowing an install to continue. Ordinary updates compare sector checksums and read only ownership sectors for nonblank banks. Unknown banks require a complete, checksummed program and data-flash backup tied to the connected chip UID. Preparation rechecks the UID and current bytes after consent and before each erase, then reads every erased sector back. Owned and blank banks remain unchanged. A stale or incomplete backup, lost session, changed UID, short read or failed readback stops the operation. Restore accepts the original unknown banks only and refuses a bank containing a newer owned upload.</p>
+<p>The sound tool offers a dedicated prepare route through the existing backup task. It makes no application or resource writes. Without initial installer storage consent and a saved browser backup, the user must acknowledge saving the ZIP and confirm the concrete address list. Failed audio operations retain their ARTWORK sub-operation, distinguishing prepare, block-write and commit refusals. No new firmware command or storage format is introduced.</p>
 
 		<nav class="prev-next"></nav>
 		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/spec/ui.md">View the source of this page</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="On this page">
 		<p class="eyebrow">On this page</p>
-		<ul><li class="l2"><a href="#1-layout">1. Layout</a></li><li class="l2"><a href="#2-screens-and-the-stack">2. Screens and the stack</a></li><li class="l3"><a href="#21-channel-editor">2.1 Channel editor</a></li><li class="l3"><a href="#22-zone-editor">2.2 Zone editor</a></li><li class="l3"><a href="#23-gps-screen">2.3 GPS screen</a></li><li class="l3"><a href="#24-contact-editor">2.4 Contact editor</a></li><li class="l3"><a href="#25-languages">2.5 Languages</a></li><li class="l2"><a href="#3-key-meanings">3. Key meanings</a></li><li class="l3"><a href="#31-key-assignment">3.1 Key assignment</a></li><li class="l2"><a href="#4-data-other-packages-own">4. Data other packages own</a></li><li class="l2"><a href="#5-build-switches">5. Build switches</a></li><li class="l2"><a href="#6-debug-link">6. Debug link</a></li><li class="l2"><a href="#7-host-simulator-and-tests">7. Host simulator and tests</a></li><li class="l2"><a href="#8-decisions-and-open-points">8. Decisions and open points</a></li><li class="l3"><a href="#additional-highlight-presets">Additional highlight presets</a></li></ul>
+		<ul><li class="l2"><a href="#1-layout">1. Layout</a></li><li class="l2"><a href="#2-screens-and-the-stack">2. Screens and the stack</a></li><li class="l3"><a href="#21-channel-editor">2.1 Channel editor</a></li><li class="l3"><a href="#22-zone-editor">2.2 Zone editor</a></li><li class="l3"><a href="#23-gps-screen">2.3 GPS screen</a></li><li class="l3"><a href="#24-contact-editor">2.4 Contact editor</a></li><li class="l3"><a href="#25-languages">2.5 Languages</a></li><li class="l2"><a href="#3-key-meanings">3. Key meanings</a></li><li class="l3"><a href="#31-key-assignment">3.1 Key assignment</a></li><li class="l2"><a href="#4-data-other-packages-own">4. Data other packages own</a></li><li class="l2"><a href="#5-build-switches">5. Build switches</a></li><li class="l2"><a href="#6-debug-link">6. Debug link</a></li><li class="l2"><a href="#7-host-simulator-and-tests">7. Host simulator and tests</a></li><li class="l2"><a href="#8-decisions-and-open-points">8. Decisions and open points</a></li><li class="l3"><a href="#sound-sources">Sound sources</a></li><li class="l3"><a href="#additional-highlight-presets">Additional highlight presets</a></li><li class="l3"><a href="#sound-area-preparation-on-the-web">Sound-area preparation on the web</a></li></ul>
 	</aside>
 </div>
 
@@ -1655,10 +1660,10 @@ the window, Reply cancel or a new manual target end it.</li>
 	<div class="wrap footer-row">
 		<p>RadioFoundry is MIT licensed · <a href="https://github.com/BI1BIF/dm32-zh">Source Code</a> · <a href="../../docs/index.html">DM32 Docs</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.4 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:55Z">2026-12-14 13:55 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.5 · <a href="../../index.html#changelog">Changelog</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-15T07:44Z">2026-12-15 07:44 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../static/js/site.js?v=0a0796a99b"></script>
+<script type="module" src="../../static/js/site.js?v=e1b05396c8"></script>
 
 </body>
 </html>

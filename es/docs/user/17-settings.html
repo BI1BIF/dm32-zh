@@ -12,7 +12,7 @@
 <meta property="og:description" content="Firmware multimodo de código abierto para radios digitales.">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/es/docs/user/17-settings.html">
 <meta property="og:locale" content="es_ES">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=0a0796a99b">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=e1b05396c8">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Las radios en las que funciona RadioFoundry, cada una con una pantalla distinta.">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/17-settings.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/17-settings.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/17-settings.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=0a0796a99b" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=0a0796a99b" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=0a0796a99b">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=0a0796a99b">
-<link rel="stylesheet" href="../../../static/css/site.css?v=0a0796a99b">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=e1b05396c8" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=e1b05396c8" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=e1b05396c8">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=e1b05396c8">
+<link rel="stylesheet" href="../../../static/css/site.css?v=e1b05396c8">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../es/" data-gl-more="Más">
@@ -1007,14 +1007,18 @@ values.</p>
 <h3 id="uploaded-sound-files">Uploaded sound files</h3>
 <p>The web tools include a sound page for startup (up to 3 seconds), <abbr class="gl" tabindex="0" title="Transmit." data-more="22-glossary.html#t-tx">transmit</abbr> start (0.2 seconds) and transmit end (0.8 seconds). Choose an original synthesized preset or local audio supported by the browser. Trim a longer source, compare the original and 8 kHz mono preview, then connect to compatible firmware to write the selected sound. Audio remains in your browser. Download the radio's sound backup before replacing its clips; import that profile to preview and restore them. Restore default removes only that slot's uploaded cue.</p>
 <p>The default output is the local speaker. Recorded on-air audio is supported over <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr> only. A start cue takes its selected time, so keep it short. PTT interrupts startup audio. Music loses stereo and frequencies above the radio's voice bandwidth. Knob position and the physical speaker affect the sound heard on the radio.</p>
-<p>While an uploaded start or end clip is installed, the corresponding handset signaling rows show Web audio and direct configuration to the web tool. Restoring the default clip makes the original chain settings editable again.</p>
+<p>Settings &gt; Event sounds offers Startup, TX start, TX end and <abbr class="gl" tabindex="0" title="Receive." data-more="22-glossary.html#t-rx">RX</abbr> end. Open an event to select Built-in, Uploaded or Off. Built-in transmit sounds show Digital/FM outputs and Tone steps. Uploaded sounds show their saved output and an Edit on web entry. Off hides those controls. RX end is the sound after reception, with its existing output settings and tone sequence. Changes persist across restarts and never erase the uploaded file. Uploaded sound uses the existing built-in behavior when no valid clip is installed. The built-in startup cue is a short local beep; transmit cues retain the existing signaling chain and output settings. Off suppresses only the selected event, not warning tones. Older settings retain the uploaded-clip preference. Restore default on the web page still deletes that slot; it is separate from switching sources on the handset.</p>
+<p>Event sounds do not set the <abbr class="gl" tabindex="0" title="Continuous tone coded squelch system: a sub-audible tone on FM that opens the squelch only for the right signal." data-more="22-glossary.html#t-ctcss">CTCSS</abbr>/DCS access tone for an FM repeater. Configure that transmit sub-audio and the repeater input frequency in the channel or <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr>. Turning an event sound off must leave both unchanged.</p>
+<h3 id="preparing-sound-storage-after-an-update">Preparing sound storage after an update</h3>
+<p>If Write is refused during preparation, choose <strong>Check and prepare sound storage</strong> in the sound tool. It uses the existing loader and full backup workflow. The page checks the whole sound area, preserves recognized sounds and skips empty banks. Unknown old data is released only after the complete program and data-flash backup has been verified against this radio. Save the ZIP and confirm the shown banks. Reboot and return to the sound tool to write the audio. Pending audio is downloaded as a separate JSON configuration before leaving; import it when you return. That JSON is not a full radio backup.</p>
+<p>The preparation task does not install firmware or change fonts, icons or images. If interrupted, keep the full ZIP and use <strong>Restore original sound-area data from this backup</strong>. The page refuses restoration over newer uploaded sound banks. A matching later update does not repeat this migration. An audio write can also be refused because of a read/write or commit failure; the page now names the failing stage instead of reporting every refusal as unsupported firmware.</p>
 </div>
 		<nav class="prev-next"><a class="prev" href="16-battery-and-power.html">Battery and Power</a><a class="next" href="18-moving-from-stock-md380.html">Moving from Stock MD-380 Firmware</a></nav>
 		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/user/17-settings.md">Ver el código fuente de esta página</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="En esta página">
 		<p class="eyebrow">En esta página</p>
-		<ul><li class="l2"><a href="#changing-a-setting">Changing a setting</a></li><li class="l2"><a href="#reference">Reference</a></li><li class="l3"><a href="#sound-key-1">Sound (key 1)</a></li><li class="l3"><a href="#display-key-2">Display (key 2)</a></li><li class="l3"><a href="#talk--listen-key-3">Talk &amp; listen (key 3)</a></li><li class="l3"><a href="#privacy-key-4">Privacy (key 4)</a></li><li class="l3"><a href="#location-key-5">Location (key 5)</a></li><li class="l3"><a href="#connections-key-6">Connections (key 6)</a></li><li class="l3"><a href="#power-saving-key-7">Power saving (key 7)</a></li><li class="l3"><a href="#keys-key-8">Keys (key 8)</a></li><li class="l3"><a href="#key-lock-key-9">Key lock (key 9)</a></li><li class="l3"><a href="#my-radio-key-0">My radio (key 0)</a></li><li class="l3"><a href="#advanced-last-row">Advanced (last row)</a></li><li class="l2"><a href="#signaling-tones">Signaling tones</a></li><li class="l2"><a href="#factory-reset">Factory reset</a></li><li class="l2"><a href="#crash-log">Crash log</a></li><li class="l2"><a href="#settings-without-a-menu">Settings without a menu</a></li><li class="l3"><a href="#uploaded-sound-files">Uploaded sound files</a></li></ul>
+		<ul><li class="l2"><a href="#changing-a-setting">Changing a setting</a></li><li class="l2"><a href="#reference">Reference</a></li><li class="l3"><a href="#sound-key-1">Sound (key 1)</a></li><li class="l3"><a href="#display-key-2">Display (key 2)</a></li><li class="l3"><a href="#talk--listen-key-3">Talk &amp; listen (key 3)</a></li><li class="l3"><a href="#privacy-key-4">Privacy (key 4)</a></li><li class="l3"><a href="#location-key-5">Location (key 5)</a></li><li class="l3"><a href="#connections-key-6">Connections (key 6)</a></li><li class="l3"><a href="#power-saving-key-7">Power saving (key 7)</a></li><li class="l3"><a href="#keys-key-8">Keys (key 8)</a></li><li class="l3"><a href="#key-lock-key-9">Key lock (key 9)</a></li><li class="l3"><a href="#my-radio-key-0">My radio (key 0)</a></li><li class="l3"><a href="#advanced-last-row">Advanced (last row)</a></li><li class="l2"><a href="#signaling-tones">Signaling tones</a></li><li class="l2"><a href="#factory-reset">Factory reset</a></li><li class="l2"><a href="#crash-log">Crash log</a></li><li class="l2"><a href="#settings-without-a-menu">Settings without a menu</a></li><li class="l3"><a href="#uploaded-sound-files">Uploaded sound files</a></li><li class="l3"><a href="#preparing-sound-storage-after-an-update">Preparing sound storage after an update</a></li></ul>
 	</aside>
 </div>
 
@@ -1024,10 +1028,10 @@ values.</p>
 	<div class="wrap footer-row">
 		<p>RadioFoundry tiene licencia MIT · <a href="https://github.com/BI1BIF/dm32-zh">Código fuente</a> · <a href="../../../es/docs/index.html">Documentación DM32</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">Firmware beta 0.1.4 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:55Z">2026-12-14 13:55 UTC</time></p>
+		<p class="build-stamp">Firmware beta 0.1.5 · <a href="../../../es/index.html#changelog">Registro de cambios</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-15T07:44Z">2026-12-15 07:44 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=0a0796a99b"></script>
+<script type="module" src="../../../static/js/site.js?v=e1b05396c8"></script>
 
 </body>
 </html>

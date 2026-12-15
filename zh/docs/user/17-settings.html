@@ -12,7 +12,7 @@
 <meta property="og:description" content="适用于数字电台的开源多模固件。">
 <meta property="og:url" content="https://bi1bif.github.io/dm32-zh/zh/docs/user/17-settings.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=0a0796a99b">
+<meta property="og:image" content="https://bi1bif.github.io/dm32-zh/static/img/social.png?v=e1b05396c8">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="运行 RadioFoundry 的各款电台，每台显示不同的屏幕。">
@@ -23,11 +23,11 @@
 <link rel="alternate" hreflang="it" href="https://bi1bif.github.io/dm32-zh/it/docs/user/17-settings.html">
 <link rel="alternate" hreflang="zh" href="https://bi1bif.github.io/dm32-zh/zh/docs/user/17-settings.html">
 <link rel="alternate" hreflang="x-default" href="https://bi1bif.github.io/dm32-zh/docs/user/17-settings.html">
-<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=0a0796a99b" type="image/jpeg">
-<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=0a0796a99b" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=0a0796a99b">
-<link rel="stylesheet" href="../../../static/css/tokens.css?v=0a0796a99b">
-<link rel="stylesheet" href="../../../static/css/site.css?v=0a0796a99b">
+<link rel="icon" href="../../../static/img/bi1bif-avatar.jpg?v=e1b05396c8" type="image/jpeg">
+<link rel="icon" href="../../../static/img/bi1bif-icon-32.png?v=e1b05396c8" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../static/img/bi1bif-touch-icon.png?v=e1b05396c8">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=e1b05396c8">
+<link rel="stylesheet" href="../../../static/css/site.css?v=e1b05396c8">
 <script>document.documentElement.dataset.theme="dark";try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="page-doc" data-root="../../../" data-home="../../../zh/" data-gl-more="更多">
@@ -720,14 +720,18 @@
 <p>网页工具新增开机音、发射起始音和尾音，分别最长 3 秒、0.2 秒和 0.8 秒。可选内置合成音效，或上传浏览器能解码的音频，裁剪后对照原音与电台格式试听，再连接支持的新固件写入。音频在浏览器本地处理。可下载电台音效备份，导入后选择对应音效恢复。恢复默认仅移除该音效，沿用电台原有提示。</p>
 <p>默认仅本机播放，录音随无线电发送目前支持 <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="22-glossary.html#t-dmr">DMR</abbr>。其他制式的 PCM 发射注入尚未实现。发射起始音会占用选择的时长，建议选短音。PTT 会打断开机音。音频转换为 8 kHz 单声道，音乐的高频和立体声会减少，实际音量还受旋钮和扬声器影响。</p>
 <p>高亮颜色增加薄荷绿、草绿、天蓝、靛蓝、玫红、珊瑚、琥珀和银白。夜间主题仍固定为红色。</p>
-<p>已安装上传音效时，手台对应信令音行显示“网页音效”，在网页调整或恢复默认后可继续编辑原有音调序列。</p>
+<p>设置 → 事件音效按开机音、发射起始音、发射尾音、接收结束音分组。进入前三组可分别选择“内置音效 / 上传音效 / 关闭”，重启后保留选择。切换不会删除上传文件；切回上传音效即可再次使用。内置开机音为短提示音，发射音沿用原信令音序列和播放位置设置。“关闭”只关闭对应事件，不关闭告警。网页“恢复默认”仍会删除对应上传文件，与手台切换来源不同。</p>
+<p>事件音效中，内置音效才显示数字/模拟模式的播放位置和内置音调；上传音效显示保存的播放位置，通过网页调整；关闭后隐藏无效项。接收结束音表示接收通话结束后的提示，不是发射尾音。这里的音效开关不会关闭中继使用的 <abbr class="gl" tabindex="0" title="Continuous tone coded squelch system: a sub-audible tone on FM that opens the squelch only for the right signal." data-more="22-glossary.html#t-ctcss">CTCSS</abbr>/DCS 发射亚音；上行频率和发射亚音应在信道或 <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="22-glossary.html#t-vfo">VFO</abbr> 中设置。</p>
+<h3 id="crash-log">更新后的音效区准备</h3>
+<p>如果写入音效时提示“拒绝准备音效区”，可点击音效工具中的“检查并准备音效区”。网页复用现有加载器和完整备份流程，核对电台身份，保留已识别音效并跳过空白存储块。遇到未知旧数据，先完成程序和全部数据存储的核验备份，再确认整理具体地址。请保存 ZIP；准备完成后重启并返回音效页写入。离开前会下载待写入音效的 JSON 配置，返回后可导入；此 JSON 不等于完整电台备份。</p>
+<p>此准备任务不刷固件，也不改动字库、图标和图片。整理中断时，用完整 ZIP 恢复音效区原数据；网页会拒绝覆盖后来上传的新音效。后续已准备好的区域不重复迁移。读写或提交失败也可能导致音效命令被拒绝，网页会显示失败阶段，不再把所有情况笼统说成固件不支持。</p>
 
 		<nav class="prev-next"><a class="prev" href="16-battery-and-power.html">电池与供电</a><a class="next" href="18-moving-from-stock-md380.html">从原厂 MD-380 固件迁移</a></nav>
 		<p class="muted small"><a href="https://github.com/BI1BIF/dm32-zh/blob/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac/docs/user/17-settings.md">查看本页源码</a></p>
 	</article>
 	<aside class="doc-toc" aria-label="本页内容">
 		<p class="eyebrow">本页内容</p>
-		<ul><li class="l2"><a href="#changing-a-setting">更改设置</a></li><li class="l2"><a href="#reference">参考</a></li><li class="l3"><a href="#sound-key-1">声音（按键 1）</a></li><li class="l3"><a href="#display-key-2">显示（按键 2）</a></li><li class="l3"><a href="#boot-image-and-home-wallpaper">通话与收听（按键 3）</a></li><li class="l3"><a href="#talk--listen-key-3">加密（按键 4）</a></li><li class="l3"><a href="#privacy-key-4">位置（按键 5）</a></li><li class="l3"><a href="#location-key-5">连接（按键 6）</a></li><li class="l3"><a href="#position">电源（按键 7）</a></li><li class="l3"><a href="#connections-key-6">按键（按键 8）</a></li><li class="l3"><a href="#power-saving-key-7">我的电台（按键 9）</a></li><li class="l3"><a href="#keys-key-8">高级（按键 0）</a></li><li class="l2"><a href="#key-lock-key-9">恢复出厂设置</a></li><li class="l2"><a href="#my-radio-key-0">崩溃日志</a></li><li class="l2"><a href="#advanced-last-row">没有菜单的设置</a></li><li class="l3"><a href="#signaling-tones">标准主页</a></li><li class="l3"><a href="#factory-reset">上传音效</a></li></ul>
+		<ul><li class="l2"><a href="#changing-a-setting">更改设置</a></li><li class="l2"><a href="#reference">参考</a></li><li class="l3"><a href="#sound-key-1">声音（按键 1）</a></li><li class="l3"><a href="#display-key-2">显示（按键 2）</a></li><li class="l3"><a href="#boot-image-and-home-wallpaper">通话与收听（按键 3）</a></li><li class="l3"><a href="#talk--listen-key-3">加密（按键 4）</a></li><li class="l3"><a href="#privacy-key-4">位置（按键 5）</a></li><li class="l3"><a href="#location-key-5">连接（按键 6）</a></li><li class="l3"><a href="#position">电源（按键 7）</a></li><li class="l3"><a href="#connections-key-6">按键（按键 8）</a></li><li class="l3"><a href="#power-saving-key-7">我的电台（按键 9）</a></li><li class="l3"><a href="#keys-key-8">高级（按键 0）</a></li><li class="l2"><a href="#key-lock-key-9">恢复出厂设置</a></li><li class="l2"><a href="#my-radio-key-0">崩溃日志</a></li><li class="l2"><a href="#advanced-last-row">没有菜单的设置</a></li><li class="l3"><a href="#signaling-tones">标准主页</a></li><li class="l3"><a href="#factory-reset">上传音效</a></li><li class="l3"><a href="#crash-log">更新后的音效区准备</a></li></ul>
 	</aside>
 </div>
 
@@ -737,10 +741,10 @@
 	<div class="wrap footer-row">
 		<p>RadioFoundry 采用 MIT 许可证 · <a href="https://github.com/BI1BIF/dm32-zh">源代码</a> · <a href="../../../zh/docs/index.html">DM32 文档</a></p>
 		<p><a href="https://github.com/RadioFoundry/RadioFoundry">RadioFoundry</a> · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">NXDN-P25-DM32 · XE1POC</a></p>
-		<p class="build-stamp">固件 beta 0.1.4 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-14T13:55Z">2026-12-14 13:55 UTC</time></p>
+		<p class="build-stamp">固件 beta 0.1.5 · <a href="../../../zh/index.html#changelog">更新日志</a> · <a href="https://github.com/BI1BIF/dm32-zh/commit/348b44db0dd86f8ac9811a9c9bb0c12bb9ff1eac">348b44db-dirty</a> · <time datetime="2026-12-15T07:44Z">2026-12-15 07:44 UTC</time></p>
 	</div>
 </footer>
-<script type="module" src="../../../static/js/site.js?v=0a0796a99b"></script>
+<script type="module" src="../../../static/js/site.js?v=e1b05396c8"></script>
 
 </body>
 </html>

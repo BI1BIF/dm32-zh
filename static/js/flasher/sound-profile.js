@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 // 8 kHz G.711 mu-law assets in the existing transactional image/asset store.
-import { concat, crc32, equal, le32, u32le } from "./bytes.js?v=0a0796a99b";
+import { concat, crc32, equal, le32, u32le } from "./bytes.js?v=e1b05396c8";
 export const SOUND_RATE = 8000;
 export const SOUND_LIMITS = Object.freeze([3000, 200, 800]);
 export const SOUND_HEADER = 16;
@@ -58,7 +58,7 @@ export class SoundLink {
 	constructor(link) { this.link = link; }
 	request(op, event, ...args) {
 		if (!Number.isInteger(event) || event < 0 || event >= SOUND_LIMITS.length) throw new RangeError("sound event");
-		return this.link.request(0x29, concat(Uint8Array.of(op, event + 2), ...args));
+		return this.link.request(0x29, concat(Uint8Array.of(op, event + 2), ...args)).catch(error => { error.soundOperation = op; error.soundEvent = event; throw error; });
 	}
 	async read(event) {
 		const info = await this.request(0, event);
@@ -90,4 +90,17 @@ export class SoundLink {
 		if (!read || !equal(read, data)) throw new Error("sound verification");
 	}
 	async clear(event) { await this.read(event); await this.request(5, event); if (await this.read(event)) throw new Error("sound clear"); }
+}
+
+// Keep the failing sub-operation: a refused prepare is not an unsupported-firmware error.
+export function soundFailureKey(error) {
+	if (error.status === 3) return "radio_busy";
+	if (error.status === 4) return "storage_unavailable";
+	if (error.status === 7) {
+		if (error.soundOperation === 2 || error.soundOperation === 5) return "refused_prepare";
+		if (error.soundOperation === 3) return "refused_write";
+		if (error.soundOperation === 4) return "refused_commit";
+		if (error.soundOperation === 0 || error.soundOperation === 1) return "refused_read";
+	}
+	return "failed";
 }
